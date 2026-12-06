@@ -4893,10 +4893,13 @@ function doPost(e) {
             ]
         };
 
-        function getSyllabusForGrade(grade = selectedGradeLevel) {
-            const g = Math.min(12, Math.max(1, Number(grade) || 3));
-            if (g === 1 && Array.isArray(PRIMARY_SYLLABUS_35[1]) && PRIMARY_SYLLABUS_35[1].length === 35) {
+        function getSyllabusForGrade(grade = selectedGradeLevel, subject = activeClassroomSub) {
+            const g = Math.min(12, Math.max(1, Number(grade) || Number(selectedGradeLevel) || 3));
+            if (g === 1 && PRIMARY_SYLLABUS_35 && Array.isArray(PRIMARY_SYLLABUS_35[1]) && PRIMARY_SYLLABUS_35[1].length > 0) {
                 return PRIMARY_SYLLABUS_35[1];
+            }
+            if (PRIMARY_SYLLABUS_35 && Array.isArray(PRIMARY_SYLLABUS_35[g]) && PRIMARY_SYLLABUS_35[g].length > 0) {
+                return PRIMARY_SYLLABUS_35[g];
             }
             return WEEKLY_SYLLABUS_35;
         }
@@ -6759,8 +6762,9 @@ function doPost(e) {
             const practicedSet = getPracticedWeeksSet(activeClassroomSub);
             const subTitle = getClassroomSubjectLabel(activeClassroomSub, selectedGradeLevel);
             const isAdmin = isAdminAuthenticated();
+            const activeSyllabus = getSyllabusForGrade(selectedGradeLevel, activeClassroomSub);
 
-            const optionsHtml = getSyllabusForGrade(selectedGradeLevel).map(s => {
+            const optionsHtml = activeSyllabus.map(s => {
                 const topic = activeClassroomSub === 'vietnamese' ? s.viTopic : (activeClassroomSub === 'english' ? s.enTopic : s.mathTopic);
                 const progRec = getTaskProgressRecord(`class_g${selectedGradeLevel}_${activeClassroomSub}_w${s.week}`);
                 const isDone = Boolean(progRec);
@@ -8163,7 +8167,7 @@ function doPost(e) {
             if (titleEl) titleEl.textContent = `📋 Khung Chương Trình 35 Tuần — Khối Lớp ${selectedGradeLevel}`;
             const curW = getCurrentAcademicWeek();
             if (box) {
-                box.innerHTML = getSyllabusForGrade(selectedGradeLevel).map(s => `<div class="p-3 rounded-xl border ${s.week === curW ? 'bg-[#FFF9EE] border-[#E38B20]' : 'bg-[#FFFDF8] border-[#EFE0C9]'} text-xs space-y-1"><div class="font-heading font-black text-[#3B2414]">${s.week === curW ? '⭐ ' : ''}Tuần ${s.week}: ${escapeHTML(s.title)}</div><div class="tc-muted font-medium"><span class="inline-block px-1.5 py-0.5 rounded bg-[#EFF6FF] text-[#2563EB] font-black text-[10px]">123</span> Toán: ${escapeHTML(s.mathTopic)} • <span class="inline-block px-1.5 py-0.5 rounded bg-[#FFF4ED] text-[#D95D24] font-black text-[10px]">Aa</span> TV/Văn: ${escapeHTML(s.viTopic)} • <span class="inline-block px-1.5 py-0.5 rounded bg-[#F0FDFA] text-[#0D9488] font-black text-[10px]">EN</span> Anh: ${escapeHTML(s.enTopic)}</div></div>`).join('');
+                box.innerHTML = getSyllabusForGrade(selectedGradeLevel, activeClassroomSub).map(s => `<div class="p-3 rounded-xl border ${s.week === curW ? 'bg-[#FFF9EE] border-[#E38B20]' : 'bg-[#FFFDF8] border-[#EFE0C9]'} text-xs space-y-1"><div class="font-heading font-black text-[#3B2414]">${s.week === curW ? '⭐ ' : ''}Tuần ${s.week}: ${escapeHTML(s.title)}</div><div class="tc-muted font-medium"><span class="inline-block px-1.5 py-0.5 rounded bg-[#EFF6FF] text-[#2563EB] font-black text-[10px]">123</span> Toán: ${escapeHTML(s.mathTopic)} • <span class="inline-block px-1.5 py-0.5 rounded bg-[#FFF4ED] text-[#D95D24] font-black text-[10px]">Aa</span> TV/Văn: ${escapeHTML(s.viTopic)} • <span class="inline-block px-1.5 py-0.5 rounded bg-[#F0FDFA] text-[#0D9488] font-black text-[10px]">EN</span> Anh: ${escapeHTML(s.enTopic)}</div></div>`).join('');
             }
             showEl(document.getElementById('syllabusModal'));
         }
