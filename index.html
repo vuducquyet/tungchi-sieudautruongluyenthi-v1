@@ -4853,31 +4853,93 @@ function doPost(e) {
             { week: 35, title: 'Ôn tập chung cuối năm học', mathTopic: 'Tổng ôn toàn diện chương trình cả năm học', viTopic: 'Tổng ôn toàn diện Tiếng Việt / Ngữ văn', enTopic: 'Review 4 & Final Year Consolidation' }
         ];
 
+        const PRIMARY_SYLLABUS_35 = {
+            1: [
+                { week: 1, title: 'Làm quen với số đếm & Âm chữ đầu tiên', mathTopic: 'Các số 0, 1, 2, 3, 4, 5', viTopic: 'Làm quen nét cơ bản & âm a, b, c, e, ê', enTopic: 'Starter: Hello & Phonics A–B' },
+                { week: 2, title: 'Đếm đến 10 & Vần cơ bản', mathTopic: 'Các số 6, 7, 8, 9, 10', viTopic: 'Âm o, ô, ơ, d, đ, i, k, l, h', enTopic: 'Unit 1: In the school playground (B)' },
+                { week: 3, title: 'So sánh số & Quy tắc c/k', mathTopic: 'Nhiều hơn, ít hơn, bằng nhau', viTopic: 'Âm u, ư, g, gh, ng, ngh & luật c/k, g/gh', enTopic: 'Unit 2: In the dining room (C)' },
+                { week: 4, title: 'Dấu >, <, = & Ghép tiếng', mathTopic: 'So sánh các số trong phạm vi 10 (>, <, =)', viTopic: 'Âm m, n, nh, p, ph, qu, r, s, t, tr', enTopic: 'Unit 3: At the street market (A)' },
+                { week: 5, title: 'Tách – gộp số & Vần có âm cuối', mathTopic: 'Mấy và mấy (Tách – gộp số trong phạm vi 10)', viTopic: 'Vần ai, ay, ây, oi, ôi, ơi, ui, ưi', enTopic: 'Unit 4: In the bedroom (D)' },
+                { week: 6, title: 'Hình phẳng quen thuộc', mathTopic: 'Hình vuông, hình tròn, hình tam giác, hình chữ nhật', viTopic: 'Vần ao, eo, au, âu, êu, iu, ưu', enTopic: 'Review 1 (Units 1–4 Consolidation)' },
+                { week: 7, title: 'Làm quen phép cộng & Vần an, ăn, ân', mathTopic: 'Làm quen với phép cộng (Dấu +)', viTopic: 'Vần an, ăn, ân, on, ôn, ơn, un, ưn', enTopic: 'Unit 5: At the fish and chip shop (I)' },
+                { week: 8, title: 'Phép cộng trong phạm vi 6', mathTopic: 'Phép cộng trong phạm vi 6', viTopic: 'Vần am, ăm, âm, om, ôm, ơm, em, êm, im, um', enTopic: 'Unit 6: In the classroom (E)' },
+                { week: 9, title: 'Ôn tập giữa Học kỳ 1', mathTopic: 'Luyện tập số 0–10, hình phẳng & phép cộng phạm vi 6', viTopic: 'Ôn tập đọc ghép tiếng & chính tả c/k, g/gh, ng/ngh', enTopic: 'Unit 7: In the garden (G)' },
+                { week: 10, title: 'Phép cộng trong phạm vi 10', mathTopic: 'Phép cộng trong phạm vi 10 & Số 0 trong phép cộng', viTopic: 'Vần ac, ăc, âc, oc, ôc, uc, ưc', enTopic: 'Unit 8: In the park (H)' },
+                { week: 11, title: 'Làm quen phép trừ & Vần at, ăt, ât', mathTopic: 'Làm quen với phép trừ (Dấu -)', viTopic: 'Vần at, ăt, ât, ot, ôt, ơt, ut, ưt', enTopic: 'Review 2 (Units 5–8 Consolidation)' },
+                { week: 12, title: 'Phép trừ trong phạm vi 6', mathTopic: 'Phép trừ trong phạm vi 6', viTopic: 'Vần anh, ênh, inh, ach, êch, ich', enTopic: 'Unit 9: In the shop (O)' },
+                { week: 13, title: 'Phép trừ trong phạm vi 10', mathTopic: 'Phép trừ trong phạm vi 10 & Số 0 trong phép trừ', viTopic: 'Vần ang, ăng, âng, ong, ông, ung, ưng', enTopic: 'Unit 10: At the zoo (M)' },
+                { week: 14, title: 'Bảng cộng, trừ trong phạm vi 10', mathTopic: 'Luyện tập bảng cộng, trừ trong phạm vi 10', viTopic: 'Vần iên, iêm, iêp, iêt, iêu, yêu', enTopic: 'Unit 11: At the bus stop (U)' },
+                { week: 15, title: 'Vị trí & Khối hộp chữ nhật, khối lập phương', mathTopic: 'Trên, dưới, trước, sau, ở giữa; Khối lập phương, khối hộp chữ nhật', viTopic: 'Vần uôn, uôm, uôt, uôi, ươn, ươm, ươt, ươi, ươu', enTopic: 'Unit 12: At the lake (L)' },
+                { week: 16, title: 'Luyện tập chung Học kỳ 1', mathTopic: 'Ôn tập phép cộng, trừ phạm vi 10 & hình khối', viTopic: 'Vần oan, oăn, oat, oăt, uân, uât, uyên, uyêt', enTopic: 'Review 3 (Units 9–12 Consolidation)' },
+                { week: 17, title: 'Ôn tập cuối Học kỳ 1 (Phần 1)', mathTopic: 'Tổng ôn số 0–10 và tính nhẩm cộng trừ', viTopic: 'Luyện đọc hiểu câu ngắn & chính tả chuẩn Hà Nội', enTopic: 'Semester 1 Phonics & Vocabulary Review' },
+                { week: 18, title: 'Ôn tập cuối Học kỳ 1 (Phần 2)', mathTopic: 'Đề ôn tập tổng hợp cuối Học kỳ 1', viTopic: 'Ôn tập tổng hợp âm vần, từ ngữ & dấu chấm', enTopic: 'Semester 1 Final Practice' },
+                { week: 19, title: 'Các số có hai chữ số (11 đến 20)', mathTopic: 'Các số 11, 12, ..., 20; Chục và đơn vị', viTopic: 'Chủ điểm Nhà trường: Đọc hiểu & viết câu đúng', enTopic: 'Unit 13: In the school canteen (N)' },
+                { week: 20, title: 'Các số đến 40 & Chủ điểm Gia đình', mathTopic: 'Các số từ 21 đến 40; Đọc, viết, cấu tạo số', viTopic: 'Chủ điểm Gia đình: Từ chỉ người thân & dấu chấm', enTopic: 'Unit 14: In the toy shop (T)' },
+                { week: 21, title: 'Các số đến 70 & Dấu chấm hỏi', mathTopic: 'Các số từ 41 đến 70; Các số tròn chục', viTopic: 'Chủ điểm Thiên nhiên: Nhận biết câu hỏi & dấu chấm hỏi (?)', enTopic: 'Unit 15: At the football match (F)' },
+                { week: 22, title: 'Các số đến 100', mathTopic: 'Các số từ 71 đến 100; Bảng các số từ 1 đến 100', viTopic: 'Chủ điểm Quê hương: Đọc hiểu đoạn văn ngắn 3–4 câu', enTopic: 'Unit 16: At home (W)' },
+                { week: 23, title: 'So sánh các số trong phạm vi 100', mathTopic: 'So sánh các số có hai chữ số; Số lớn nhất, bé nhất', viTopic: 'Mở rộng vốn từ chỉ sự vật quanh em', enTopic: 'Review 4 (Units 13–16 Consolidation)' },
+                { week: 24, title: 'Dài hơn – Ngắn hơn & Đơn vị xăng-ti-mét', mathTopic: 'Dài hơn, ngắn hơn; Đo độ dài bằng xăng-ti-mét (cm)', viTopic: 'Mở rộng vốn từ chỉ hoạt động của em và bạn', enTopic: 'Numbers 1–10 & Counting Games' },
+                { week: 25, title: 'Phép cộng dạng 14 + 3 và 25 + 14', mathTopic: 'Phép cộng số có hai chữ số với số có một chữ số (không nhớ)', viTopic: 'Mở rộng vốn từ chỉ đặc điểm, màu sắc', enTopic: 'Colours & School Things' },
+                { week: 26, title: 'Phép cộng hai số có hai chữ số (không nhớ)', mathTopic: 'Đặt tính rồi tính phép cộng không nhớ trong phạm vi 100', viTopic: 'Chính tả phân biệt c/k, g/gh, ng/ngh trong đoạn văn', enTopic: 'My Family & Pets' },
+                { week: 27, title: 'Ôn tập giữa Học kỳ 2', mathTopic: 'Ôn tập số đến 100, đo độ dài cm & phép cộng không nhớ', viTopic: 'Ôn tập đọc hiểu đoạn ngắn & điền dấu chấm, dấu hỏi', enTopic: 'Mid-Term 2 English Consolidation' },
+                { week: 28, title: 'Phép trừ dạng 17 - 2 và 39 - 15', mathTopic: 'Phép trừ số có hai chữ số cho số có một chữ số (không nhớ)', viTopic: 'Chính tả phân biệt l/n, ch/tr chuẩn Hà Nội', enTopic: 'Toys & Playground Activities' },
+                { week: 29, title: 'Phép trừ hai số có hai chữ số (không nhớ)', mathTopic: 'Đặt tính rồi tính phép trừ không nhớ trong phạm vi 100', viTopic: 'Sắp xếp từ ngữ thành câu trọn ý', enTopic: 'Food, Fruits & Drinks' },
+                { week: 30, title: 'Luyện tập phép cộng, trừ trong phạm vi 100', mathTopic: 'Tính nhẩm & giải bài toán có lời văn (thêm, bớt)', viTopic: 'Đọc hiểu bài thơ thiếu nhi & trả lời câu hỏi', enTopic: 'Parts of the Body & Actions' },
+                { week: 31, title: 'Các ngày trong tuần lễ', mathTopic: 'Các ngày trong tuần lễ (Thứ Hai đến Chủ nhật)', viTopic: 'Viết lời chào, lời cảm ơn ngắn gọn', enTopic: 'Days of the Week & Daily Greetings' },
+                { week: 32, title: 'Đồng hồ & Xem giờ đúng', mathTopic: 'Đồng hồ – Xem giờ đúng (Kim ngắn, kim dài)', viTopic: 'Đọc hiểu truyện ngắn về tình bạn & loài vật', enTopic: 'At the Zoo & Farm Animals' },
+                { week: 33, title: 'Ôn tập số và phép tính trong phạm vi 100', mathTopic: 'Ôn tập cấu tạo số có hai chữ số & cộng trừ không nhớ', viTopic: 'Ôn tập luật chính tả & dấu câu cuối năm', enTopic: 'Phonics A–Z & Word Matching' },
+                { week: 34, title: 'Ôn tập hình học, đo lường & xem giờ', mathTopic: 'Ôn tập hình phẳng, hình khối, cm & xem giờ đúng', viTopic: 'Luyện đọc hiểu & viết câu hoàn chỉnh theo tranh', enTopic: 'Comprehensive Vocabulary Review' },
+                { week: 35, title: 'Ôn tập chung cuối năm học Lớp 1', mathTopic: 'Tổng ôn toàn diện Toán Lớp 1', viTopic: 'Tổng ôn toàn diện Tiếng Việt Lớp 1', enTopic: 'Final Grade 1 English Review' }
+            ]
+        };
+
+        function getSyllabusForGrade(grade = selectedGradeLevel) {
+            const g = Math.min(12, Math.max(1, Number(grade) || 3));
+            if (g === 1 && Array.isArray(PRIMARY_SYLLABUS_35[1]) && PRIMARY_SYLLABUS_35[1].length === 35) {
+                return PRIMARY_SYLLABUS_35[1];
+            }
+            return WEEKLY_SYLLABUS_35;
+        }
+
         const PRIMARY_CURRICULUM_BANKS = {
             1: {
                 math_vn: [
                     { tier: 1, q: 'Số liền sau của số 9 là số nào?', opts: ['10', '8', '11', '7'], ans: '10', exp: 'Số liền sau của 9 là 9 + 1 = 10.' },
-                    { tier: 1, q: 'Kết quả của phép tính 7 + 5 là:', opts: ['12', '11', '13', '14'], ans: '12', exp: '7 + 5 = 12.' },
+                    { tier: 1, q: 'Kết quả của phép tính 6 + 3 là:', opts: ['9', '8', '10', '7'], ans: '9', exp: '6 + 3 = 9.' },
+                    { tier: 1, q: 'Số gồm 4 chục và 7 đơn vị viết là:', opts: ['47', '74', '40', '11'], ans: '47', exp: '4 chục = 40, thêm 7 đơn vị được số 47.' },
                     { tier: 2, q: 'Lan có 15 nhãn vở, Lan cho em 4 nhãn vở. Lan còn lại bao nhiêu nhãn vở?', opts: ['11 nhãn vở', '19 nhãn vở', '10 nhãn vở', '12 nhãn vở'], ans: '11 nhãn vở', exp: '15 - 4 = 11 (nhãn vở).' },
+                    { tier: 2, q: 'Kim ngắn chỉ số 8, kim dài chỉ số 12. Đồng hồ chỉ mấy giờ?', opts: ['8 giờ', '12 giờ', '4 giờ', '20 giờ'], ans: '8 giờ', exp: 'Khi kim dài chỉ số 12 và kim ngắn chỉ số 8 thì đồng hồ chỉ 8 giờ đúng.' },
                     { tier: 3, q: 'Số tròn chục lớn nhất có hai chữ số là:', opts: ['90', '99', '80', '10'], ans: '90', exp: 'Các số tròn chục có hai chữ số là 10, 20, ..., 90; lớn nhất là 90.' },
-                    { tier: 4, q: 'Minh đứng xếp hàng, đếm từ trên xuống Minh đứng thứ 4, đếm từ dưới lên Minh đứng thứ 5. Hàng đó có tất cả mấy bạn?', opts: ['8 bạn', '9 bạn', '10 bạn', '7 bạn'], ans: '8 bạn', exp: 'Số bạn trong hàng là 4 + 5 - 1 = 8 (bạn) vì Minh được đếm 2 lần.' }
+                    { tier: 3, q: 'Bút chì của Mai dài 14 cm, bút chì của Nam dài 11 cm. Bút chì của Mai dài hơn bút chì của Nam mấy xăng-ti-mét?', opts: ['3 cm', '25 cm', '4 cm', '2 cm'], ans: '3 cm', exp: '14 - 11 = 3 (cm).' },
+                    { tier: 4, q: 'Minh đứng xếp hàng, đếm từ trên xuống Minh đứng thứ 4, đếm từ dưới lên Minh đứng thứ 5. Hàng đó có tất cả mấy bạn?', opts: ['8 bạn', '9 bạn', '10 bạn', '7 bạn'], ans: '8 bạn', exp: 'Số bạn trong hàng là 4 + 5 - 1 = 8 (bạn) vì Minh được đếm 2 lần.' },
+                    { tier: 4, q: 'Hôm nay là Thứ Tư. Hỏi ngày kia là thứ mấy?', opts: ['Thứ Sáu', 'Thứ Năm', 'Thứ Ba', 'Thứ Bảy'], ans: 'Thứ Sáu', exp: 'Hôm nay Thứ Tư, ngày mai Thứ Năm, ngày kia là Thứ Sáu.' }
                 ],
                 math_en: [
                     { tier: 1, q: 'What is 6 + 4?', opts: ['10', '9', '11', '8'], ans: '10', exp: '6 + 4 = 10 (ten).' },
+                    { tier: 1, q: 'Which number comes right after 19?', opts: ['20', '18', '21', '10'], ans: '20', exp: 'Số liền sau của 19 là 20 (twenty).' },
                     { tier: 2, q: 'How many sides does a triangle have?', opts: ['3', '4', '5', '2'], ans: '3', exp: 'Hình tam giác (triangle) có 3 cạnh.' },
+                    { tier: 2, q: 'Compare: 35 ___ 53. Choose the correct sign.', opts: ['<', '>', '=', '+'], ans: '<', exp: '35 bé hơn 53 nên điền dấu <.' },
                     { tier: 3, q: 'Tom has 12 apples. He eats 3 apples. How many apples are left?', opts: ['9', '15', '8', '10'], ans: '9', exp: '12 - 3 = 9 quả táo còn lại.' },
-                    { tier: 4, q: 'Find the missing number: 2, 4, 6, ___, 10.', opts: ['8', '7', '9', '12'], ans: '8', exp: 'Dãy số chẵn tăng dần 2 đơn vị: 2, 4, 6, 8, 10.' }
+                    { tier: 3, q: 'A pencil is 15 cm long. An eraser is 4 cm long. What is their total length?', opts: ['19 cm', '11 cm', '18 cm', '20 cm'], ans: '19 cm', exp: '15 + 4 = 19 cm.' },
+                    { tier: 4, q: 'Find the missing number: 2, 4, 6, ___, 10.', opts: ['8', '7', '9', '12'], ans: '8', exp: 'Dãy số chẵn tăng dần 2 đơn vị: 2, 4, 6, 8, 10.' },
+                    { tier: 4, q: 'The short hand is on 9 and the long hand is on 12. What time is it?', opts: ['9 o\'clock', '12 o\'clock', '3 o\'clock', '6 o\'clock'], ans: '9 o\'clock', exp: 'Kim ngắn chỉ số 9, kim dài chỉ số 12 là 9 giờ đúng (9 o\'clock).' }
                 ],
                 vietnamese: [
                     { tier: 1, q: 'Từ nào viết đúng chính tả?', opts: ['con cá', 'kon cá', 'con ká', 'kon ká'], ans: 'con cá', exp: 'Âm "c" đứng trước a, o, u; âm "k" đứng trước e, ê, i.' },
+                    { tier: 1, q: 'Điền chữ g hoặc gh vào chỗ chấm: "...ế gỗ"', opts: ['gh', 'g', 'ng', 'ngh'], ans: 'gh', exp: 'Trước nguyên âm e, ê, i ta viết chữ "gh" -> ghế gỗ.' },
                     { tier: 2, q: 'Tiếng "trường" có vần gì?', opts: ['ương', 'ươn', 'uông', 'ươu'], ans: 'ương', exp: 'Tiếng "trường" gồm âm đầu tr, vần ương và thanh huyền.' },
+                    { tier: 2, q: 'Điền chữ ng hoặc ngh vào chỗ chấm: "...e nhạc"', opts: ['ngh', 'ng', 'gh', 'g'], ans: 'ngh', exp: 'Trước chữ "e" ta viết "ngh" -> nghe nhạc.' },
                     { tier: 3, q: 'Điền chữ c hoặc k vào chỗ chấm: "...ái kéo"', opts: ['c', 'k', 'q', 'g'], ans: 'c', exp: 'Trước chữ "a" ta viết chữ "c" -> cái kéo.' },
+                    { tier: 3, q: 'Cuối câu hỏi "Con mèo đang nằm ở đâu" cần đặt dấu câu nào?', opts: ['Dấu chấm hỏi (?)', 'Dấu chấm (.)', 'Dấu phẩy (,)', 'Dấu gạch ngang (-)'], ans: 'Dấu chấm hỏi (?)', exp: 'Cuối câu hỏi dùng dấu chấm hỏi (?).' },
                     { tier: 4, q: 'Câu nào dưới đây viết đúng quy tắc chính tả và dấu câu?', opts: ['Bé Hà rất chăm chỉ học bài.', 'bé hà rất chăm chỉ học bài', 'Bé Hà rất chăm chỉ học bài?', 'Bé Hà rất chăm chỉ học bài,'], ans: 'Bé Hà rất chăm chỉ học bài.', exp: 'Đầu câu viết hoa, tên riêng viết hoa và cuối câu kể có dấu chấm.' }
                 ],
                 english: [
                     { tier: 1, q: 'What does "apple" mean in Vietnamese?', opts: ['quả táo', 'quả cam', 'quyển sách', 'con mèo'], ans: 'quả táo', exp: 'Apple = quả táo.' },
+                    { tier: 1, q: 'Which letter starts the word "Ball"?', opts: ['B', 'A', 'C', 'D'], ans: 'B', exp: 'Ball (quả bóng) bắt đầu bằng chữ cái B.' },
                     { tier: 2, q: 'Complete: "Hello, I _______ Nam."', opts: ['am', 'is', 'are', 'be'], ans: 'am', exp: 'Sau chủ ngữ "I" dùng "am".' },
+                    { tier: 2, q: 'What colour is a banana?', opts: ['yellow', 'blue', 'black', 'pink'], ans: 'yellow', exp: 'Quả chuối chín có màu vàng (yellow).' },
                     { tier: 3, q: 'How many legs does a cat have?', opts: ['four', 'two', 'six', 'eight'], ans: 'four', exp: 'Con mèo có 4 chân (four legs).' },
+                    { tier: 3, q: 'Choose the right word: "This is my _______." (quyển sách)', opts: ['book', 'car', 'dog', 'fish'], ans: 'book', exp: 'Book = quyển sách.' },
                     { tier: 4, q: 'Odd one out: "red, blue, yellow, book"', opts: ['book', 'red', 'blue', 'yellow'], ans: 'book', exp: 'Book (quyển sách) là đồ vật, các từ còn lại là màu sắc.' }
                 ]
             },
@@ -5243,11 +5305,71 @@ function doPost(e) {
                 const k = Number(idx) || 1;
                 const rnd = this.seededRand(g * 100000 + w * 1000 + t * 100 + k);
                 const rInt = (min, max) => Math.floor(rnd() * (max - min + 1)) + min;
-                const syl = WEEKLY_SYLLABUS_35[w - 1] || WEEKLY_SYLLABUS_35[0];
+                const gradeSylList = getSyllabusForGrade(g);
+                const syl = gradeSylList[w - 1] || gradeSylList[0];
                 const scale = g <= 2 ? 1 : (g <= 5 ? g * 2 : g * 5);
                 const id = `MEN_G${g}_W${String(w).padStart(2, '0')}_T${t}_${String(k).padStart(2, '0')}`;
 
                 let q = '', ans = '', opts = [], exp = '';
+
+                if (g === 1) {
+                    const maxRange = w <= 18 ? 10 : 100;
+                    if (t === 1) {
+                        const a = maxRange === 10 ? rInt(1, 6) : rInt(10, 54);
+                        const b = maxRange === 10 ? rInt(1, 10 - a) : rInt(1, 9);
+                        const sum = a + b;
+                        q = `[Grade 1 • Week ${w}] Calculate: ${a} + ${b} = ?`;
+                        ans = String(sum);
+                        opts = [String(sum), String(sum + 1), String(Math.max(0, sum - 1)), String(sum + 2)];
+                        exp = `${a} + ${b} = ${sum}.`;
+                    } else if (t === 2) {
+                        const a = maxRange === 10 ? rInt(4, 10) : rInt(20, 89);
+                        const b = maxRange === 10 ? rInt(1, a - 1) : rInt(1, Math.min(9, a % 10));
+                        const diff = a - b;
+                        q = `[Grade 1 • Week ${w}] Find the difference: ${a} - ${b} = ?`;
+                        ans = String(diff);
+                        opts = [String(diff), String(diff + 1), String(Math.max(0, diff - 1)), String(a + b)];
+                        exp = `${a} - ${b} = ${diff}.`;
+                    } else if (t === 3) {
+                        const shapes = [
+                            { name: 'triangle', sides: '3', vi: 'hình tam giác' },
+                            { name: 'square', sides: '4', vi: 'hình vuông' },
+                            { name: 'rectangle', sides: '4', vi: 'hình chữ nhật' }
+                        ];
+                        const sh = shapes[(w + k) % shapes.length];
+                        const mode = (w + k) % 2;
+                        if (mode === 0) {
+                            q = `[Grade 1 • Week ${w}] How many sides does a ${sh.name} have?`;
+                            ans = sh.sides;
+                            opts = [sh.sides, sh.sides === '3' ? '4' : '3', '5', '2'];
+                            exp = `A ${sh.name} (${sh.vi}) has ${sh.sides} sides.`;
+                        } else {
+                            const len1 = rInt(6, 14);
+                            const len2 = rInt(2, 5);
+                            q = `[Grade 1 • Week ${w}] A blue ribbon is ${len1} cm long. A red ribbon is ${len2} cm long. How long are both ribbons together?`;
+                            ans = `${len1 + len2} cm`;
+                            opts = [`${len1 + len2} cm`, `${len1 - len2} cm`, `${len1 + len2 + 1} cm`, `${len1} cm`];
+                            exp = `Total length (Tổng độ dài) = ${len1} + ${len2} = ${len1 + len2} cm.`;
+                        }
+                    } else {
+                        const hr = ((w + k) % 11) + 1;
+                        q = `[Grade 1 • Week ${w}] The short hand points to ${hr} and the long hand points to 12. What time is it?`;
+                        ans = `${hr} o'clock`;
+                        opts = [`${hr} o'clock`, `12 o'clock`, `${hr === 12 ? 1 : hr + 1} o'clock`, `${hr === 1 ? 6 : hr - 1} o'clock`];
+                        exp = `Kim ngắn chỉ số ${hr}, kim dài chỉ số 12 là ${hr} giờ đúng (${hr} o'clock).`;
+                    }
+                    return normalizeSingleChoiceQuestion({
+                        id,
+                        subject: 'math_en',
+                        grade: 1,
+                        week: w,
+                        tier: t,
+                        q,
+                        opts,
+                        ans,
+                        exp: `${exp} (Week ${w} Topic: ${syl.mathTopic})`
+                    });
+                }
 
                 if (t === 1) {
                     const mode = (w + k) % 3;
@@ -5383,8 +5505,66 @@ function doPost(e) {
                 const k = Number(idx) || 1;
                 const rnd = this.seededRand(g * 310000 + w * 3100 + t * 310 + k + (sub === 'ioe' ? 97 : 13));
                 const rInt = (min, max) => Math.floor(rnd() * (max - min + 1)) + min;
-                const syl = WEEKLY_SYLLABUS_35[w - 1] || WEEKLY_SYLLABUS_35[0];
+                const gradeSylList = getSyllabusForGrade(g);
+                const syl = gradeSylList[w - 1] || gradeSylList[0];
                 const id = `${sub.toUpperCase()}_G${g}_W${String(w).padStart(2, '0')}_T${t}_${String(k).padStart(2, '0')}`;
+
+                if (g === 1) {
+                    const g1Words = [
+                        { en: 'apple', vi: 'quả táo', letter: 'A', sentence: 'It is a red _______.' },
+                        { en: 'ball', vi: 'quả bóng', letter: 'B', sentence: 'I have a big _______.' },
+                        { en: 'cat', vi: 'con mèo', letter: 'C', sentence: 'Look at the cute _______.' },
+                        { en: 'dog', vi: 'con chó', letter: 'D', sentence: 'That is my _______.' },
+                        { en: 'book', vi: 'quyển sách', letter: 'B', sentence: 'Open your _______, please.' },
+                        { en: 'pen', vi: 'cái bút mực', letter: 'P', sentence: 'This is a blue _______.' },
+                        { en: 'red', vi: 'màu đỏ', letter: 'R', sentence: 'The apple is _______.' },
+                        { en: 'blue', vi: 'màu xanh dương', letter: 'B', sentence: 'The sky is _______.' },
+                        { en: 'fish', vi: 'con cá', letter: 'F', sentence: 'I like _______ and chips.' },
+                        { en: 'milk', vi: 'sữa', letter: 'M', sentence: 'I drink _______ every morning.' },
+                        { en: 'tiger', vi: 'con hổ', letter: 'T', sentence: 'Look at the _______ at the zoo.' },
+                        { en: 'monkey', vi: 'con khỉ', letter: 'M', sentence: 'The _______ likes bananas.' }
+                    ];
+                    const item = g1Words[(w * 3 + k) % g1Words.length];
+                    const d1 = g1Words[(w * 3 + k + 1) % g1Words.length];
+                    const d2 = g1Words[(w * 3 + k + 2) % g1Words.length];
+                    const d3 = g1Words[(w * 3 + k + 3) % g1Words.length];
+                    let q1 = '', ans1 = '', opts1 = [], exp1 = '';
+                    if (t === 1) {
+                        q1 = `[Grade 1 • Week ${w}] What does "${item.en}" mean in Vietnamese?`;
+                        ans1 = item.vi;
+                        opts1 = [item.vi, d1.vi, d2.vi, d3.vi];
+                        exp1 = `Từ "${item.en}" có nghĩa là "${item.vi}".`;
+                    } else if (t === 2) {
+                        const letters = ['A', 'B', 'C', 'D', 'F', 'M', 'P', 'R', 'T'];
+                        const badL = letters.filter(ch => ch !== item.letter).slice(0, 3);
+                        q1 = `[Grade 1 • Week ${w}] Which letter starts the word "${item.en}" (${item.vi})?`;
+                        ans1 = item.letter;
+                        opts1 = [item.letter, ...badL];
+                        exp1 = `Từ "${item.en}" bắt đầu bằng chữ cái "${item.letter}".`;
+                    } else if (t === 3) {
+                        q1 = `[Grade 1 • Week ${w}] Complete the sentence (${item.vi}): "${item.sentence}"`;
+                        ans1 = item.en;
+                        opts1 = [item.en, d1.en, d2.en, d3.en];
+                        exp1 = `Từ cần điền là "${item.en}" (${item.vi}).`;
+                    } else {
+                        q1 = `[Grade 1 • Week ${w}] Odd one out: "red, blue, yellow, ${item.en === 'red' || item.en === 'blue' ? 'cat' : item.en}"`;
+                        const oddW = item.en === 'red' || item.en === 'blue' ? 'cat' : item.en;
+                        ans1 = oddW;
+                        opts1 = [oddW, 'red', 'blue', 'yellow'];
+                        exp1 = `"${oddW}" không phải là màu sắc (red, blue, yellow đều là màu sắc).`;
+                    }
+                    return normalizeSingleChoiceQuestion({
+                        id,
+                        subject: sub,
+                        grade: 1,
+                        week: w,
+                        tier: t,
+                        q: q1,
+                        opts: opts1,
+                        ans: ans1,
+                        exp: `${exp1} (${syl.enTopic})`
+                    });
+                }
 
                 const vocabPool = CORE_DICTIONARY_12_GRADES.filter(d => Number(d.grade) <= Math.max(3, g + 1));
                 const vMain = vocabPool[(w * 7 + k * 3 + t) % vocabPool.length] || CORE_DICTIONARY_12_GRADES[0];
@@ -5529,8 +5709,72 @@ function doPost(e) {
                 const k = Number(idx) || 1;
                 const rnd = this.seededRand(g * 410000 + w * 4100 + t * 410 + k);
                 const rInt = (min, max) => Math.floor(rnd() * (max - min + 1)) + min;
-                const syl = WEEKLY_SYLLABUS_35[w - 1] || WEEKLY_SYLLABUS_35[0];
+                const gradeSylList = getSyllabusForGrade(g);
+                const syl = gradeSylList[w - 1] || gradeSylList[0];
                 const id = `VIE_G${g}_W${String(w).padStart(2, '0')}_T${t}_${String(k).padStart(2, '0')}`;
+
+                if (g === 1) {
+                    const g1Spell = [
+                        { ok: 'con cá', bad: ['kon cá', 'con ká', 'kon ká'], note: 'âm c đứng trước a' },
+                        { ok: 'cây thước kẻ', bad: ['cây thước cẻ', 'kây thước kẻ', 'kây thước cẻ'], note: 'âm k đứng trước e' },
+                        { ok: 'ghế gỗ', bad: ['gế gỗ', 'ghế ghỗ', 'gế ghỗ'], note: 'âm gh đứng trước ê, âm g đứng trước ô' },
+                        { ok: 'con gà', bad: ['con ghà', 'kon gà', 'kon ghà'], note: 'âm g đứng trước a' },
+                        { ok: 'nghe nhạc', bad: ['nge nhạc', 'nghe ngạc', 'nge ngạc'], note: 'âm ngh đứng trước e' },
+                        { ok: 'con ngựa', bad: ['con nghựa', 'kon ngựa', 'kon nghựa'], note: 'âm ng đứng trước ư' },
+                        { ok: 'quả cam', bad: ['qả cam', 'quả kam', 'của cam'], note: 'âm qu luôn đi liền với u' },
+                        { ok: 'kỳ nghỉ hè', bad: ['cỳ nghỉ hè', 'kỳ ngỉ hè', 'cỳ ngỉ hè'], note: 'âm k và ngh đứng trước y, i' }
+                    ];
+                    const sp = g1Spell[(w * 3 + k) % g1Spell.length];
+                    let q1 = '', ans1 = '', opts1 = [], exp1 = '';
+                    if (t === 1) {
+                        q1 = `[Lớp 1 • Tuần ${w}] Chọn từ viết đúng chính tả chuẩn Hà Nội:`;
+                        ans1 = sp.ok;
+                        opts1 = [sp.ok, ...sp.bad];
+                        exp1 = `Từ viết đúng chính tả là "${sp.ok}" (${sp.note}).`;
+                    } else if (t === 2) {
+                        const rhymeTasks = [
+                            { q: 'Tiếng "sách" có vần gì?', ans: 'ach', bad: ['anh', 'at', 'ac'], exp: 'Tiếng "sách" gồm âm đầu s, vần ach và thanh sắc.' },
+                            { q: 'Tiếng "trường" có âm đầu là gì?', ans: 'tr', bad: ['ch', 't', 'r'], exp: 'Tiếng "trường" có phụ âm đầu "tr".' },
+                            { q: 'Tiếng "bông" có vần gì?', ans: 'ông', bad: ['ong', 'ung', 'ưng'], exp: 'Tiếng "bông" gồm âm đầu b và vần ông.' }
+                        ];
+                        const rt = rhymeTasks[(w + k) % rhymeTasks.length];
+                        q1 = `[Lớp 1 • Tuần ${w}] ${rt.q}`;
+                        ans1 = rt.ans;
+                        opts1 = [rt.ans, ...rt.bad];
+                        exp1 = rt.exp;
+                    } else if (t === 3) {
+                        const punct1 = [
+                            { q: 'Cuối câu kể "Bé Lan đi học cùng mẹ" cần đặt dấu câu nào?', ans: 'Dấu chấm (.)', bad: ['Dấu chấm hỏi (?)', 'Dấu phẩy (,)', 'Dấu gạch ngang (-)'], exp: 'Cuối câu kể lại sự việc dùng dấu chấm (.).' },
+                            { q: 'Cuối câu hỏi "Ai đang tưới hoa ngoài sân" cần đặt dấu câu nào?', ans: 'Dấu chấm hỏi (?)', bad: ['Dấu chấm (.)', 'Dấu hai chấm (:)', 'Dấu phẩy (,)'], exp: 'Cuối câu hỏi dùng dấu chấm hỏi (?).' }
+                        ];
+                        const p1 = punct1[(w + k) % punct1.length];
+                        q1 = `[Lớp 1 • Tuần ${w}] ${p1.q}`;
+                        ans1 = p1.ans;
+                        opts1 = [p1.ans, ...p1.bad];
+                        exp1 = p1.exp;
+                    } else {
+                        const sent1 = [
+                            { q: 'Sắp xếp các từ "chăm chỉ / bé / học bài / ." thành câu đúng:', ans: 'Bé chăm chỉ học bài.', bad: ['Chăm chỉ bé học bài.', 'Học bài bé chăm chỉ.', 'Bé học chăm chỉ bài.'], exp: 'Câu đúng trật tự và viết hoa đầu câu: "Bé chăm chỉ học bài."' },
+                            { q: 'Câu nào dưới đây viết đúng quy tắc chính tả và dấu câu Lớp 1?', ans: 'Cô giáo khen bạn Minh viết chữ đẹp.', bad: ['cô giáo khen bạn minh viết chữ đẹp', 'Cô giáo khen bạn Minh viết chữ đẹp?', 'Cô giáo khen bạn Minh viết chữ đẹp,'], exp: 'Viết hoa chữ cái đầu câu, tên riêng "Minh" và kết thúc bằng dấu chấm.' }
+                        ];
+                        const s1 = sent1[(w + k) % sent1.length];
+                        q1 = `[Lớp 1 • Tuần ${w}] ${s1.q}`;
+                        ans1 = s1.ans;
+                        opts1 = [s1.ans, ...s1.bad];
+                        exp1 = s1.exp;
+                    }
+                    return normalizeSingleChoiceQuestion({
+                        id,
+                        subject: 'vietnamese',
+                        grade: 1,
+                        week: w,
+                        tier: t,
+                        q: q1,
+                        opts: opts1,
+                        ans: ans1,
+                        exp: `${exp1} (Chủ đề Tuần ${w}: ${syl.viTopic})`
+                    });
+                }
 
                 const nouns = ['quyển sách', 'cây phượng vĩ', 'con chim sơn ca', 'dòng sông quê hương', 'ngọn núi cao', 'bàn học', 'chiếc bút máy', 'bông hoa cúc', 'ngôi trường thân yêu', 'cánh đồng lúa', 'đám mây trắng', 'hạt sương mai'];
                 const verbs = ['đọc bài', 'tưới hoa', 'chạy nhảy', 'viết chữ', 'hót líu lo', 'bay lượn', 'quét sân', 'gấp thuyền giấy', 'trồng cây', 'nghe giảng', 'nghiên cứu', 'sẻ chia'];
@@ -5689,11 +5933,102 @@ function doPost(e) {
                 const k = Number(idx) || 1;
                 const rnd = this.seededRand(g * 510000 + w * 5100 + t * 510 + k + (sub === 'vioedu_math' ? 53 : 11));
                 const rInt = (min, max) => Math.floor(rnd() * (max - min + 1)) + min;
-                const syl = WEEKLY_SYLLABUS_35[w - 1] || WEEKLY_SYLLABUS_35[0];
+                const gradeSylList = getSyllabusForGrade(g);
+                const syl = gradeSylList[w - 1] || gradeSylList[0];
                 const scale = g <= 2 ? 1 : (g <= 5 ? g * 2 : g * 5);
                 const id = `${sub.toUpperCase()}_G${g}_W${String(w).padStart(2, '0')}_T${t}_${String(k).padStart(2, '0')}`;
 
                 let q = '', ans = '', opts = [], exp = '';
+
+                if (g === 1) {
+                    const in10 = w <= 18;
+                    if (t === 1) {
+                        if (in10) {
+                            const a = rInt(1, 6);
+                            const b = rInt(1, 10 - a);
+                            const sum = a + b;
+                            q = `[Lớp 1 • Tuần ${w}] Tính: ${a} + ${b} = ?`;
+                            ans = String(sum);
+                            opts = [String(sum), String(sum + 1), String(Math.max(0, sum - 1)), String(sum + 2)];
+                            exp = `${a} thêm ${b} bằng ${sum}.`;
+                        } else {
+                            const tens = rInt(2, 8);
+                            const ones = rInt(1, 9);
+                            const num = tens * 10 + ones;
+                            q = `[Lớp 1 • Tuần ${w}] Số gồm ${tens} chục và ${ones} đơn vị là số nào?`;
+                            ans = String(num);
+                            opts = [String(num), String(ones * 10 + tens), String(tens * 10), String(num + 10)];
+                            exp = `${tens} chục = ${tens * 10}, thêm ${ones} đơn vị được số ${num}.`;
+                        }
+                    } else if (t === 2) {
+                        if (in10) {
+                            const a = rInt(4, 10);
+                            const b = rInt(1, a - 1);
+                            const diff = a - b;
+                            q = `[Lớp 1 • Tuần ${w}] Tính: ${a} - ${b} = ?`;
+                            ans = String(diff);
+                            opts = [String(diff), String(diff + 1), String(Math.max(0, diff - 1)), String(a + b)];
+                            exp = `${a} bớt ${b} còn ${diff}.`;
+                        } else {
+                            const t1 = rInt(1, 5);
+                            const u1 = rInt(1, 5);
+                            const t2 = rInt(1, 4);
+                            const u2 = rInt(1, 4);
+                            const n1 = t1 * 10 + u1;
+                            const n2 = t2 * 10 + u2;
+                            const sum = n1 + n2;
+                            q = `[Lớp 1 • Tuần ${w}] Đặt tính rồi tính: ${n1} + ${n2} = ?`;
+                            ans = String(sum);
+                            opts = [String(sum), String(sum + 10), String(sum - 10), String(sum + 1)];
+                            exp = `Cộng đơn vị với đơn vị (${u1} + ${u2} = ${u1 + u2}), chục với chục (${t1} + ${t2} = ${t1 + t2}) -> ${sum}.`;
+                        }
+                    } else if (t === 3) {
+                        const mode = (w + k) % 2;
+                        if (mode === 0) {
+                            const a = in10 ? rInt(3, 8) : rInt(14, 48);
+                            const b = in10 ? rInt(1, a - 1) : rInt(2, Math.min(9, a % 10));
+                            q = `[Lớp 1 • Tuần ${w}] Lan có ${a} bông hoa, Lan tặng bạn ${b} bông hoa. Hỏi Lan còn lại bao nhiêu bông hoa?`;
+                            ans = `${a - b} bông hoa`;
+                            opts = [`${a - b} bông hoa`, `${a + b} bông hoa`, `${a - b + 1} bông hoa`, `${Math.max(1, a - b - 1)} bông hoa`];
+                            exp = `Phép tính: ${a} - ${b} = ${a - b} (bông hoa).`;
+                        } else {
+                            const lenA = rInt(8, 16);
+                            const lenB = rInt(3, lenA - 2);
+                            q = `[Lớp 1 • Tuần ${w}] Băng giấy xanh dài ${lenA} cm, băng giấy đỏ dài ${lenB} cm. Băng giấy xanh dài hơn băng giấy đỏ mấy xăng-ti-mét?`;
+                            ans = `${lenA - lenB} cm`;
+                            opts = [`${lenA - lenB} cm`, `${lenA + lenB} cm`, `${lenA - lenB + 2} cm`, `${lenB} cm`];
+                            exp = `${lenA} - ${lenB} = ${lenA - lenB} (cm).`;
+                        }
+                    } else {
+                        const mode = (w + k) % 2;
+                        if (mode === 0) {
+                            const front = rInt(2, 6);
+                            const back = rInt(2, 6);
+                            const total = front + back - 1;
+                            q = `[Lớp 1 • Tuần ${w}] Trong hàng dọc, đếm từ trên xuống Hà đứng thứ ${front}, đếm từ dưới lên Hà đứng thứ ${back}. Hàng đó có tất cả bao nhiêu bạn?`;
+                            ans = `${total} bạn`;
+                            opts = [`${total} bạn`, `${front + back} bạn`, `${total + 2} bạn`, `${Math.max(2, total - 1)} bạn`];
+                            exp = `Số bạn trong hàng = ${front} + ${back} - 1 = ${total} (bạn) vì Hà được tính 2 lần.`;
+                        } else {
+                            const hr = ((w + k) % 10) + 1;
+                            q = `[Lớp 1 • Tuần ${w}] Lúc ${hr} giờ đúng, kim dài của đồng hồ chỉ vào số mấy?`;
+                            ans = 'Số 12';
+                            opts = ['Số 12', `Số ${hr}`, 'Số 6', 'Số 3'];
+                            exp = `Khi xem giờ đúng, kim dài luôn chỉ vào số 12, còn kim ngắn chỉ vào số giờ (${hr}).`;
+                        }
+                    }
+                    return normalizeSingleChoiceQuestion({
+                        id,
+                        subject: sub,
+                        grade: 1,
+                        week: w,
+                        tier: t,
+                        q,
+                        opts,
+                        ans,
+                        exp: `${exp} (Chủ đề Tuần ${w}: ${syl.mathTopic})`
+                    });
+                }
 
                 if (t === 1) {
                     const mode = (w + k) % 3;
@@ -5877,7 +6212,8 @@ function doPost(e) {
                 });
 
                 for (let w = 1; w <= this.TOTAL_WEEKS; w++) {
-                    const syl = WEEKLY_SYLLABUS_35[w - 1] || WEEKLY_SYLLABUS_35[0];
+                    const gradeSylList = getSyllabusForGrade(g);
+                    const syl = gradeSylList[w - 1] || gradeSylList[0];
                     this.WEEKLY_TIER_QUOTAS.forEach(({ tier, count }) => {
                         let added = 0;
                         const matchingCurated = curatedSeeds.filter(c => Number(c.tier || 1) === tier);
@@ -6190,8 +6526,58 @@ function doPost(e) {
         function getClassroomWeekLesson(subject, week, grade = selectedGradeLevel) {
             const w = Math.min(35, Math.max(1, Number(week) || getCurrentAcademicWeek()));
             const g = Math.min(12, Math.max(1, Number(grade) || selectedGradeLevel));
-            const syl = WEEKLY_SYLLABUS_35[w - 1] || WEEKLY_SYLLABUS_35[0];
+            const gradeSylList = getSyllabusForGrade(g);
+            const syl = gradeSylList[w - 1] || gradeSylList[0];
             const subLabel = getClassroomSubjectLabel(subject, g);
+
+            if (g === 1) {
+                if (subject === 'english') {
+                    const g1En = PRIMARY_CURRICULUM_BANKS[1]?.english || [];
+                    const mq = [g1En[w % g1En.length], g1En[(w + 2) % g1En.length]].filter(Boolean).map(item => ({
+                        q: item.q,
+                        options: [...(item.opts || [])],
+                        ans: item.ans,
+                        explain: item.exp
+                    }));
+                    return {
+                        title: `Tuần ${w} (Tiếng Anh Lớp 1): ${syl.enTopic}`,
+                        videoQuery: `Tiếng Anh lớp 1 Global Success Tuần ${w} ${syl.enTopic}`,
+                        summary: `📖 Kiến thức trọng tâm (Lớp 1 • Tuần ${w}): ${syl.enTopic}. Làm quen phát âm chữ cái Phonics, từ vựng theo hình ảnh và mẫu câu chào hỏi ngắn gọn. ⚡ Mẹo nhớ nhanh: Đọc to từng từ 3 lần kết hợp chỉ tay vào đồ vật hoặc màu sắc xung quanh.`,
+                        example: `💡 Ví dụ minh họa Tuần ${w}: "Hello! I am Nam. Look at the red apple and the blue ball."`,
+                        miniQuiz: mq
+                    };
+                }
+                if (subject === 'vietnamese') {
+                    const g1Vi = PRIMARY_CURRICULUM_BANKS[1]?.vietnamese || [];
+                    const mq = [g1Vi[w % g1Vi.length], g1Vi[(w + 1) % g1Vi.length]].filter(Boolean).map(item => ({
+                        q: item.q,
+                        options: [...(item.opts || [])],
+                        ans: item.ans,
+                        explain: item.exp
+                    }));
+                    return {
+                        title: `Tuần ${w} (Tiếng Việt Lớp 1): ${syl.viTopic}`,
+                        videoQuery: `Tiếng Việt lớp 1 Kết nối tri thức Tuần ${w} ${syl.viTopic}`,
+                        summary: `📖 Kiến thức trọng tâm (Lớp 1 • Tuần ${w}): ${syl.viTopic}. Luyện đánh vần trơn, ghép tiếng chuẩn phát âm Hà Nội và đặt dấu chấm (.) cuối câu kể, dấu chấm hỏi (?) cuối câu hỏi. ⚡ Mẹo nhớ nhanh: "k, gh, ngh" chỉ đứng trước e, ê, i (riêng k đứng trước cả y).`,
+                        example: `💡 Ví dụ minh họa Tuần ${w}: Ghế gỗ (gh + ê), nghe nhạc (ngh + e), con cá (c + a), bé đi học. (dấu chấm cuối câu kể).`,
+                        miniQuiz: mq
+                    };
+                }
+                const g1Math = PRIMARY_CURRICULUM_BANKS[1]?.math_vn || [];
+                const mq = [g1Math[w % g1Math.length], g1Math[(w + 3) % g1Math.length]].filter(Boolean).map(item => ({
+                    q: item.q,
+                    options: [...(item.opts || [])],
+                    ans: item.ans,
+                    explain: item.exp
+                }));
+                return {
+                    title: `Tuần ${w} (Toán Lớp 1): ${syl.mathTopic}`,
+                    videoQuery: `Toán lớp 1 Kết nối tri thức Tuần ${w} ${syl.mathTopic}`,
+                    summary: `📖 Kiến thức trọng tâm (Lớp 1 • Tuần ${w}): ${syl.mathTopic}. Nhận biết cấu tạo số (chục và đơn vị), đặt tính thẳng cột khi cộng trừ không nhớ trong phạm vi 100 và đọc đúng đơn vị cm, giờ đúng. ⚡ Mẹo nhớ nhanh: Cộng trừ đơn vị thẳng đơn vị, chục thẳng chục; xem giờ đúng thì kim dài luôn chỉ số 12.`,
+                    example: `💡 Ví dụ minh họa Tuần ${w}: 25 + 14 = 39 (5 + 4 = 9 viết 9; 2 + 1 = 3 viết 3). Đồng hồ kim ngắn chỉ số 8, kim dài chỉ số 12 là 8 giờ đúng.`,
+                    miniQuiz: mq
+                };
+            }
 
             if (subject === 'english') {
                 const gBank = PRIMARY_CURRICULUM_BANKS[g]?.english || PRIMARY_CURRICULUM_BANKS[3].english;
@@ -6374,7 +6760,7 @@ function doPost(e) {
             const subTitle = getClassroomSubjectLabel(activeClassroomSub, selectedGradeLevel);
             const isAdmin = isAdminAuthenticated();
 
-            const optionsHtml = WEEKLY_SYLLABUS_35.map(s => {
+            const optionsHtml = getSyllabusForGrade(selectedGradeLevel).map(s => {
                 const topic = activeClassroomSub === 'vietnamese' ? s.viTopic : (activeClassroomSub === 'english' ? s.enTopic : s.mathTopic);
                 const progRec = getTaskProgressRecord(`class_g${selectedGradeLevel}_${activeClassroomSub}_w${s.week}`);
                 const isDone = Boolean(progRec);
@@ -7777,7 +8163,7 @@ function doPost(e) {
             if (titleEl) titleEl.textContent = `📋 Khung Chương Trình 35 Tuần — Khối Lớp ${selectedGradeLevel}`;
             const curW = getCurrentAcademicWeek();
             if (box) {
-                box.innerHTML = WEEKLY_SYLLABUS_35.map(s => `<div class="p-3 rounded-xl border ${s.week === curW ? 'bg-[#FFF9EE] border-[#E38B20]' : 'bg-[#FFFDF8] border-[#EFE0C9]'} text-xs space-y-1"><div class="font-heading font-black text-[#3B2414]">${s.week === curW ? '⭐ ' : ''}Tuần ${s.week}: ${escapeHTML(s.title)}</div><div class="tc-muted font-medium"><span class="inline-block px-1.5 py-0.5 rounded bg-[#EFF6FF] text-[#2563EB] font-black text-[10px]">123</span> Toán: ${escapeHTML(s.mathTopic)} • <span class="inline-block px-1.5 py-0.5 rounded bg-[#FFF4ED] text-[#D95D24] font-black text-[10px]">Aa</span> TV/Văn: ${escapeHTML(s.viTopic)} • <span class="inline-block px-1.5 py-0.5 rounded bg-[#F0FDFA] text-[#0D9488] font-black text-[10px]">EN</span> Anh: ${escapeHTML(s.enTopic)}</div></div>`).join('');
+                box.innerHTML = getSyllabusForGrade(selectedGradeLevel).map(s => `<div class="p-3 rounded-xl border ${s.week === curW ? 'bg-[#FFF9EE] border-[#E38B20]' : 'bg-[#FFFDF8] border-[#EFE0C9]'} text-xs space-y-1"><div class="font-heading font-black text-[#3B2414]">${s.week === curW ? '⭐ ' : ''}Tuần ${s.week}: ${escapeHTML(s.title)}</div><div class="tc-muted font-medium"><span class="inline-block px-1.5 py-0.5 rounded bg-[#EFF6FF] text-[#2563EB] font-black text-[10px]">123</span> Toán: ${escapeHTML(s.mathTopic)} • <span class="inline-block px-1.5 py-0.5 rounded bg-[#FFF4ED] text-[#D95D24] font-black text-[10px]">Aa</span> TV/Văn: ${escapeHTML(s.viTopic)} • <span class="inline-block px-1.5 py-0.5 rounded bg-[#F0FDFA] text-[#0D9488] font-black text-[10px]">EN</span> Anh: ${escapeHTML(s.enTopic)}</div></div>`).join('');
             }
             showEl(document.getElementById('syllabusModal'));
         }
