@@ -5089,25 +5089,41 @@ function doPost(e) {
                     { tier: 1, q: 'Kết quả của phép nhân 7 × 8 là:', opts: ['56', '54', '63', '48'], ans: '56', exp: 'Theo bảng nhân 7: 7 × 8 = 56.' },
                     { tier: 2, q: 'Chu vi hình vuông có cạnh 9 cm là:', opts: ['36 cm', '81 cm', '18 cm', '27 cm'], ans: '36 cm', exp: 'Chu vi hình vuông = 9 × 4 = 36 (cm).' },
                     { tier: 3, q: 'Mua 4 quyển vở hết 32.000 đồng. Hỏi mua 7 quyển vở như thế hết bao nhiêu tiền?', opts: ['56.000 đồng', '48.000 đồng', '64.000 đồng', '40.000 đồng'], ans: '56.000 đồng', exp: '1 quyển giá 32.000 : 4 = 8.000 đồng. 7 quyển giá 8.000 × 7 = 56.000 đồng.' },
-                    { tier: 4, q: 'Trong một phép chia có số chia là 8, thương là 15 và số dư là số dư lớn nhất có thể. Số bị chia là:', opts: ['127', '128', '120', '126'], ans: '127', exp: 'Số dư lớn nhất là 8 - 1 = 7. Số bị chia = 15 × 8 + 7 = 127.' }
+                    { tier: 4, q: 'Trong một phép chia có số chia là 8, thương là 15 và số dư là số dư lớn nhất có thể. Số bị chia là:', opts: ['127', '128', '120', '126'], ans: '127', exp: 'Số dư lớn nhất là 8 - 1 = 7. Số bị chia = 15 × 8 + 7 = 127.' },
+                    { tier: 1, q: 'Số La Mã XIV đọc là số mấy?', opts: ['14', '16', '15', '19'], ans: '14', exp: 'X = 10, IV = 4 nên XIV = 14.' },
+                    { tier: 2, q: 'Làm tròn số 4.782 đến hàng trăm ta được số nào?', opts: ['4.800', '4.700', '5.000', '4.780'], ans: '4.800', exp: 'Chữ số hàng chục là 8 (>= 5) nên làm tròn lên thành 4.800.' },
+                    { tier: 3, q: 'Một hình chữ nhật có chiều dài 14 cm, chiều rộng kém chiều dài 6 cm. Diện tích hình chữ nhật đó là:', opts: ['112 cm²', '44 cm²', '84 cm²', '196 cm²'], ans: '112 cm²', exp: 'Chiều rộng = 14 - 6 = 8 (cm). Diện tích = 14 × 8 = 112 (cm²).' },
+                    { tier: 4, q: 'Một cửa hàng có 2.450 kg gạo, đã bán 1/5 số gạo đó. Hỏi cửa hàng còn lại bao nhiêu ki-lô-gam gạo?', opts: ['1.960 kg', '490 kg', '2.060 kg', '1.850 kg'], ans: '1.960 kg', exp: 'Đã bán: 2.450 : 5 = 490 (kg). Còn lại: 2.450 - 490 = 1.960 (kg).' }
                 ],
                 math_en: [
                     { tier: 1, q: 'What is the perimeter of a rectangle with length 10 cm and width 6 cm?', opts: ['32 cm', '60 cm', '16 cm', '26 cm'], ans: '32 cm', exp: 'Chu vi = (10 + 6) × 2 = 32 cm.' },
                     { tier: 2, q: 'Find the area of a square whose side is 8 cm.', opts: ['64 cm²', '32 cm²', '16 cm²', '48 cm²'], ans: '64 cm²', exp: 'Diện tích hình vuông = 8 × 8 = 64 cm².' },
                     { tier: 3, q: 'A circle has a diameter of 18 cm. What is its radius?', opts: ['9 cm', '36 cm', '18 cm', '6 cm'], ans: '9 cm', exp: 'Bán kính = đường kính : 2 = 18 : 2 = 9 cm.' },
-                    { tier: 4, q: 'Evaluate: 45 + 15 × 4 - 20 = ?', opts: ['85', '220', '105', '75'], ans: '85', exp: 'Nhân trước: 15 × 4 = 60; sau đó 45 + 60 - 20 = 85.' }
+                    { tier: 4, q: 'Evaluate: 45 + 15 × 4 - 20 = ?', opts: ['85', '220', '105', '75'], ans: '85', exp: 'Nhân trước: 15 × 4 = 60; sau đó 45 + 60 - 20 = 85.' },
+                    { tier: 1, q: 'How is the Roman numeral XIX written as a standard number?', opts: ['19', '21', '11', '9'], ans: '19', exp: 'X = 10, IX = 9 nên XIX = 19.' },
+                    { tier: 2, q: 'How many milliliters (ml) are equal to 3 liters?', opts: ['3,000 ml', '300 ml', '30 ml', '30,000 ml'], ans: '3,000 ml', exp: '1 lít = 1.000 ml nên 3 lít = 3.000 ml.' },
+                    { tier: 3, q: 'M is the midpoint of segment AB. If AM = 14 cm, how long is segment AB?', opts: ['28 cm', '7 cm', '14 cm', '21 cm'], ans: '28 cm', exp: 'Trung điểm M chia đôi đoạn AB nên AB = 14 × 2 = 28 cm.' },
+                    { tier: 4, q: 'In a division with divisor 7, quotient 18, and the greatest possible remainder, find the dividend.', opts: ['132', '126', '133', '125'], ans: '132', exp: 'Số dư lớn nhất = 6; Số bị chia = 18 × 7 + 6 = 132.' }
                 ],
                 vietnamese: [
                     { tier: 1, q: 'Chọn từ viết đúng chính tả: "Đàn chim hót ... trên vòm cây."', opts: ['líu lo', 'níu no', 'líu no', 'níu lo'], ans: 'líu lo', exp: 'Cả hai tiếng "líu lo" đều bắt đầu bằng âm "l".' },
                     { tier: 2, q: 'Câu "Mặt hồ phẳng lặng như một tấm gương khổng lồ." sử dụng biện pháp gì?', opts: ['So sánh', 'Nhân hóa', 'Câu hỏi', 'Câu khiến'], ans: 'So sánh', exp: 'So sánh mặt hồ với tấm gương khổng lồ qua từ "như".' },
                     { tier: 3, q: 'Trong câu "Bác trống trường cất tiếng gọi giờ ra chơi.", sự vật nào được nhân hóa?', opts: ['Trống trường', 'Giờ ra chơi', 'Sân trường', 'Tiếng gọi'], ans: 'Trống trường', exp: 'Trống trường được gọi là "bác" và tả hành động như người.' },
-                    { tier: 4, q: 'Dấu hai chấm trong câu "Trong cặp em có đủ đồ dùng: sách, vở, thước kẻ và hộp bút." có tác dụng gì?', opts: ['Báo hiệu phần liệt kê đứng sau', 'Kết thúc câu hỏi', 'Dẫn lời nói trực tiếp', 'Ngăn cách chủ ngữ và vị ngữ'], ans: 'Báo hiệu phần liệt kê đứng sau', exp: 'Sau dấu hai chấm là phần liệt kê các đồ dùng học tập.' }
+                    { tier: 4, q: 'Dấu hai chấm trong câu "Trong cặp em có đủ đồ dùng: sách, vở, thước kẻ và hộp bút." có tác dụng gì?', opts: ['Báo hiệu phần liệt kê đứng sau', 'Kết thúc câu hỏi', 'Dẫn lời nói trực tiếp', 'Ngăn cách chủ ngữ và vị ngữ'], ans: 'Báo hiệu phần liệt kê đứng sau', exp: 'Sau dấu hai chấm là phần liệt kê các đồ dùng học tập.' },
+                    { tier: 1, q: 'Từ nào dưới đây đồng nghĩa với từ "siêng năng"?', opts: ['chăm chỉ', 'lười biếng', 'nhút nhát', 'vội vàng'], ans: 'chăm chỉ', exp: 'Siêng năng và chăm chỉ có nghĩa giống nhau.' },
+                    { tier: 2, q: 'Câu "Các bạn hãy giữ trật tự trong thư viện nhé!" thuộc kiểu câu nào?', opts: ['Câu khiến', 'Câu hỏi', 'Câu kể', 'Câu cảm'], ans: 'Câu khiến', exp: 'Câu nêu lời đề nghị, khuyên nhủ với từ "hãy", "nhé".' },
+                    { tier: 3, q: 'Dấu gạch ngang trong câu "- Con đã làm xong bài tập chưa? - Mẹ hỏi." có tác dụng gì?', opts: ['Đánh dấu chỗ bắt đầu lời nói của nhân vật trong đối thoại', 'Liệt kê các sự vật', 'Kết thúc câu cảm', 'Ngăn cách các vế câu'], ans: 'Đánh dấu chỗ bắt đầu lời nói của nhân vật trong đối thoại', exp: 'Dấu gạch ngang đặt đầu dòng đánh dấu lời nói trực tiếp của nhân vật.' },
+                    { tier: 4, q: 'Giải câu đố dân gian Lớp 3: "Thân gầy guộc, lá mong manh / Mà sao nên lũy nên thành tre ơi?" là cây gì?', opts: ['Cây tre', 'Cây phượng', 'Cây bàng', 'Cây chuối'], ans: 'Cây tre', exp: 'Cây tre gắn bó thành lũy tre xanh của làng quê Việt Nam.' }
                 ],
                 english: [
                     { tier: 1, q: 'Choose the correct word: "It is _______ eraser."', opts: ['an', 'a', 'are', 'two'], ans: 'an', exp: '"Eraser" bắt đầu bằng nguyên âm "e" nên dùng "an".' },
                     { tier: 2, q: 'A: "What do you do at break time?" — B: "I _______ badminton."', opts: ['play', 'plays', 'playing', 'am'], ans: 'play', exp: 'Sau chủ ngữ "I" dùng động từ nguyên thể "play".' },
                     { tier: 3, q: 'Choose the correct plural noun: "There are five _______ in the playground."', opts: ['children', 'childs', 'childrens', 'child'], ans: 'children', exp: 'Danh từ số nhiều bất quy tắc của "child" là "children".' },
-                    { tier: 4, q: 'Find the word whose underlined part is pronounced differently: "book, look, good, school"', opts: ['school', 'book', 'look', 'good'], ans: 'school', exp: '"School" phát âm là /uː/ dài, còn book, look, good phát âm là /ʊ/ ngắn.' }
+                    { tier: 4, q: 'Find the word whose underlined part is pronounced differently: "book, look, good, school"', opts: ['school', 'book', 'look', 'good'], ans: 'school', exp: '"School" phát âm là /uː/ dài, còn book, look, good phát âm là /ʊ/ ngắn.' },
+                    { tier: 1, q: 'Complete: "Let\'s _______ to the school library."', opts: ['go', 'goes', 'going', 'to go'], ans: 'go', exp: 'Sau "Let\'s" dùng động từ nguyên thể không "to" (go).' },
+                    { tier: 2, q: 'A: "Where is the lamp?" — B: "It is _______ the table."', opts: ['on', 'in', 'from', 'to'], ans: 'on', exp: 'Đèn ngủ đặt ở trên mặt bàn dùng giới từ "on".' },
+                    { tier: 3, q: 'Rearrange the words: "pets / you / do / any / have / ?"', opts: ['Do you have any pets?', 'Do any pets you have?', 'You do have any pets?', 'Have you do any pets?'], ans: 'Do you have any pets?', exp: 'Câu hỏi Yes/No thì hiện tại đơn: Do + you + have + any pets?' },
+                    { tier: 4, q: 'Read and answer: "In the zoo, the peacocks are dancing and the monkeys are swinging." What are the monkeys doing?', opts: ['They are swinging.', 'They are dancing.', 'They are sleeping.', 'They are swimming.'], ans: 'They are swinging.', exp: 'Theo câu đọc hiểu: "the monkeys are swinging" (những chú khỉ đang đu cây).' }
                 ]
             },
             4: {
@@ -6933,8 +6949,8 @@ function doPost(e) {
                     return {
                         title: `Tuần ${w} (Tiếng Anh Lớp 3 — Global Success 3): ${syl.enTopic}`,
                         videoQuery: `Tiếng Anh lớp 3 Global Success Tuần ${w} ${syl.enTopic}`,
-                        summary: `📖 Kiến thức trọng tâm SGK (Lớp 3 • Tuần ${w}): ${syl.enTopic}. Nắm vững từ vựng theo chủ đề, mẫu câu giới thiệu/hỏi đáp và giới từ hoặc động từ theo chủ ngữ. ⚡ Mẹo nhớ nhanh: Chủ ngữ số ít (he, she, it, my sister) ở hiện tại đơn thường thêm -s/-es; danh từ số nhiều bất quy tắc của child là children.`,
-                        example: `💡 Ví dụ minh họa Tuần ${w}: "What do you do at break time?" — "I play badminton with my friends in the playground."`,
+                        summary: `📖 Kiến thức trọng tâm SGK (Lớp 3 • Tuần ${w}): ${syl.enTopic}. Nắm vững từ vựng theo chủ đề, mẫu câu giới thiệu/hỏi đáp và giới từ hoặc động từ theo chủ ngữ. ⚡ Mẹo nhớ nhanh: Chủ ngữ số ít (he, she, it, my sister) ở hiện tại đơn thường thêm -s/-es; danh từ số nhiều bất quy tắc của child là children; trước nguyên âm (a, e, i, o, u) dùng mạo từ "an".`,
+                        example: `💡 Ví dụ minh họa Tuần ${w}: "What do you do at break time?" — "I play badminton with my friends in the playground." • "Where is the book?" — "It is on the desk."`,
                         miniQuiz: mq
                     };
                 }
@@ -6949,8 +6965,8 @@ function doPost(e) {
                     return {
                         title: `Tuần ${w} (Tiếng Việt Lớp 3 — Kết nối tri thức): ${syl.viTopic}`,
                         videoQuery: `Tiếng Việt lớp 3 Kết nối tri thức Tuần ${w} ${syl.viTopic}`,
-                        summary: `📖 Kiến thức trọng tâm SGK (Lớp 3 • Tuần ${w}): ${syl.viTopic}. Phân biệt chính tả chuẩn Hà Nội (l/n, ch/tr, s/x, r/d/gi), nhận diện danh từ – động từ – tính từ, biện pháp so sánh/nhân hóa và dấu câu. ⚡ Mẹo nhớ nhanh: So sánh thường có từ "như, như là, tựa như"; nhân hóa gắn từ ngữ chỉ người cho sự vật.`,
-                        example: `💡 Ví dụ minh họa Tuần ${w}: "Mặt hồ phẳng lặng như một tấm gương khổng lồ." (biện pháp so sánh) • "Bác trống trường cất tiếng gọi giờ ra chơi." (nhân hóa).`,
+                        summary: `📖 Kiến thức trọng tâm SGK (Lớp 3 • Tuần ${w}): ${syl.viTopic}. Phân biệt chính tả chuẩn Hà Nội (l/n, ch/tr, s/x, r/d/gi), nhận diện danh từ – động từ – tính từ, biện pháp so sánh/nhân hóa và dấu câu. ⚡ Mẹo nhớ nhanh: So sánh thường có từ "như, như là, tựa như"; nhân hóa gắn từ ngữ chỉ người cho sự vật; dấu hai chấm báo hiệu phần liệt kê hoặc lời giải thích.`,
+                        example: `💡 Ví dụ minh họa Tuần ${w}: "Mặt hồ phẳng lặng như một tấm gương khổng lồ." (so sánh) • "Bác trống trường cất tiếng gọi giờ ra chơi." (nhân hóa).`,
                         miniQuiz: mq
                     };
                 }
@@ -6964,8 +6980,8 @@ function doPost(e) {
                 return {
                     title: `Tuần ${w} (Toán Lớp 3 — Kết nối tri thức): ${syl.mathTopic}`,
                     videoQuery: `Toán lớp 3 Kết nối tri thức Tuần ${w} ${syl.mathTopic}`,
-                    summary: `📖 Kiến thức trọng tâm SGK (Lớp 3 • Tuần ${w}): ${syl.mathTopic}. Thực hiện đúng thứ tự phép tính (ngoặc trước -> nhân chia -> cộng trừ), tính chu vi/diện tích hình chữ nhật – hình vuông và giải toán 2 bước (rút về đơn vị). ⚡ Mẹo nhớ nhanh: Chu vi hình vuông = cạnh × 4; diện tích hình vuông = cạnh × cạnh; số dư luôn bé hơn số chia.`,
-                    example: `💡 Ví dụ minh họa Tuần ${w}: Hình chữ nhật dài 10 cm, rộng 6 cm có chu vi = (10 + 6) × 2 = 32 (cm). Mua 4 quyển vở hết 32.000đ -> 1 quyển 8.000đ -> 7 quyển hết 56.000đ.`,
+                    summary: `📖 Kiến thức trọng tâm SGK (Lớp 3 • Tuần ${w}): ${syl.mathTopic}. Thực hiện đúng thứ tự phép tính (ngoặc trước -> nhân chia -> cộng trừ), tính chu vi/diện tích hình chữ nhật – hình vuông và giải toán 2 bước (rút về đơn vị). ⚡ Mẹo nhớ nhanh: Chu vi hình chữ nhật = (dài + rộng) × 2; diện tích hình chữ nhật = dài × rộng (cùng đơn vị đo); số dư luôn bé hơn số chia.`,
+                    example: `💡 Ví dụ minh họa Tuần ${w}: Hình chữ nhật dài 10 cm, rộng 6 cm có chu vi = (10 + 6) × 2 = 32 (cm), diện tích = 10 × 6 = 60 (cm²). Số La Mã XIV = 14, XIX = 19.`,
                     miniQuiz: mq
                 };
             }
