@@ -1454,6 +1454,17 @@
                 for (let k = 0; k < exactDistribution.length; k++) {
                     levelPlan.push(exactDistribution[k]);
                 }
+            } else if (totalCount === 30) {
+                // Phân bổ chuẩn 30 câu/bài kiểm tra giữa kỳ, cuối kỳ & 45 phút: 9 Nhận biết (30%) + 9 Thông hiểu (30%) + 7 Vận dụng + 5 Vận dụng cao
+                const exactExamDistribution = [
+                    1, 1, 1, 1, 1, 1, 1, 1, 1,
+                    2, 2, 2, 2, 2, 2, 2, 2, 2,
+                    3, 3, 3, 3, 3, 3, 3,
+                    4, 4, 4, 4, 4
+                ];
+                for (let k = 0; k < exactExamDistribution.length; k++) {
+                    levelPlan.push(exactExamDistribution[k]);
+                }
             } else {
                 for (let i = 0; i < totalCount; i++) {
                     if (i < 4) {
@@ -1480,7 +1491,7 @@
             for (let idx = 0; idx < levelPlan.length; idx++) {
                 const targetLevel = levelPlan[idx];
                 let picked = null;
-                while (attempt < 1500 && !picked) {
+                while (attempt < 2400 && !picked) {
                     attempt++;
                     const targetWeek = fixedWeek || (((salt + idx * 3 + attempt) % maxWeek) + 1);
                     const candidate = generateQuestionForWeek(grade, subjectKey, targetWeek, targetLevel, salt * 23 + attempt * 7 + idx, formatTag);
@@ -1501,8 +1512,10 @@
         // ĐỊNH NGHĨA CÁC KỲ THI ĐỊNH KỲ (10 ĐỀ MỞ / KỲ • MỞ SỚM TRƯỚC 2 TUẦN)
         // =====================================================================
         const PERIODIC_TERMS_META = [
+            { key: 'test45_1', title: 'Kiểm Tra 45 Phút • Học Kỳ I', baseUnlockWeek: 5, tag: 'HK1 • Kiểm tra 45 phút' },
             { key: 'mid1', title: 'Giữa Học Kỳ I', baseUnlockWeek: 9, tag: 'HK1 • Giữa kỳ' },
             { key: 'end1', title: 'Cuối Học Kỳ I', baseUnlockWeek: 18, tag: 'HK1 • Cuối kỳ' },
+            { key: 'test45_2', title: 'Kiểm Tra 45 Phút • Học Kỳ II', baseUnlockWeek: 23, tag: 'HK2 • Kiểm tra 45 phút' },
             { key: 'mid2', title: 'Giữa Học Kỳ II', baseUnlockWeek: 27, tag: 'HK2 • Giữa kỳ' },
             { key: 'end2', title: 'Cuối Năm Học', baseUnlockWeek: 35, tag: 'HK2 • Cuối năm' }
         ];
@@ -1643,14 +1656,14 @@
             html += '<div class="p-3.5 rounded-2xl bg-[#EFF6FF] border border-[#BFDBFE] space-y-1"><div class="font-heading font-black text-[#1D4ED8]">💡 Ví dụ minh họa &amp; Mẹo làm bài</div><p class="leading-relaxed">' + escapeHtml(lesson.workedExample) + '</p></div>';
             html += '</div></div>';
 
-            // Bộ 40 Đề Ôn Tập Mở (10 Đề / Kỳ • Mở Sớm Trước 2 Tuần & Khóa Theo Thời Gian Thực / Quyền VIP)
+            // Bộ Đề Kiểm Tra Định Kỳ (Giữa Học Kỳ, Cuối Học Kỳ & Kiểm Tra 45 Phút • Mở Sớm Trước 2 Tuần)
             html += '<div class="game-card p-5 space-y-4">';
             html += '<div class="flex flex-wrap items-center justify-between gap-2">';
-            html += '<div><h3 class="font-heading font-black text-base sm:text-lg text-[#3B2414]">📝 Bộ Đề Ôn Tập Định Kỳ (10 Đề Mở / Kỳ • Bám Sát Chương Trình Đã Học)</h3>';
-            html += '<p class="text-xs tc-muted">Mở sớm trước 2 tuần so với mốc kiểm tra chuẩn (Tuần thực tế hiện tại: <strong>Tuần ' + realWeek + '</strong>). Bám sát 4 mức độ tiêu chí.</p></div>';
+            html += '<div><h3 class="font-heading font-black text-base sm:text-lg text-[#3B2414]">📝 Bộ Đề Kiểm Tra Giữa Kỳ, Cuối Kỳ &amp; Kiểm Tra 45 Phút (Bám Sát Chương Trình Đã Học)</h3>';
+            html += '<p class="text-xs tc-muted">Mở sớm trước 2 tuần so với mốc kiểm tra chuẩn (Tuần thực tế hiện tại: <strong>Tuần ' + realWeek + '</strong>). Phân bổ chuẩn 4 mức độ tiêu chí.</p></div>';
             html += '</div>';
 
-            html += '<div class="grid grid-cols-1 md:grid-cols-2 gap-4">';
+            html += '<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">';
             PERIODIC_TERMS_META.forEach(function (term) {
                 const earlyWeek = AcademicCalendarEngine.getEarlyUnlockWeek(term.baseUnlockWeek);
                 const isUnlocked = hasPeriodicExamAccess(term.key, earlyWeek);
@@ -2449,6 +2462,50 @@
         // =====================================================================
         // HIỂN THỊ 4 ĐẤU TRƯỜNG KHỐI 1–5 (ĐỘ KHÓ VÒNG SAU = 1,5 LẦN VÒNG TRƯỚC)
         // =====================================================================
+        const ARENA_STAGE_CATALOG = {
+            violympic: [
+                { round: 1, title: 'Vòng 1 • Tự luyện Sơ loại', levelTag: 'Cấp Tự luyện', formatDesc: 'Bài 1: Sắp xếp tăng dần • Bài 2: Đỉnh núi trí tuệ • Bài 3: Điền số thích hợp' },
+                { round: 2, title: 'Vòng 2 • Khởi động Tư duy', levelTag: 'Cấp Tự luyện', formatDesc: 'Bài 1: Cặp đôi bằng nhau • Bài 2: Vượt chướng ngại vật • Bài 3: Tính nhanh' },
+                { round: 3, title: 'Vòng 3 • Tăng tốc Phép tính', levelTag: 'Cấp Tự luyện', formatDesc: 'Bài 1: Điền dấu >, <, = • Bài 2: Tìm ẩn số • Bài 3: Giải toán lời văn' },
+                { round: 4, title: 'Vòng 4 • Vượt chướng ngại vật', levelTag: 'Cấp Tự luyện', formatDesc: 'Bài 1: Sắp xếp giá trị biểu thức • Bài 2: Đỉnh núi trí tuệ • Bài 3: Đại lượng đo' },
+                { round: 5, title: 'Vòng 5 • Tự luyện Cấp Trường', levelTag: 'Tiền Cấp Trường', formatDesc: 'Bài 1: Cặp đôi tương ứng • Bài 2: Hình học trực quan • Bài 3: Bài toán tổng hợp' },
+                { round: 6, title: 'Vòng 6 • Chính thức Cấp Trường', levelTag: 'Cấp Trường', formatDesc: 'Cấu trúc thi Cấp Trường: 3 phần thi chuẩn Violympic • Bám sát chương trình đã học' },
+                { round: 7, title: 'Vòng 7 • Tuyển chọn Cấp Quận/Huyện', levelTag: 'Tiền Cấp Quận/Huyện', formatDesc: 'Bài 1: Sắp xếp tăng dần • Bài 2: Vượt chướng ngại vật • Bài 3: Suy luận logic' },
+                { round: 8, title: 'Vòng 8 • Chính thức Cấp Quận/Huyện', levelTag: 'Cấp Quận/Huyện', formatDesc: 'Cấu trúc thi Cấp Quận/Huyện: Tăng cường bài toán nhiều bước & đổi đơn vị' },
+                { round: 9, title: 'Vòng 9 • Chính thức Cấp Tỉnh/Thành phố', levelTag: 'Cấp Tỉnh/Thành phố', formatDesc: 'Cấu trúc thi Cấp Thành phố: Đỉnh núi trí tuệ & Toán tư duy phân hóa cao' },
+                { round: 10, title: 'Vòng 10 • Chung kết Quốc gia', levelTag: 'Cấp Quốc gia', formatDesc: 'Cấu trúc Chung kết Quốc gia: Tổng hợp toàn diện 4 mức độ tiêu chí' }
+            ],
+            vioedu: [
+                { round: 1, title: 'Vòng 1 • Đấu trường Sơ loại', levelTag: 'Vòng Sơ loại', formatDesc: 'Thử thách kiến thức nền tảng & phản xạ tính toán / ngôn ngữ theo chủ điểm' },
+                { round: 2, title: 'Vòng 2 • Chung kết Cấp Trường', levelTag: 'Cấp Trường', formatDesc: 'Cấu trúc thi Cấp Trường VioEdu: Giải quyết tình huống & suy luận 2 bước' },
+                { round: 3, title: 'Vòng 3 • Chung kết Cấp Quận/Huyện', levelTag: 'Cấp Quận/Huyện', formatDesc: 'Cấu trúc thi Cấp Quận/Huyện VioEdu: Vận dụng tổng hợp liên chuyên đề' },
+                { round: 4, title: 'Vòng 4 • Chung kết Cấp Tỉnh/Thành phố', levelTag: 'Cấp Tỉnh/Thành phố', formatDesc: 'Cấu trúc thi Cấp Thành phố VioEdu: Chinh phục câu hỏi phân hóa điểm cao' }
+            ],
+            ioe: [
+                { round: 1, title: 'Vòng 1 • Tự luyện IOE Cơ bản', levelTag: 'Cấp Tự luyện', formatDesc: 'Từ vựng theo chủ đề • Hoàn thành từ/câu • Nhận diện ngữ âm cơ bản' },
+                { round: 2, title: 'Vòng 2 • Thi chính thức Cấp Trường', levelTag: 'Cấp Trường', formatDesc: 'Cấu trúc thi IOE Cấp Trường: Ngữ pháp trọng tâm, sắp xếp câu & hội thoại' },
+                { round: 3, title: 'Vòng 3 • Thi chính thức Cấp Quận/Huyện', levelTag: 'Cấp Quận/Huyện', formatDesc: 'Cấu trúc thi IOE Cấp Quận/Huyện: Đọc hiểu đoạn văn ngắn & tìm lỗi sai' },
+                { round: 4, title: 'Vòng 4 • Thi chính thức Cấp Tỉnh/Thành phố', levelTag: 'Cấp Tỉnh/Thành phố', formatDesc: 'Cấu trúc thi IOE Cấp Thành phố: Tổng hợp từ vựng mở rộng, ngữ âm & đọc hiểu' }
+            ],
+            trangnguyen: [
+                { round: 1, title: 'Vòng 1 • Sơ khảo Tự luyện', levelTag: 'Cấp Tự luyện', formatDesc: 'Phép thuật mèo con • Trâu vàng uyên bác • Chính tả & từ chỉ sự vật, hoạt động' },
+                { round: 2, title: 'Vòng 2 • Thi Hương (Cấp Trường)', levelTag: 'Thi Hương • Cấp Trường', formatDesc: 'Cấu trúc Thi Hương: Từ láy, từ ghép, dấu câu & nhận diện biện pháp tu từ' },
+                { round: 3, title: 'Vòng 3 • Thi Hội (Cấp Tỉnh/Thành phố)', levelTag: 'Thi Hội • Cấp Thành phố', formatDesc: 'Cấu trúc Thi Hội: Thành ngữ, tục ngữ, thành phần câu & đọc hiểu ngữ liệu' },
+                { round: 4, title: 'Vòng 4 • Thi Đình (Cấp Quốc gia)', levelTag: 'Thi Đình • Cấp Quốc gia', formatDesc: 'Cấu trúc Thi Đình: Từ đa nghĩa, cảm thụ văn học & kiến thức Tiếng Việt nâng cao' }
+            ]
+        };
+
+        function getArenaStageInfo(arenaKey, roundNum) {
+            const list = ARENA_STAGE_CATALOG[arenaKey] || [];
+            const found = list.find(function (item) { return item.round === Number(roundNum); });
+            return found || {
+                round: Number(roundNum || 1),
+                title: 'Vòng ' + Number(roundNum || 1),
+                levelTag: 'Đấu trường',
+                formatDesc: 'Bám sát chương trình đã học • 4 mức độ tiêu chí'
+            };
+        }
+
         function selectViolympicSubject(subKey) {
             appState.violympicSubject = subKey;
             ['math_vn', 'math_en'].forEach(function (k) {
@@ -2469,29 +2526,105 @@
                 return;
             }
             const unlocked = hasArenaAccess('violympic');
-            const roundNames = [
-                'Vòng 1 • Tự luyện Sơ loại',
-                'Vòng 2 • Khởi động Tư duy',
-                'Vòng 3 • Tăng tốc Phép tính',
-                'Vòng 4 • Vượt chướng ngại vật',
-                'Vòng 5 • Chinh phục Cấp Trường',
-                'Vòng 6 • Đỉnh cao Cấp Trường',
-                'Vòng 7 • Tuyển chọn Cấp Quận',
-                'Vòng 8 • Chung kết Cấp Quận',
-                'Vòng 9 • Đấu trường Cấp Thành phố',
-                'Vòng 10 • Chung kết Quốc gia'
-            ];
+            const roundsList = ARENA_STAGE_CATALOG.violympic;
             let html = '';
-            roundNames.forEach(function (rName, idx) {
-                const rNum = idx + 1;
+            roundsList.forEach(function (stage, idx) {
+                const rNum = stage.round;
                 const factor = Number(Math.pow(1.5, idx).toFixed(2));
                 html += '<div class="p-4 rounded-2xl border ' + (unlocked ? 'bg-[#FFFDF8] border-[#EBD8BC]' : 'bg-slate-50 border-slate-200') + ' flex flex-col justify-between gap-3">';
-                html += '<div class="space-y-1">';
-                html += '<div class="flex items-center justify-between gap-1 text-[11px] font-black"><span class="text-[#D95D24]">Độ khó ' + factor + 'x</span><span>' + (unlocked ? '🔓 Đang mở' : '🔒 VIP') + '</span></div>';
-                html += '<div class="font-heading font-black text-sm text-[#3B2414]">' + escapeHtml(rName) + '</div>';
-                html += '<div class="text-[11px] tc-muted">Format Violympic • 4 mức độ tiêu chí</div>';
+                html += '<div class="space-y-1.5">';
+                html += '<div class="flex items-center justify-between gap-1 text-[11px] font-black"><span class="px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E]">' + escapeHtml(stage.levelTag) + '</span><span class="text-[#D95D24]">Độ khó ' + factor + 'x</span></div>';
+                html += '<div class="font-heading font-black text-sm text-[#3B2414]">' + escapeHtml(stage.title) + '</div>';
+                html += '<div class="text-[11px] tc-muted leading-snug">' + escapeHtml(stage.formatDesc) + '</div>';
                 html += '</div>';
-                html += '<button type="button" onclick="launchArenaRound(\'violympic\', \'' + appState.violympicSubject + '\', ' + rNum + ', \'' + escapeHtml(rName) + '\')" class="w-full btn-arcade ' + (unlocked ? 'btn-3d-orange' : 'bg-slate-200 text-slate-600 rounded-xl') + ' py-2 font-heading font-black text-xs">' + (unlocked ? '🏆 Vào thi vòng ' + rNum : '👑 Mở khóa VIP') + '</button>';
+                html += '<button type="button" onclick="launchArenaRound(\'violympic\', \'' + appState.violympicSubject + '\', ' + rNum + ', \'' + escapeHtml(stage.title) + '\')" class="w-full btn-arcade ' + (unlocked ? 'btn-3d-orange' : 'bg-slate-200 text-slate-600 rounded-xl') + ' py-2 font-heading font-black text-xs">' + (unlocked ? '🏆 Vào thi vòng ' + rNum : '👑 Mở khóa VIP') + '</button>';
+                html += '</div>';
+            });
+            grid.innerHTML = html;
+        }
+
+        function selectVioeduSubject(subKey) {
+            appState.vioeduSubject = subKey;
+            ['math_vn', 'vietnamese', 'english'].forEach(function (k) {
+                const btn = document.getElementById('vioeduSub_' + k);
+                if (!btn) return;
+                btn.className = k === subKey
+                    ? 'btn-arcade px-3.5 py-2 rounded-xl font-heading font-black text-xs bg-[#3B2414] text-[#FBBF24]'
+                    : 'btn-arcade px-3.5 py-2 rounded-xl font-heading font-extrabold text-xs bg-[#FFF8EC] border border-[#EBD8BC] text-[#5E402B]';
+            });
+            renderVioeduArena();
+        }
+
+        function renderVioeduArena() {
+            const grid = document.getElementById('vioeduRoundsGrid');
+            if (!grid) return;
+            if (appState.grade > 5) {
+                grid.innerHTML = '<div class="col-span-full">' + renderUnderConstructionCard('VioEdu') + '</div>';
+                return;
+            }
+            const unlocked = hasArenaAccess('vioedu');
+            const stages = ARENA_STAGE_CATALOG.vioedu;
+            let html = '';
+            stages.forEach(function (stage, idx) {
+                const rNum = stage.round;
+                const factor = Number(Math.pow(1.5, idx).toFixed(2));
+                html += '<div class="p-4 rounded-2xl border ' + (unlocked ? 'bg-[#FFFDF8] border-[#EBD8BC]' : 'bg-slate-50 border-slate-200') + ' flex flex-col justify-between gap-3">';
+                html += '<div class="space-y-1.5">';
+                html += '<div class="flex items-center justify-between gap-1 text-[11px] font-black"><span class="px-2 py-0.5 rounded-full bg-[#EFF6FF] text-[#1D4ED8]">' + escapeHtml(stage.levelTag) + '</span><span class="text-[#D95D24]">Độ khó ' + factor + 'x</span></div>';
+                html += '<div class="font-heading font-black text-sm text-[#3B2414]">' + escapeHtml(stage.title) + '</div>';
+                html += '<div class="text-[11px] tc-muted leading-snug">' + escapeHtml(stage.formatDesc) + '</div>';
+                html += '</div>';
+                html += '<button type="button" onclick="launchArenaRound(\'vioedu\', \'' + appState.vioeduSubject + '\', ' + rNum + ', \'' + escapeHtml(stage.title) + '\')" class="w-full btn-arcade ' + (unlocked ? 'btn-3d-blue' : 'bg-slate-200 text-slate-600 rounded-xl') + ' py-2 font-heading font-black text-xs">' + (unlocked ? '🏆 Vào thi vòng ' + rNum : '👑 Mở khóa VIP') + '</button>';
+                html += '</div>';
+            });
+            grid.innerHTML = html;
+        }
+
+        function renderIoeArena() {
+            const grid = document.getElementById('ioeRoundsGrid');
+            if (!grid) return;
+            if (appState.grade > 5) {
+                grid.innerHTML = '<div class="col-span-full">' + renderUnderConstructionCard('IOE Tiếng Anh') + '</div>';
+                return;
+            }
+            const unlocked = hasArenaAccess('ioe');
+            const rounds = ARENA_STAGE_CATALOG.ioe;
+            let html = '';
+            rounds.forEach(function (stage, idx) {
+                const rNum = stage.round;
+                const factor = Number(Math.pow(1.5, idx).toFixed(2));
+                html += '<div class="p-4 rounded-2xl border ' + (unlocked ? 'bg-[#FFFDF8] border-[#EBD8BC]' : 'bg-slate-50 border-slate-200') + ' flex flex-col justify-between gap-3">';
+                html += '<div class="space-y-1.5">';
+                html += '<div class="flex items-center justify-between gap-1 text-[11px] font-black"><span class="px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#065F46]">' + escapeHtml(stage.levelTag) + '</span><span class="text-[#1D4ED8]">Độ khó ' + factor + 'x</span></div>';
+                html += '<div class="font-heading font-black text-sm text-[#3B2414]">' + escapeHtml(stage.title) + '</div>';
+                html += '<div class="text-[11px] tc-muted leading-snug">' + escapeHtml(stage.formatDesc) + '</div>';
+                html += '</div>';
+                html += '<button type="button" onclick="launchArenaRound(\'ioe\', \'english\', ' + rNum + ', \'' + escapeHtml(stage.title) + '\')" class="w-full btn-arcade ' + (unlocked ? 'btn-3d-green' : 'bg-slate-200 text-slate-600 rounded-xl') + ' py-2 font-heading font-black text-xs">' + (unlocked ? '🌐 Vào thi vòng ' + rNum : '👑 Mở khóa VIP') + '</button>';
+                html += '</div>';
+            });
+            grid.innerHTML = html;
+        }
+
+        function renderTrangNguyenArena() {
+            const grid = document.getElementById('trangNguyenRoundsGrid');
+            if (!grid) return;
+            if (appState.grade > 5) {
+                grid.innerHTML = '<div class="col-span-full">' + renderUnderConstructionCard('Trạng Nguyên Tiếng Việt') + '</div>';
+                return;
+            }
+            const unlocked = hasArenaAccess('trangnguyen');
+            const stages = ARENA_STAGE_CATALOG.trangnguyen;
+            let html = '';
+            stages.forEach(function (stage, idx) {
+                const rNum = stage.round;
+                const factor = Number(Math.pow(1.5, idx).toFixed(2));
+                html += '<div class="p-4 rounded-2xl border ' + (unlocked ? 'bg-[#FFFDF8] border-[#EBD8BC]' : 'bg-slate-50 border-slate-200') + ' flex flex-col justify-between gap-3">';
+                html += '<div class="space-y-1.5">';
+                html += '<div class="flex items-center justify-between gap-1 text-[11px] font-black"><span class="px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E]">' + escapeHtml(stage.levelTag) + '</span><span class="text-[#D95D24]">Độ khó ' + factor + 'x</span></div>';
+                html += '<div class="font-heading font-black text-sm text-[#3B2414]">' + escapeHtml(stage.title) + '</div>';
+                html += '<div class="text-[11px] tc-muted leading-snug">' + escapeHtml(stage.formatDesc) + '</div>';
+                html += '</div>';
+                html += '<button type="button" onclick="launchArenaRound(\'trangnguyen\', \'vietnamese\', ' + rNum + ', \'' + escapeHtml(stage.title) + '\')" class="w-full btn-arcade ' + (unlocked ? 'btn-3d-orange' : 'bg-slate-200 text-slate-600 rounded-xl') + ' py-2 font-heading font-black text-xs">' + (unlocked ? '📖 Dự thi vòng ' + rNum : '👑 Mở khóa VIP') + '</button>';
                 html += '</div>';
             });
             grid.innerHTML = html;
@@ -2652,7 +2785,7 @@
 
             if (!hasPeriodicExamAccess(term.key, earlyWeek)) {
                 showAlert(
-                    'Đề ôn tập chưa tới lịch mở',
+                    'Đề kiểm tra chưa tới lịch mở',
                     'Đề ' + term.title + ' (mốc chuẩn Tuần ' + term.baseUnlockWeek + ') sẽ mở sớm trước 2 tuần vào Tuần ' + earlyWeek + '. Tuần học thực tế hiện tại là Tuần ' + realWeek + ' (hoặc kích hoạt VIP / nhờ Thầy mở khóa trong Cổng Quản Trị).',
                     'fas fa-lock'
                 );
@@ -2665,16 +2798,16 @@
                     grade: appState.grade,
                     subjectKey: appState.classroomSubject,
                     maxWeek: coveredEnd,
-                    totalCount: 24,
+                    totalCount: 30,
                     difficultyFactor: 1.25,
                     formatTag: term.title + ' • Đề ' + examIndex,
                     salt: examIndex * 31 + term.baseUnlockWeek
                 });
                 startExamSession({
-                    modeTag: 'ĐỀ ÔN TẬP ĐỊNH KỲ',
+                    modeTag: term.tag.toUpperCase(),
                     title: 'Lớp ' + appState.grade + ' • ' + term.title + ' • Đề số ' + examIndex,
                     coveredLabel: '📚 Bám sát chương trình đã học: Tuần 1–' + coveredEnd,
-                    durationSeconds: 35 * 60,
+                    durationSeconds: 45 * 60,
                     questions: questions,
                     navMeta: {
                         type: 'periodic',
@@ -2694,20 +2827,23 @@
             }
             requireAuthBeforeAction(function () {
                 const realWeek = AcademicCalendarEngine.getCurrentRealWeek();
+                const stageInfo = getArenaStageInfo(arenaKey, roundNum);
+                const resolvedTitle = roundTitle || stageInfo.title;
                 const factor = Number(Math.pow(1.5, Math.max(0, roundNum - 1)).toFixed(2));
-                const maxRounds = arenaKey === 'violympic' ? 10 : 4;
+                const maxRounds = (ARENA_STAGE_CATALOG[arenaKey] || []).length || 4;
+                const examQuestionCount = arenaKey === 'violympic' ? 24 : 20;
                 const questions = buildBalancedUniqueQuestionSet({
                     grade: appState.grade,
                     subjectKey: subjectKey,
                     maxWeek: realWeek,
-                    totalCount: 20,
+                    totalCount: examQuestionCount,
                     difficultyFactor: factor,
-                    formatTag: roundTitle + ' (' + factor + 'x)',
+                    formatTag: stageInfo.levelTag + ' • ' + resolvedTitle + ' (' + factor + 'x)',
                     salt: roundNum * 43 + arenaKey.length * 7
                 });
                 startExamSession({
-                    modeTag: 'ĐẤU TRƯỜNG • HỆ SỐ ĐỘ KHÓ ' + factor + 'x',
-                    title: 'Lớp ' + appState.grade + ' • ' + roundTitle,
+                    modeTag: stageInfo.levelTag.toUpperCase() + ' • HỆ SỐ ĐỘ KHÓ ' + factor + 'x',
+                    title: 'Lớp ' + appState.grade + ' • ' + resolvedTitle,
                     coveredLabel: '📚 Bám sát đã học: Tuần 1–' + realWeek + ' • Độ khó ' + factor + 'x',
                     durationSeconds: 30 * 60,
                     questions: questions,
@@ -3047,13 +3183,8 @@
                 const targetR = Number(meta.roundNum || 1) + delta;
                 const maxR = Number(meta.maxRounds || 4);
                 if (targetR >= 1 && targetR <= maxR) {
-                    const labelMap = {
-                        violympic: 'Vòng ' + targetR + ' • Violympic',
-                        vioedu: 'Chặng ' + targetR + ' • VioEdu',
-                        ioe: 'Chặng ' + targetR + ' • IOE Tiếng Anh',
-                        trangnguyen: 'Vòng ' + targetR + ' • Trạng Nguyên TV'
-                    };
-                    launchArenaRound(meta.arenaKey, meta.subjectKey, targetR, labelMap[meta.arenaKey] || ('Vòng ' + targetR));
+                    const nextStage = getArenaStageInfo(meta.arenaKey, targetR);
+                    launchArenaRound(meta.arenaKey, meta.subjectKey, targetR, nextStage.title);
                 }
             }
         }
@@ -3189,16 +3320,16 @@
             const box = document.getElementById('adminBankSummaryBox');
             if (!box) return;
             box.innerHTML =
-                '<div class="font-heading font-black text-sm text-[#3B2414]">📚 Thống Kê Quy Mô Ngân Hàng Câu Hỏi &amp; Chương Trình (Khối Lớp 1 – Lớp 5)</div>' +
+                '<div class="font-heading font-black text-sm text-[#3B2414]">📚 Thống Kê Quy Mô Ngân Hàng Câu Hỏi &amp; Cấu Trúc Đề (Khối Lớp 1 – Lớp 5)</div>' +
                 '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">' +
                 '<div class="p-3 rounded-xl bg-white border border-[#EBD8BC]"><div class="tc-muted font-bold">Tổng quy mô Tiểu học (L1–L5)</div><div class="font-heading font-black text-lg text-[#D95D24]">20.300 câu chuẩn hóa</div></div>' +
-                '<div class="p-3 rounded-xl bg-white border border-[#EBD8BC]"><div class="tc-muted font-bold">Mỗi khối lớp (4 môn × 35 tuần)</div><div class="font-heading font-black text-lg text-[#3B2414]">4.060 câu / khối</div></div>' +
-                '<div class="p-3 rounded-xl bg-white border border-[#EBD8BC]"><div class="tc-muted font-bold">Cấu trúc mỗi bài luyện tập L1–L5</div><div class="font-heading font-black text-lg text-[#065F46]">20 câu / bài (4 mức độ)</div></div>' +
+                '<div class="p-3 rounded-xl bg-white border border-[#EBD8BC]"><div class="tc-muted font-bold">Bài luyện tập Học trên lớp (L1–L5)</div><div class="font-heading font-black text-lg text-[#065F46]">20 câu / bài (4 mức độ)</div></div>' +
+                '<div class="p-3 rounded-xl bg-white border border-[#EBD8BC]"><div class="tc-muted font-bold">Kiểm tra Giữa kỳ, Cuối kỳ &amp; 45 phút</div><div class="font-heading font-black text-lg text-[#1D4ED8]">30 câu / đề (4 mức độ)</div></div>' +
                 '</div>' +
                 '<div class="p-3 rounded-xl bg-white border border-[#EBD8BC] space-y-1">' +
-                '<div>• <strong>Khối 1 – Khối 5:</strong> Mở đầy đủ 35 tuần, 4 môn (Toán Việt, Toán Tiếng Anh 100% English, Tiếng Việt, Tiếng Anh Global Success), mỗi bài luyện tập <strong>20 câu không trùng lặp</strong> (6 Nhận biết • 6 Thông hiểu • 5 Vận dụng • 3 Vận dụng cao).</div>' +
+                '<div>• <strong>Bài luyện tập Học trên lớp (L1–L5):</strong> Cố định <strong>20 câu không trùng lặp 100%</strong> (6 Nhận biết • 6 Thông hiểu • 5 Vận dụng • 3 Vận dụng cao).</div>' +
+                '<div>• <strong>Bài kiểm tra Giữa kỳ, Cuối kỳ &amp; Kiểm tra 45 phút (L1–L5):</strong> Cố định <strong>30 câu không trùng lặp 100%</strong> (9 Nhận biết • 9 Thông hiểu • 7 Vận dụng • 5 Vận dụng cao), thời gian 45 phút, mở sớm trước 2 tuần.</div>' +
                 '<div>• <strong>Khối 6 – Khối 12:</strong> Hiển thị trạng thái "Đang cập nhật nội dung".</div>' +
-                '<div>• <strong>Chống trùng lặp &amp; 4 mức độ:</strong> Tự động lọc 100% chữ ký câu hỏi trùng và sắp xếp tăng dần từ dễ đến khó trong từng bài làm.</div>' +
                 '</div>';
         }
 
