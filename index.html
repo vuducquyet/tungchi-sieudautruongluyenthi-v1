@@ -2691,132 +2691,34 @@ function doPost(e) {
                 for (let i = 0; i < queue.length; i++) {
                     const item = queue[i];
                     if (!item || !item.payload) continue;
-                    const res = await this.postCorsSafePayload(item.payload);
-                    if (res.offline) {
+                    try {
+                        const res = await this.postCorsSafePayload(item.payload);
+                        if (res && res.offline) {
+                            remaining.push(item);
+                        } else {
+                            flushed++;
+                        }
+                    } catch (err) {
                         remaining.push(item);
-                    } else {
-                        flushed++;
                     }
                 }
                 this.savePendingSyncQueue(remaining);
                 return { flushed, remainingCount: remaining.length };
             },
-            getLocalReports() {
-                const list = safeParseJSON(safeStorage.get('tc_local_reports_v1'), []);
-                return Array.isArray(list) ? list : [];
-            },
-            saveLocalReports(list) {
-                safeStorage.set('tc_local_reports_v1', JSON.stringify(Array.isArray(list) ? list : []));
-            },
-            normalizeAccountRecord(raw) {
-                const r = raw && typeof raw === 'object' ? raw : {};
-                const cleanPhone = String(r.parentPhone || r.phone || r.contact || '').replace(/\D+/g, '').slice(0, 10);
-                const cleanUser = String(r.username || (cleanPhone ? `hs_${cleanPhone}` : '')).trim().toLowerCase();
-                return {
-                    id: String(r.id || r.studentId || (cleanPhone ? `STU_${cleanPhone}` : (cleanUser ? `STU_${cleanUser}` : `STU_${Date.now()}`))).trim(),
-                    username: cleanUser,
-                    passHash: String(r.passHash || '').trim(),
-                    name: String(r.name || 'Học sinh').trim(),
-                    grade: Math.min(12, Math.max(1, Number(r.grade || String(r.className || r.cls || '').replace(/\D+/g, '')) || selectedGradeLevel)),
-                    className: String(r.className || r.cls || String(r.grade || '3')).trim(),
-                    school: String(r.school || '').trim(),
-                    parentPhone: cleanPhone,
-                    phone: cleanPhone,
-                    plan: r.plan === 'VIP' ? 'VIP' : 'HocThu',
-                    status: ['Khoa', 'ChoDuyet'].includes(r.status) ? r.status : 'DaKichHoat',
-                    examPermission: r.examPermission === 'revoked' ? 'revoked' : 'granted',
-                    expiry: String(r.expiry || '').trim(),
-                    createdAt: String(r.createdAt || getVietnamTimestampStr()).trim(),
-                    sessionToken: String(r.sessionToken || `TK_${Date.now()}`).trim()
-                };
-            },
-            getLocalAccounts() {
-                const raw1 = safeParseJSON(safeStorage.get('tc_local_accounts_v1'), []);
-                const raw2 = safeParseJSON(safeStorage.get('tc_students_db'), []);
-                const map = new Map();
-                [...(Array.isArray(raw1) ? raw1 : []), ...(Array.isArray(raw2) ? raw2 : [])].forEach(item => {
-                    if (!item || typeof item !== 'object') return;
-                    const norm = this.normalizeAccountRecord(item);
-                    const key = norm.parentPhone || norm.username || norm.id;
-                    if (key && !map.has(key)) map.set(key, norm);
-                });
-                return Array.from(map.values());
-            },
-            saveLocalAccounts(list) {
-                const norm = (Array.isArray(list) ? list : []).map(x => this.normalizeAccountRecord(x));
-                safeStorage.set('tc_local_accounts_v1', JSON.stringify(norm));
-                safeStorage.set('tc_students_db', JSON.stringify(norm));
-            },
-            getPasswordResetRequests() {
-                const list = safeParseJSON(safeStorage.get('tc_password_reset_requests'), []);
-                return Array.isArray(list) ? list : [];
-            },
-            savePasswordResetRequests(list) {
-                safeStorage.set('tc_password_reset_requests', JSON.stringify(Array.isArray(list) ? list : []));
-            },
-            async recordPasswordResetRequest({ name, phone, channel }) {
-                const cleanPhone = String(phone || '').replace(/\D+/g, '').slice(0, 10);
-                const cleanName = String(name || 'Học sinh').trim();
-                const reqItem = {
-                    id: `PWD_${Date.now()}`,
-                    time: getVietnamRealtimeFullStr(),
-                    name: cleanName,
-                    phone: cleanPhone,
-                    channel: String(channel || 'zalo'),
-                    status: 'Chờ cấp lại'
-                };
-                const list = this.getPasswordResetRequests();
-                list.unshift(reqItem);
-                this.savePasswordResetRequests(list.slice(0, 150));
-                await this.postCorsSafePayload({
-                    action: 'PASSWORD_RESET_REQUEST',
-                    request: reqItem
-                });
-                return reqItem;
-            },
-            async fetchPasswordResetRequestsFromCloud() {
-                return this.getPasswordResetRequests();
-            },
-            getCrmLeads() {
-                const list = safeParseJSON(safeStorage.get('tc_crm_leads'), []);
-                return Array.isArray(list) ? list : [];
-            },
-            saveCrmLeads(list) {
-                safeStorage.set('tc_crm_leads', JSON.stringify(Array.isArray(list) ? list : []));
-            },
-            formatCrmLeadForAppsScript(lead) {
-                const l = lead && typeof lead === 'object' ? lead : {};
-                const cleanPhone = String(l.phone || l.parentPhone || '').replace(/\D+/g, '').slice(0, 10);
-                const sId = String(l.studentId || l.id || (l.username ? `CRM_${l.username}` : `CRM_${Date.now()}`)).trim();
-                return {
-                    studentId: sId,
-                    name: String(l.name || 'Học sinh').trim(),
-                    grade: Math.min(12, Math.max(1, Number(l.grade) || selectedGradeLevel)),
-                    phone: cleanPhone,
-                    school: String(l.school || '').trim(),
-                    totalAttempts: Number(l.totalAttempts || 0),
-                    avgScore: Number(Number(l.avgScore || 0).toFixed(1)),
-                    lastSubject: String(l.lastSubject || 'Chưa làm bài').trim(),
-                    crmStatus: String(l.crmStatus || 'Mới đăng ký').trim(),
-                    crmNote: String(l.crmNote || '').trim(),
-                    createdAt: String(l.createdAt || getVietnamRealtimeFullStr()).trim(),
-                    lastActiveAt: String(l.lastActiveAt || getVietnamRealtimeFullStr()).trim()
-                };
-            },
-            async postCorsSafePayload(payload) {
-                const apiUrl = this.getApiUrl();
-                if (!apiUrl) return { ok: true, offline: true };
+            async fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+                const hasAbort = typeof AbortController !== 'undefined';
+                const controller = hasAbort ? new AbortController() : null;
+                let timer = null;
                 try {
-                    const res = await fetch(apiUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify(payload)
-                    });
-                    const text = await res.text();
-                    const json = safeParseJSON(text, { ok: true });
-                    return { ok: json?.ok !== false, response: json };
-                } catch (e) {
-                    return { ok: true, offline: true, error: String(e?.message || e) };
+                    if (controller) {
+                        timer = setTimeout(() => {
+                            try { controller.abort(); } catch (e) {}
+                        }, timeoutMs);
+                    }
+                    const res = await fetch(url, controller ? { ...options, signal: controller.signal } : options);
+                    return res;
+                } finally {
+                    if (timer) clearTimeout(timer);
                 }
             },
             async syncCrmLeadToSheets(lead) {
@@ -2843,7 +2745,7 @@ function doPost(e) {
                 }
                 try {
                     const sep = apiUrl.includes('?') ? '&' : '?';
-                    const res = await fetch(`${apiUrl}${sep}action=get_crm`);
+                    const res = await this.fetchWithTimeout(`${apiUrl}${sep}action=get_crm&t=${Date.now()}`, { cache: 'no-store' }, 8000);
                     const text = await res.text();
                     const json = safeParseJSON(text, null);
                     if (!json || json.ok === false || !Array.isArray(json.leads)) {
@@ -3183,7 +3085,7 @@ function doPost(e) {
                     const cacheBust = `t=${Date.now()}`;
                     const sep = apiUrl.includes('?') ? '&' : '?';
                     try {
-                        const pingRes = await fetch(`${apiUrl}${sep}action=sync&${cacheBust}`, { cache: 'no-store' });
+                        const pingRes = await this.fetchWithTimeout(`${apiUrl}${sep}action=sync&${cacheBust}`, { cache: 'no-store' }, 7000);
                         const pingText = await pingRes.text();
                         const pingJson = safeParseJSON(pingText, null);
                         if (pingJson && pingJson.ok) {
@@ -3243,6 +3145,7 @@ function doPost(e) {
                         if (activeMainTab === 'accounts') {
                             renderTeacherAccountsList();
                         }
+                        await this.fetchLoginLogsFromCloud();
                     }
 
                     if (activeMainTab === 'classroom') renderClassroomLobby();
@@ -3256,6 +3159,7 @@ function doPost(e) {
                     return { ok: true, updatedAt: hhmm };
                 } catch (e) {
                     if (!silent) this.updateSyncPill('💾 Lưu offline (Chờ mạng)', false);
+                    else this.updateSyncPill('🔄 Đồng bộ: Sẵn sàng', true);
                     return { ok: true, offline: true };
                 }
             },
@@ -3557,7 +3461,7 @@ function doPost(e) {
                     const cacheBust = `t=${Date.now()}`;
                     const sep = apiUrl.includes('?') ? '&' : '?';
                     try {
-                        const res = await fetch(`${apiUrl}${sep}${cacheBust}`, {
+                        const res = await this.fetchWithTimeout(`${apiUrl}${sep}${cacheBust}`, {
                             method: 'POST',
                             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                             body: JSON.stringify({
@@ -3567,7 +3471,7 @@ function doPost(e) {
                                 passHash,
                                 allowConcurrentDevices: true
                             })
-                        });
+                        }, 8000);
                         const text = await res.text();
                         const json = safeParseJSON(text, null);
                         if (json && json.ok && json.student) {
@@ -3593,7 +3497,7 @@ function doPost(e) {
 
                     try {
                         const secret = this.getConfig().teacherSecret;
-                        const accRes = await fetch(`${apiUrl}${sep}action=get_accounts&secret=${encodeURIComponent(secret)}&${cacheBust}`, { cache: 'no-store' });
+                        const accRes = await this.fetchWithTimeout(`${apiUrl}${sep}action=get_accounts&secret=${encodeURIComponent(secret)}&${cacheBust}`, { cache: 'no-store' }, 8000);
                         const accText = await accRes.text();
                         const accJson = safeParseJSON(accText, null);
                         if (accJson && accJson.ok && Array.isArray(accJson.accounts)) {
@@ -4604,7 +4508,10 @@ function doPost(e) {
                     if (typeof document !== 'undefined' && document.visibilityState === 'hidden' && !force) {
                         return;
                     }
+                    await SyncService.flushPendingSyncQueue();
                     await SyncService.autoSyncFromCloud(!force);
+                } catch (err) {
+                    SyncService.updateSyncPill('🔄 Đồng bộ: Sẵn sàng', true);
                 } finally {
                     this._isTicking = false;
                 }
@@ -4624,6 +4531,31 @@ function doPost(e) {
                     SyncService.updateSyncPill('🌐 Đã có mạng • Đang đồng bộ...', true);
                     this.tick(true);
                 });
+            }
+        };
+
+        const RealTimeLoginSync = {
+            async pushImmediate(studentObj, eventType = 'login') {
+                try {
+                    return await SyncService.recordAndSyncLoginEvent(studentObj, eventType);
+                } catch (err) {
+                    return { ok: true, offline: true };
+                }
+            },
+            async pullRealtime() {
+                try {
+                    await SyncService.flushPendingSyncQueue();
+                    if (SyncService.getConfig().apiUrl) {
+                        await SyncService.fetchAccounts();
+                        await SyncService.pullCrmLeadsFromSheets();
+                        if (Boolean(isTeacherLoggedIn || isTeacherAuthenticated)) {
+                            await SyncService.fetchLoginLogsFromCloud();
+                        }
+                    }
+                    return { ok: true };
+                } catch (err) {
+                    return { ok: true, offline: true };
+                }
             }
         };
 
@@ -8848,12 +8780,33 @@ function doPost(e) {
         }
 
         function closeStudentLoginModal(keepPending = false) {
-            hideEl(document.getElementById('studentLoginModal'));
+            const modal = document.getElementById('studentLoginModal');
+            hideEl(modal);
+            if (modal) {
+                modal.classList.add('hidden', 'app-hidden');
+                modal.style.display = 'none';
+            }
+            try {
+                document.body.style.overflow = '';
+                document.documentElement.style.overflow = '';
+            } catch (e) {}
+            const loginErr = document.getElementById('loginErrorMsg');
+            const regErr = document.getElementById('registerErrorMsg');
+            if (loginErr) { loginErr.textContent = ''; hideEl(loginErr); }
+            if (regErr) { regErr.textContent = ''; hideEl(regErr); }
+            const lBtn = document.getElementById('loginSubmitBtn');
+            const rBtn = document.getElementById('registerSubmitBtn');
+            if (lBtn) { lBtn.disabled = false; lBtn.textContent = '🚀 Đăng nhập ngay'; }
+            if (rBtn) { rBtn.disabled = false; rBtn.textContent = '✨ Tạo tài khoản & Nhận 7 ngày VIP'; }
             toggleForgotPasswordBox(false);
             if (!keepPending) {
                 pendingAuthAction = null;
                 pendingAction = null;
             }
+        }
+
+        function closeStudentAuthModal(keepPending = false) {
+            return closeStudentLoginModal(keepPending);
         }
 
         function toggleForgotPasswordBox(showForgot) {
@@ -8929,6 +8882,14 @@ function doPost(e) {
             const bReg = document.getElementById('authSubTab_register');
             const fLogin = document.getElementById('studentLoginForm');
             const fReg = document.getElementById('studentRegisterForm');
+            const lBtn = document.getElementById('loginSubmitBtn');
+            const rBtn = document.getElementById('registerSubmitBtn');
+            const loginErr = document.getElementById('loginErrorMsg');
+            const regErr = document.getElementById('registerErrorMsg');
+            if (lBtn) { lBtn.disabled = false; lBtn.textContent = '🚀 Đăng nhập ngay'; }
+            if (rBtn) { rBtn.disabled = false; rBtn.textContent = '✨ Tạo tài khoản & Nhận 7 ngày VIP'; }
+            if (loginErr) { loginErr.textContent = ''; hideEl(loginErr); }
+            if (regErr) { regErr.textContent = ''; hideEl(regErr); }
             if (bLogin) bLogin.className = isLogin ? 'py-1.5 rounded-lg bg-[#E38B20] text-white font-heading font-black text-xs transition' : 'py-1.5 rounded-lg bg-transparent text-[#3B2414] font-heading font-extrabold text-xs transition';
             if (bReg) bReg.className = !isLogin ? 'py-1.5 rounded-lg bg-[#E38B20] text-white font-heading font-black text-xs transition' : 'py-1.5 rounded-lg bg-transparent text-[#3B2414] font-heading font-extrabold text-xs transition';
             if (isLogin) { showEl(fLogin); hideEl(fReg); }
@@ -8936,42 +8897,136 @@ function doPost(e) {
         }
 
         async function handleStudentLoginSubmit(e) {
-            e.preventDefault();
+            if (e && typeof e.preventDefault === 'function') e.preventDefault();
             const u = document.getElementById('loginUsernameInput')?.value.trim();
             const p = document.getElementById('loginPasswordInput')?.value || '';
             const errEl = document.getElementById('loginErrorMsg');
             const btn = document.getElementById('loginSubmitBtn');
-            hideEl(errEl);
+            if (errEl) { errEl.textContent = ''; hideEl(errEl); }
             if (btn) { btn.disabled = true; btn.textContent = 'Đang kiểm tra...'; }
-            const passHash = await hashPasswordSHA256(p);
-            const res = await SyncService.loginAccount({ username: u, passHash });
-            if (btn) { btn.disabled = false; btn.textContent = '🚀 Đăng nhập ngay'; }
-            if (!res.ok) {
-                errEl.textContent = res.error || 'Đăng nhập thất bại.';
-                showEl(errEl);
+            try {
+                const passHash = await hashPasswordSHA256(p);
+                const res = await SyncService.loginAccount({ username: u, passHash });
+                if (!res || !res.ok) {
+                    if (errEl) {
+                        errEl.textContent = res?.error || 'Đăng nhập thất bại.';
+                        showEl(errEl);
+                    }
+                    playSound('wrong');
+                    return;
+                }
+                setCurrentStudentSession({ ...res.student, cls: res.student.className });
+                await RealTimeLoginSync.pushImmediate(studentProfile, 'login');
+                SyncService.mergeRemoteSubmissionsIntoStudentProgress(SyncService.getLocalSubmissions());
+                if (studentProfile?.grade) {
+                    setGradeLevel(studentProfile.grade, false);
+                }
+                updateHeaderProfileUI();
+                refreshAdminOnlyUI();
+                hideAuthGateToast();
+                closeStudentAuthModal(true);
+                playSound('correct');
+                if (activeMainTab === 'classroom') renderClassroomLobby();
+                if (activeMainTab === 'violympic') renderViolympicLobby();
+                if (activeMainTab === 'vioedu') renderVioeduLobby();
+                if (activeMainTab === 'ioe') renderIOELobby();
+                if (activeMainTab === 'trangnguyen') renderTrangNguyenLobby();
+                const nextFn = pendingAuthAction || pendingAction;
+                pendingAuthAction = null;
+                pendingAction = null;
+                if (typeof nextFn === 'function') {
+                    nextFn();
+                }
+            } catch (err) {
+                if (errEl) {
+                    errEl.textContent = 'Đã xảy ra lỗi khi xử lý đăng nhập. Con hãy thử lại nhé!';
+                    showEl(errEl);
+                }
                 playSound('wrong');
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = '🚀 Đăng nhập ngay'; }
+            }
+        }
+
+        async function handleStudentRegisterSubmit(e) {
+            if (e && typeof e.preventDefault === 'function') e.preventDefault();
+            const name = document.getElementById('regNameInput')?.value.trim();
+            const grade = Math.min(12, Math.max(1, Number(document.getElementById('regGradeSelect')?.value) || selectedGradeLevel));
+            const rawClass = document.getElementById('regClassInput')?.value.trim();
+            const className = rawClass || `${grade}`;
+            const school = document.getElementById('regSchoolInput')?.value.trim() || '';
+            const username = document.getElementById('regUsernameInput')?.value.trim();
+            const password = document.getElementById('regPasswordInput')?.value || '';
+            const rawPhone = document.getElementById('regParentPhoneInput')?.value.trim() || '';
+            const parentPhone = rawPhone.replace(/\D+/g, '');
+            const errEl = document.getElementById('registerErrorMsg');
+            const btn = document.getElementById('registerSubmitBtn');
+            if (errEl) { errEl.textContent = ''; hideEl(errEl); }
+
+            if (!/^0\d{9}$/.test(parentPhone)) {
+                if (errEl) {
+                    errEl.textContent = 'Vui lòng nhập đúng Số điện thoại / Zalo phụ huynh gồm 10 chữ số (bắt đầu bằng số 0)!';
+                    showEl(errEl);
+                }
+                playSound('wrong');
+                document.getElementById('regParentPhoneInput')?.focus();
                 return;
             }
-            setCurrentStudentSession({ ...res.student, cls: res.student.className });
-            SyncService.mergeRemoteSubmissionsIntoStudentProgress(SyncService.getLocalSubmissions());
-            if (studentProfile?.grade) {
+
+            if (btn) { btn.disabled = true; btn.textContent = 'Đang tạo tài khoản...'; }
+            try {
+                const passHash = await hashPasswordSHA256(password);
+                const res = await SyncService.registerAccount({ username, passHash, name, grade, className, school, parentPhone });
+                if (!res || !res.ok) {
+                    playSound('wrong');
+                    if (res && res.duplicate) {
+                        switchStudentAuthMode('login');
+                        const loginInp = document.getElementById('loginUsernameInput');
+                        const loginErr = document.getElementById('loginErrorMsg');
+                        if (loginInp) loginInp.value = res.existingPhone || parentPhone || username || '';
+                        if (loginErr) {
+                            loginErr.textContent = res.error || 'Tài khoản/SĐT này đã được đăng ký! Vui lòng đăng nhập.';
+                            showEl(loginErr);
+                        }
+                        showAuthGateToast('⚠️ Tài khoản/SĐT này đã được đăng ký! Vui lòng đăng nhập.');
+                        return;
+                    }
+                    if (errEl) {
+                        errEl.textContent = res?.error || 'Không thể tạo tài khoản.';
+                        showEl(errEl);
+                    }
+                    return;
+                }
+                setCurrentStudentSession({ ...res.student, cls: res.student.className, grade: res.student.grade || grade });
+                await RealTimeLoginSync.pushImmediate(studentProfile, 'register');
                 setGradeLevel(studentProfile.grade, false);
-            }
-            updateHeaderProfileUI();
-            refreshAdminOnlyUI();
-            hideAuthGateToast();
-            closeStudentLoginModal(true);
-            playSound('correct');
-            if (activeMainTab === 'classroom') renderClassroomLobby();
-            if (activeMainTab === 'violympic') renderViolympicLobby();
-            if (activeMainTab === 'vioedu') renderVioeduLobby();
-            if (activeMainTab === 'ioe') renderIOELobby();
-            if (activeMainTab === 'trangnguyen') renderTrangNguyenLobby();
-            const nextFn = pendingAuthAction || pendingAction;
-            pendingAuthAction = null;
-            pendingAction = null;
-            if (typeof nextFn === 'function') {
-                nextFn();
+                updateHeaderProfileUI();
+                refreshAdminOnlyUI();
+                hideAuthGateToast();
+                closeStudentAuthModal(true);
+                playSound('correct');
+                if (activeMainTab === 'classroom') renderClassroomLobby();
+                if (activeMainTab === 'violympic') renderViolympicLobby();
+                if (activeMainTab === 'vioedu') renderVioeduLobby();
+                if (activeMainTab === 'ioe') renderIOELobby();
+                if (activeMainTab === 'trangnguyen') renderTrangNguyenLobby();
+                const nextFn = pendingAuthAction || pendingAction;
+                pendingAuthAction = null;
+                pendingAction = null;
+                if (typeof nextFn === 'function') {
+                    showAuthGateToast(`🎉 Chào mừng ${studentProfile.name}! Con đã nhận 7 ngày VIP miễn phí (đến hết ${studentProfile.expiry}).`);
+                    nextFn();
+                } else {
+                    showAlert('Đăng ký thành công!', `Chào mừng ${studentProfile.name}! Con đã được tặng 7 ngày trải nghiệm VIP miễn phí (đến hết ${studentProfile.expiry}).`, 'fa-gift');
+                }
+            } catch (err) {
+                if (errEl) {
+                    errEl.textContent = 'Đã xảy ra lỗi khi tạo tài khoản. Con hãy thử lại nhé!';
+                    showEl(errEl);
+                }
+                playSound('wrong');
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = '✨ Tạo tài khoản & Nhận 7 ngày VIP'; }
             }
         }
 
@@ -9021,6 +9076,7 @@ function doPost(e) {
                 return;
             }
             setCurrentStudentSession({ ...res.student, cls: res.student.className, grade: res.student.grade || grade });
+            await RealTimeLoginSync.pushImmediate(studentProfile, 'register');
             setGradeLevel(studentProfile.grade, false);
             updateHeaderProfileUI();
             refreshAdminOnlyUI();
@@ -9852,13 +9908,20 @@ function doPost(e) {
 
         function triggerManualSyncNow() {
             SyncService.updateSyncPill('🔄 Đang tải dữ liệu mới...', false);
-            SyncService.autoSyncFromCloud(false).then(res => {
+            Promise.race([
+                RealTimeLoginSync.pullRealtime().then(() => SyncService.autoSyncFromCloud(false)),
+                new Promise(resolve => setTimeout(() => resolve({ ok: true, offline: true, timedOut: true }), 10000))
+            ]).then(res => {
                 playSound('correct');
+                SyncService.updateSyncPill(res && !res.offline ? `✅ Đồng bộ: ${res.updatedAt || getVietnamTimestampStr().slice(11)}` : '🔄 Đồng bộ: Sẵn sàng', true);
                 if (res && res.offline) {
                     showAlert('Chế độ ngoại tuyến / Cục bộ', 'Hiện chưa gắn URL Google Apps Script hoặc thiết bị đang ngoại tuyến. Dữ liệu cục bộ trên trình duyệt vẫn được bảo toàn đầy đủ!', 'fa-info-circle');
                 } else {
                     showAlert('Đồng bộ hoàn tất!', `Đã cập nhật dữ liệu mới nhất từ Google Sheets / AppSheet lúc ${res.updatedAt || getVietnamTimestampStr().slice(11)}!`, 'fa-check-circle');
                 }
+            }).catch(() => {
+                SyncService.updateSyncPill('🔄 Đồng bộ: Sẵn sàng', true);
+                showAlert('Chế độ ngoại tuyến / Cục bộ', 'Đã hoàn tất kiểm tra kết nối. Dữ liệu cục bộ vẫn hoạt động ổn định!', 'fa-info-circle');
             });
         }
 
@@ -10439,17 +10502,17 @@ function doPost(e) {
         }, { passive: true });
 
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
+            if (e.key === 'Escape' || e.keyCode === 27) {
                 closeExamWordPopover();
                 closeAlertModal();
-                closeStudentLoginModal();
+                closeStudentAuthModal();
                 closeTeacherPinModal();
                 closeDataPackageModal();
                 ['vipUpgradeModal', 'syllabusModal', 'reportQuestionModal', 'teacherAdminModal', 'editQuestionOverrideModal', 'addQuestionModal'].forEach(id => {
                     hideEl(document.getElementById(id));
                 });
             }
-        });
+        }, true);
 
         document.addEventListener('DOMContentLoaded', () => {
             try {
