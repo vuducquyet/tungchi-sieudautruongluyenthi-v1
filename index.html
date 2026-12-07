@@ -2669,6 +2669,38 @@ function doPost(e) {
             saveLocalSubmissions(list) {
                 safeStorage.set('tc_local_submissions_v1', JSON.stringify(Array.isArray(list) ? list : []));
             },
+            getPendingSyncQueue() {
+                const list = safeParseJSON(safeStorage.get('tc_pending_sync_queue_v1'), []);
+                return Array.isArray(list) ? list : [];
+            },
+            savePendingSyncQueue(list) {
+                safeStorage.set('tc_pending_sync_queue_v1', JSON.stringify(Array.isArray(list) ? list : []));
+            },
+            enqueuePendingSync(payload) {
+                if (!payload || typeof payload !== 'object') return;
+                const q = this.getPendingSyncQueue();
+                q.push({ id: `Q_${Date.now()}_${q.length}`, queuedAt: getVietnamRealtimeFullStr(), payload });
+                this.savePendingSyncQueue(q.slice(-200));
+            },
+            async flushPendingSyncQueue() {
+                const apiUrl = this.getApiUrl();
+                const queue = this.getPendingSyncQueue();
+                if (!apiUrl || !queue.length) return { flushed: 0 };
+                const remaining = [];
+                let flushed = 0;
+                for (let i = 0; i < queue.length; i++) {
+                    const item = queue[i];
+                    if (!item || !item.payload) continue;
+                    const res = await this.postCorsSafePayload(item.payload);
+                    if (res.offline) {
+                        remaining.push(item);
+                    } else {
+                        flushed++;
+                    }
+                }
+                this.savePendingSyncQueue(remaining);
+                return { flushed, remainingCount: remaining.length };
+            },
             getLocalReports() {
                 const list = safeParseJSON(safeStorage.get('tc_local_reports_v1'), []);
                 return Array.isArray(list) ? list : [];
@@ -2692,6 +2724,7 @@ function doPost(e) {
                     phone: cleanPhone,
                     plan: r.plan === 'VIP' ? 'VIP' : 'HocThu',
                     status: ['Khoa', 'ChoDuyet'].includes(r.status) ? r.status : 'DaKichHoat',
+                    examPermission: r.examPermission === 'revoked' ? 'revoked' : 'granted',
                     expiry: String(r.expiry || '').trim(),
                     createdAt: String(r.createdAt || getVietnamTimestampStr()).trim(),
                     sessionToken: String(r.sessionToken || `TK_${Date.now()}`).trim()
@@ -2997,6 +3030,7 @@ function doPost(e) {
                     timeSpent: Math.max(1, Number(data?.timeSpent || 60)),
                     wrongCount: Array.isArray(data?.wrongItems) ? data.wrongItems.length : 0,
                     wrongItems: Array.isArray(data?.wrongItems) ? data.wrongItems : [],
+                    progressSnapshot: data?.progressSnapshot || null,
                     status: 'Chưa xem',
                     teacherNote: ''
                 };
@@ -3005,36 +3039,47 @@ function doPost(e) {
                 this.saveLocalSubmissions(local.slice(0, 300));
 
                 const { apiUrl, autoOnline } = this.getConfig();
-                if (!apiUrl || !autoOnline) {
-                    this.updateSyncPill('💾 Đã lưu cục bộ', false);
-                    return { ok: true, offline: true, submission: record };
-                }
-                this.updateSyncPill('🔄 Đang gửi bài nộp...', false);
                 const examResultPayload = {
+                    id: record.id,
                     submittedAt: record.submittedAt,
                     studentId: record.studentId,
                     name: record.name,
+                    username: record.username,
                     grade: record.grade,
+                    className: record.className,
+                    school: record.school,
                     phone: record.phone,
                     arena: record.arena,
                     subject: record.subject,
                     roundTitle: record.roundTitle,
+                    week: record.week,
                     score: record.score,
+                    maxScore: record.maxScore,
                     correctCount: record.correctCount,
-                    duration: record.duration
+                    duration: record.duration,
+                    wrongItems: record.wrongItems,
+                    progressSnapshot: record.progressSnapshot
                 };
                 const leadPayload = data?.lead ? this.formatCrmLeadForAppsScript(data.lead) : null;
-                const res = await this.postCorsSafePayload({
+                const fullPayload = {
                     action: 'EXAM_RESULT',
                     examResult: examResultPayload,
                     lead: leadPayload,
                     data: record
-                });
+                };
+                if (!apiUrl || !autoOnline) {
+                    if (apiUrl) this.enqueuePendingSync(fullPayload);
+                    this.updateSyncPill('💾 Đã lưu cục bộ', false);
+                    return { ok: true, offline: true, submission: record };
+                }
+                this.updateSyncPill('🔄 Đang lưu về hệ thống gốc...', false);
+                const res = await this.postCorsSafePayload(fullPayload);
                 if (res.offline) {
+                    this.enqueuePendingSync(fullPayload);
                     this.updateSyncPill('💾 Lưu offline (Chờ mạng)', false);
                     return { ok: true, offline: true, submission: record };
                 }
-                this.updateSyncPill(`✅ Tự động cập nhật: ${getVietnamTimestampStr().slice(11)}`, true);
+                this.updateSyncPill(`✅ Đã lưu hệ thống gốc: ${getVietnamTimestampStr().slice(11)}`, true);
                 return { ok: true, response: res.response, submission: record };
             },
 
@@ -3174,10 +3219,29 @@ function doPost(e) {
                         }
                     }
 
+                    await this.flushPendingSyncQueue();
+                    const accSyncRes = await this.fetchAccounts();
+                    if (accSyncRes.ok && !accSyncRes.offline && Array.isArray(accSyncRes.accounts) && currentStudent) {
+                        const freshAcc = accSyncRes.accounts.find(a =>
+                            (currentStudent.username && a.username === String(currentStudent.username).trim().toLowerCase()) ||
+                            (currentStudent.parentPhone && a.parentPhone === String(currentStudent.parentPhone).replace(/\D+/g, ''))
+                        );
+                        if (freshAcc) {
+                            setCurrentStudentSession({ ...currentStudent, ...freshAcc, cls: freshAcc.className || currentStudent.cls });
+                            updateHeaderProfileUI();
+                            if (freshAcc.status === 'Khoa' || freshAcc.examPermission === 'revoked') {
+                                showAuthGateToast('🔒 Quản trị viên vừa tạm thu hồi quyền làm bài của tài khoản này.');
+                            }
+                        }
+                    }
+
                     if (Boolean(isTeacherLoggedIn || isTeacherAuthenticated)) {
                         const crmRes = await this.pullCrmLeadsFromSheets();
                         if (crmRes.ok && !crmRes.offline && activeMainTab === 'crm') {
                             renderTeacherCrmList();
+                        }
+                        if (activeMainTab === 'accounts') {
+                            renderTeacherAccountsList();
                         }
                     }
 
@@ -3396,6 +3460,7 @@ function doPost(e) {
                     parentPhone: cleanPhone,
                     plan: 'VIP',
                     status: 'DaKichHoat',
+                    examPermission: 'granted',
                     expiry: trialExpiry,
                     createdAt: getVietnamRealtimeFullStr(),
                     sessionToken: `TK_${Date.now()}`
@@ -3417,6 +3482,8 @@ function doPost(e) {
                                 school: newAcc.school,
                                 parentPhone: newAcc.parentPhone,
                                 plan: 'VIP',
+                                status: 'DaKichHoat',
+                                examPermission: 'granted',
                                 expiry: trialExpiry
                             })
                         });
@@ -3453,6 +3520,22 @@ function doPost(e) {
                 const localList = this.getLocalAccounts();
                 localList.unshift(newAcc);
                 this.saveLocalAccounts(localList);
+                if (apiUrl) {
+                    this.enqueuePendingSync({
+                        action: 'register',
+                        username: newAcc.username,
+                        passHash: newAcc.passHash,
+                        name: newAcc.name,
+                        grade: newAcc.grade,
+                        className: newAcc.className,
+                        school: newAcc.school,
+                        parentPhone: newAcc.parentPhone,
+                        plan: 'VIP',
+                        status: 'DaKichHoat',
+                        examPermission: 'granted',
+                        expiry: trialExpiry
+                    });
+                }
                 this.upsertCrmLead({
                     username: newAcc.username,
                     name: newAcc.name,
@@ -3492,6 +3575,10 @@ function doPost(e) {
                             const local = this.getLocalAccounts().filter(a => a.username !== st.username && (!st.parentPhone || a.parentPhone !== st.parentPhone));
                             local.unshift(st);
                             this.saveLocalAccounts(local);
+                            const subRes = await this.fetchSubmissions();
+                            if (subRes.ok && !subRes.offline && Array.isArray(subRes.submissions)) {
+                                this.mergeRemoteSubmissionsIntoHistory(subRes.submissions);
+                            }
                             this.upsertCrmLead({
                                 username: st.username,
                                 name: st.name,
@@ -3529,6 +3616,10 @@ function doPost(e) {
                                     return { ok: false, error: 'Tài khoản đang chờ Admin phê duyệt kích hoạt.' };
                                 }
                                 const syncedSt = this.normalizeAccountRecord({ ...remoteMatch, passHash });
+                                const subRes = await this.fetchSubmissions();
+                                if (subRes.ok && !subRes.offline && Array.isArray(subRes.submissions)) {
+                                    this.mergeRemoteSubmissionsIntoHistory(subRes.submissions);
+                                }
                                 this.upsertCrmLead({
                                     username: syncedSt.username,
                                     name: syncedSt.name,
@@ -3547,8 +3638,11 @@ function doPost(e) {
                     a.username === rawLogin ||
                     (cleanDigits.length >= 9 && a.parentPhone === cleanDigits)
                 );
-                if (!found || found.passHash !== passHash) {
-                    return { ok: false, error: 'SĐT / Tên đăng nhập hoặc mật khẩu chưa đúng. Con hãy kiểm tra lại hoặc bấm "Quên mật khẩu?" nhé!' };
+                if (!found) {
+                    return { ok: false, notRegistered: true, error: 'Tài khoản này chưa được đăng ký trong hệ thống! Con hãy chuyển sang mục "Đăng ký mới" để tạo tài khoản trước khi vào làm bài nhé.' };
+                }
+                if (found.passHash !== passHash) {
+                    return { ok: false, error: 'Mật khẩu chưa đúng. Con hãy kiểm tra lại hoặc bấm "Quên mật khẩu?" nhé!' };
                 }
                 if (found.status === 'Khoa') {
                     return { ok: false, error: 'Tài khoản này đang tạm khóa. Vui lòng liên hệ ThS. Vũ Đức Quyết (0912.680.289).' };
@@ -3573,7 +3667,7 @@ function doPost(e) {
                 if (!apiUrl) return { ok: true, offline: true, accounts: local };
                 try {
                     const sep = apiUrl.includes('?') ? '&' : '?';
-                    const res = await fetch(`${apiUrl}${sep}action=get_accounts&secret=${encodeURIComponent(teacherSecret)}`);
+                    const res = await fetch(`${apiUrl}${sep}action=get_accounts&secret=${encodeURIComponent(teacherSecret)}`, { cache: 'no-store' });
                     const text = await res.text();
                     const json = safeParseJSON(text, null);
                     if (!json || json.ok === false) {
@@ -3591,7 +3685,7 @@ function doPost(e) {
                 }
             },
 
-            async updateAccountAccess({ username, plan, status, expiry }) {
+            async updateAccountAccess({ username, plan, status, expiry, examPermission }) {
                 if (!Boolean(isTeacherLoggedIn || isTeacherAuthenticated)) return { ok: false, error: 'Unauthorized' };
                 const cleanUser = String(username ?? '').trim().toLowerCase();
                 const local = this.getLocalAccounts().map(a => {
@@ -3600,7 +3694,8 @@ function doPost(e) {
                         ...a,
                         plan: plan !== undefined ? plan : a.plan,
                         status: status !== undefined ? status : a.status,
-                        expiry: expiry !== undefined ? expiry : a.expiry
+                        expiry: expiry !== undefined ? expiry : a.expiry,
+                        examPermission: examPermission !== undefined ? examPermission : a.examPermission
                     });
                 });
                 this.saveLocalAccounts(local);
@@ -3617,7 +3712,8 @@ function doPost(e) {
                             username: cleanUser,
                             plan,
                             status,
-                            expiry
+                            expiry,
+                            examPermission
                         })
                     });
                     return await res.json();
@@ -4496,6 +4592,41 @@ function doPost(e) {
             }
         };
 
+        const RealTimeUpdateEngine = {
+            _intervalId: null,
+            _isTicking: false,
+            async tick(force = false) {
+                if (this._isTicking) return;
+                if (!force && examState && examState.active) return;
+                this._isTicking = true;
+                try {
+                    AcademicCalendarEngine.checkAndApplyWeeklyTransition(false);
+                    if (typeof document !== 'undefined' && document.visibilityState === 'hidden' && !force) {
+                        return;
+                    }
+                    await SyncService.autoSyncFromCloud(!force);
+                } finally {
+                    this._isTicking = false;
+                }
+            },
+            start() {
+                this.tick(false);
+                if (this._intervalId) clearInterval(this._intervalId);
+                this._intervalId = setInterval(() => {
+                    this.tick(false);
+                }, 60 * 1000);
+                document.addEventListener('visibilitychange', () => {
+                    if (document.visibilityState === 'visible') {
+                        this.tick(false);
+                    }
+                });
+                window.addEventListener('online', () => {
+                    SyncService.updateSyncPill('🌐 Đã có mạng • Đang đồng bộ...', true);
+                    this.tick(true);
+                });
+            }
+        };
+
         function dismissNewWeekBanner() {
             hideEl(document.getElementById('newWeekUnlockedBanner'));
         }
@@ -4569,7 +4700,33 @@ function doPost(e) {
 
         function isLoggedIn() {
             if (isAdminAuthenticated()) return true;
-            return Boolean(studentProfile && String(studentProfile.name || '').trim());
+            if (!studentProfile || typeof studentProfile !== 'object') return false;
+            const cleanUser = String(studentProfile.username || '').trim().toLowerCase();
+            const cleanPhone = String(studentProfile.parentPhone || studentProfile.phone || '').replace(/\D+/g, '');
+            if (!String(studentProfile.name || '').trim() || (!cleanUser && !cleanPhone)) return false;
+            const registeredList = SyncService.getLocalAccounts();
+            const matched = registeredList.find(a =>
+                (cleanUser && a.username === cleanUser) ||
+                (cleanPhone && a.parentPhone === cleanPhone)
+            );
+            if (!matched) return false;
+            if (matched.status === 'Khoa' || matched.status === 'ChoDuyet') return false;
+            return true;
+        }
+
+        function hasStudentExamPermission() {
+            if (isAdminAuthenticated()) return true;
+            if (!isLoggedIn()) return false;
+            const cleanUser = String(studentProfile.username || '').trim().toLowerCase();
+            const cleanPhone = String(studentProfile.parentPhone || studentProfile.phone || '').replace(/\D+/g, '');
+            const matched = SyncService.getLocalAccounts().find(a =>
+                (cleanUser && a.username === cleanUser) ||
+                (cleanPhone && a.parentPhone === cleanPhone)
+            );
+            if (!matched) return false;
+            if (matched.status === 'Khoa' || matched.status === 'ChoDuyet') return false;
+            if (matched.examPermission === 'revoked' || studentProfile.examPermission === 'revoked') return false;
+            return true;
         }
 
         function showAuthGateToast(message) {
@@ -4594,12 +4751,22 @@ function doPost(e) {
 
         function requireAuthBeforeAction(actionCallback, actionLabel = 'vào làm bài') {
             if (isLoggedIn()) {
+                if (!hasStudentExamPermission()) {
+                    const deniedMsg = '🔒 Tài khoản của con hiện chưa được Admin cấp quyền làm bài / dự thi hoặc đang tạm khóa. Vui lòng liên hệ ThS. Vũ Đức Quyết (0912.680.289) để mở quyền ngay!';
+                    playSound('wrong');
+                    showAlert('Chưa được cấp quyền làm bài', deniedMsg, 'fa-lock');
+                    return false;
+                }
                 if (typeof actionCallback === 'function') actionCallback();
                 return true;
             }
+            if (studentProfile && studentProfile.name) {
+                setCurrentStudentSession(null);
+                updateHeaderProfileUI();
+            }
             pendingAuthAction = typeof actionCallback === 'function' ? actionCallback : null;
             pendingAction = pendingAuthAction;
-            const friendlyMsg = `Vui lòng Đăng nhập hoặc Đăng ký tài khoản học sinh để ${actionLabel || 'vào làm bài'} và lưu kết quả!`;
+            const friendlyMsg = `Chỉ tài khoản đã đăng ký hợp lệ mới được ${actionLabel || 'vào làm bài'}! Vui lòng Đăng nhập hoặc Đăng ký tài khoản học sinh để lưu kết quả về hệ thống gốc.`;
             const subEl = document.getElementById('studentLoginSubtitle');
             if (subEl) {
                 subEl.textContent = friendlyMsg;
@@ -8349,18 +8516,34 @@ function doPost(e) {
 
             SyncService.submitExam({
                 id: resultRecord.id,
+                studentId: studentProfile?.id || (sUser ? `CRM_${sUser}` : `STU_${Date.now()}`),
                 name: sName,
                 username: sUser,
+                grade: sGrade,
+                phone: sPhone,
                 className: sClass,
                 school: sSchool,
                 arena: st.arena,
                 subject: st.subject,
                 round: st.roundTitle,
+                roundTitle: st.roundTitle,
                 week: st.week,
                 score,
                 maxScore,
+                correctCount,
                 timeSpent,
-                wrongItems
+                wrongItems,
+                progressSnapshot: getStudentProgressMap(),
+                lead: {
+                    username: sUser,
+                    name: sName,
+                    grade: sGrade,
+                    className: sClass,
+                    parentPhone: sPhone,
+                    school: sSchool,
+                    newScore10: scoreOn10,
+                    lastSubject: `${st.arena} — ${st.subject} (${score}/${maxScore}đ)`
+                }
             });
 
             updateHUDMedals();
@@ -8770,6 +8953,7 @@ function doPost(e) {
                 return;
             }
             setCurrentStudentSession({ ...res.student, cls: res.student.className });
+            SyncService.mergeRemoteSubmissionsIntoStudentProgress(SyncService.getLocalSubmissions());
             if (studentProfile?.grade) {
                 setGradeLevel(studentProfile.grade, false);
             }
@@ -9884,16 +10068,21 @@ function doPost(e) {
             box.innerHTML = list.map(a => {
                 const isVip = a.plan === 'VIP' && !isStudentTrialExpired(a);
                 const isLocked = a.status === 'Khoa';
-                return `<div class="p-3 rounded-xl bg-white border border-tcSand flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"><div><div class="font-heading font-black text-tcDeep">${escapeHTML(a.name)} (@${escapeHTML(a.username)}) • Lớp ${escapeHTML(a.className)}</div><div class="text-tcBrown font-semibold">SĐT: <strong>${escapeHTML(a.parentPhone || '—')}</strong> • Gói: <strong class="${isVip ? 'text-amber-700' : 'text-slate-600'}">${isVip ? `👑 VIP (${a.expiry || 'Không giới hạn'})` : '🆓 Miễn phí'}</strong> • Trạng thái: <strong>${isLocked ? '⛔ Đang khóa' : '✅ Hoạt động'}</strong></div></div><div class="flex flex-wrap items-center gap-1.5">${a.parentPhone ? `<button type="button" onclick="resetStudentPasswordByAdmin('${escapeHTML(a.parentPhone)}')" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white font-heading font-black text-[11px]">🔑 Reset MK (123456)</button>` : ''}<button type="button" onclick="setStudentAccountAccess('${escapeHTML(a.username)}', 'VIP', 'DaKichHoat')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-white font-heading font-black text-[11px]">💎 Có phí (VIP)</button><button type="button" onclick="setStudentAccountAccess('${escapeHTML(a.username)}', 'HocThu', 'DaKichHoat')" class="px-2.5 py-1 rounded-lg bg-slate-200 text-tcDeep font-heading font-bold text-[11px]">🆓 Miễn phí</button><button type="button" onclick="setStudentAccountAccess('${escapeHTML(a.username)}', undefined, '${isLocked ? 'DaKichHoat' : 'Khoa'}')" class="px-2.5 py-1 rounded-lg ${isLocked ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'} font-heading font-bold text-[11px]">${isLocked ? '✅ Mở TK' : '⛔ Khóa'}</button></div></div>`;
+                const canDoExam = !isLocked && a.examPermission !== 'revoked';
+                const subsOfUser = SyncService.getLocalSubmissions().filter(s =>
+                    (a.username && String(s.username || '').toLowerCase() === a.username) ||
+                    (a.parentPhone && String(s.phone || '').replace(/\D+/g, '') === a.parentPhone)
+                );
+                return `<div class="p-3 rounded-xl bg-white border border-tcSand flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"><div class="space-y-0.5"><div class="font-heading font-black text-tcDeep">${escapeHTML(a.name)} (@${escapeHTML(a.username)}) • Lớp ${escapeHTML(a.className)}</div><div class="text-tcBrown font-semibold">SĐT: <strong>${escapeHTML(a.parentPhone || '—')}</strong> • Gói: <strong class="${isVip ? 'text-amber-700' : 'text-slate-600'}">${isVip ? `👑 VIP (${a.expiry || 'Không giới hạn'})` : '🆓 Miễn phí'}</strong> • Quyền làm bài: <strong class="${canDoExam ? 'text-emerald-700' : 'text-rose-700'}">${canDoExam ? '✅ Được phép thi/luyện' : '⛔ Thu hồi quyền'}</strong> • Bài đã nộp: <strong>${subsOfUser.length}</strong></div></div><div class="flex flex-wrap items-center gap-1.5">${a.parentPhone ? `<button type="button" onclick="resetStudentPasswordByAdmin('${escapeHTML(a.parentPhone)}')" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white font-heading font-black text-[11px]">🔑 Reset MK (123456)</button>` : ''}<button type="button" onclick="setStudentAccountAccess('${escapeHTML(a.username)}', 'VIP', 'DaKichHoat', 'granted')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-white font-heading font-black text-[11px]">💎 Cấp VIP</button><button type="button" onclick="setStudentAccountAccess('${escapeHTML(a.username)}', 'HocThu', 'DaKichHoat', 'granted')" class="px-2.5 py-1 rounded-lg bg-slate-200 text-tcDeep font-heading font-bold text-[11px]">🆓 Học thử</button><button type="button" onclick="setStudentAccountAccess('${escapeHTML(a.username)}', undefined, '${isLocked ? 'DaKichHoat' : 'Khoa'}', '${isLocked ? 'granted' : 'revoked'}')" class="px-2.5 py-1 rounded-lg ${isLocked ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'} font-heading font-bold text-[11px]">${isLocked ? '✅ Cấp lại quyền' : '⛔ Thu hồi / Khóa'}</button></div></div>`;
             }).join('');
         }
 
-        async function setStudentAccountAccess(username, plan, status) {
+        async function setStudentAccountAccess(username, plan, status, examPermission) {
             return requireAdminAuth(async () => {
                 const expiry = plan === 'VIP' ? getFutureDateYYYYMMDD(365) : (plan === 'HocThu' ? '' : undefined);
-                await SyncService.updateAccountAccess({ username, plan, status, expiry });
+                await SyncService.updateAccountAccess({ username, plan, status, expiry, examPermission });
                 renderTeacherAccountsList();
-                showAlert('Đã cập nhật quyền', `Tài khoản @${username} đã được cập nhật và đồng bộ lên Google Sheets.`, 'fa-check-circle');
+                showAlert('Đã cập nhật & đồng bộ quyền', `Quyền của tài khoản @${username} đã được cập nhật và đẩy ngay về hệ thống gốc theo thời gian thực.`, 'fa-check-circle');
             }, 'phân quyền tài khoản học sinh');
         }
 
@@ -10285,10 +10474,10 @@ function doPost(e) {
                 renderClassroomLobby();
                 refreshAdminOnlyUI();
                 initDefaultVersion01Package();
-                SyncService.autoSyncFromCloud(true);
+                RealTimeUpdateEngine.start();
                 if (autoSyncIntervalId) clearInterval(autoSyncIntervalId);
                 autoSyncIntervalId = setInterval(() => {
-                    SyncService.autoSyncFromCloud(true);
+                    RealTimeUpdateEngine.tick(false);
                 }, 5 * 60 * 1000);
             } catch (err) {
                 console.error('Lỗi khởi chạy TUNGCHI ENGLISH:', err);
