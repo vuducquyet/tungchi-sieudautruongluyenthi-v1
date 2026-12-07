@@ -431,7 +431,6 @@
                         </label>
                     </div>
                     <div id="examQuestionPrompt" class="font-heading font-black text-base sm:text-lg text-[#3B2414] leading-relaxed"></div>
-                    <div id="examLevelBanner" class="px-3 py-1.5 rounded-xl bg-[#FFF8EC] border border-[#EBD8BC] text-xs font-extrabold text-[#5E402B] flex flex-wrap items-center justify-between gap-2"></div>
                     <div id="examOptionsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
                     <div id="examExplanationBox" class="hidden p-3.5 rounded-xl text-xs sm:text-sm font-semibold"></div>
 
@@ -883,6 +882,7 @@
             adminAuthenticated: false,
             activeExam: null,
             examTimerId: null,
+            autoAdvanceTimerId: null,
             autoAdvance: false,
             pendingAction: null
         };
@@ -1239,15 +1239,20 @@
             if (/\b(undefined|null|NaN|Infinity)\b/i.test(fullBlob)) return false;
 
             const normSet = new Set();
+            let matchingCorrectCount = 0;
+            const correctOptRaw = String(q.options[cIdx]).trim();
+            const correctOptNorm = correctOptRaw.toLowerCase().replace(/\s+/g, ' ');
+
             for (let i = 0; i < 4; i++) {
                 const optText = String(q.options[i] === null || q.options[i] === undefined ? '' : q.options[i]).trim();
                 if (!optText) return false;
                 const normKey = optText.toLowerCase().replace(/\s+/g, ' ');
                 if (normSet.has(normKey)) return false;
                 normSet.add(normKey);
+                if (normKey === correctOptNorm) matchingCorrectCount++;
             }
+            if (matchingCorrectCount !== 1) return false;
 
-            const correctOptRaw = String(q.options[cIdx]).trim();
             const numericMatch = correctOptRaw.match(/^-?\d+(?:\.\d+)?/);
             const correctNum = numericMatch ? Number(numericMatch[0]) : null;
 
@@ -2099,10 +2104,20 @@
             week: 1,
             questions: [],
             currentIndex: 0,
-            answers: {}
+            answers: {},
+            frozen: {}
         };
+        let theoryAutoAdvanceTimerId = null;
+
+        function clearTheoryAutoAdvanceTimer() {
+            if (theoryAutoAdvanceTimerId) {
+                clearTimeout(theoryAutoAdvanceTimerId);
+                theoryAutoAdvanceTimerId = null;
+            }
+        }
 
         function openTheoryStudyPage(grade, subjectKey, weekNum) {
+            clearTheoryAutoAdvanceTimer();
             const g = Number(grade || appState.grade);
             const sub = subjectKey || appState.classroomSubject;
             const w = Number(weekNum || appState.classroomWeek);
@@ -2124,7 +2139,8 @@
                     salt: w * 11
                 }),
                 currentIndex: 0,
-                answers: {}
+                answers: {},
+                frozen: {}
             };
 
             const badge = document.getElementById('theoryStudioMetaBadge');
@@ -2139,6 +2155,7 @@
         }
 
         function closeTheoryStudyPage() {
+            clearTheoryAutoAdvanceTimer();
             switchTab('classroom');
         }
 
@@ -2150,6 +2167,7 @@
             const idx = theoryStudioState.currentIndex;
             const q = qList[idx];
             const chosenAns = theoryStudioState.answers[idx];
+            const isFrozen = Boolean(theoryStudioState.frozen && theoryStudioState.frozen[idx]);
 
             let html = '';
             // Phần 1: Nội dung lý thuyết chữ đầy đủ
@@ -2179,19 +2197,23 @@
                     if (isAnswered) {
                         if (oIdx === q.correctIndex) cls = 'bg-emerald-100 border-2 border-emerald-500 text-emerald-950 font-black';
                         else if (oIdx === chosenAns) cls = 'bg-red-100 border-2 border-red-500 text-red-950 font-black';
+                        else if (isFrozen) cls = 'bg-slate-50 border border-slate-200 text-slate-400';
                     }
-                    html += '<button type="button" onclick="answerTheoryStudioQuestion(' + oIdx + ')" class="btn-arcade p-3 rounded-xl text-left text-xs sm:text-sm font-bold ' + cls + '"><span class="inline-block w-6 font-black">' + letters[oIdx] + '.</span> ' + escapeHtml(opt) + '</button>';
+                    const disabledAttr = isFrozen ? 'disabled' : '';
+                    html += '<button type="button" ' + disabledAttr + ' onclick="answerTheoryStudioQuestion(' + oIdx + ')" class="btn-arcade p-3 rounded-xl text-left text-xs sm:text-sm font-bold ' + cls + '"><span class="inline-block w-6 font-black">' + letters[oIdx] + '.</span> ' + escapeHtml(opt) + '</button>';
                 });
                 html += '</div>';
 
                 if (isAnswered) {
                     const ok = chosenAns === q.correctIndex;
                     html += '<div class="p-3.5 rounded-xl border text-xs sm:text-sm ' + (ok ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-amber-50 border-amber-300 text-amber-950') + '">';
-                    html += '<strong>' + (ok ? '✅ Chính xác! ' : '💡 Chưa đúng! ') + '</strong>' + escapeHtml(q.explanation);
+                    html += '<strong>' + (ok ? '✅ Chính xác! ' : '🔒 Chọn sai (Đã khóa đáp án câu này)! ') + '</strong>' + escapeHtml(q.explanation);
+                    if (!ok && idx < qList.length - 1) {
+                        html += ' <span class="font-bold text-[#D95D24]">(Đang tự động chuyển sang câu tiếp theo...)</span>';
+                    }
                     html += '</div>';
                 }
 
-                const isLastTheoryQ = idx >= qList.length - 1;
                 html += '<div class="flex items-center justify-between gap-3 flex-wrap pt-3 border-t border-[#F3E5CF]">';
                 html += '<button type="button" ' + (idx === 0 ? 'disabled' : '') + ' onclick="navigateTheoryStudioQuestion(-1)" class="btn-arcade px-4 py-2 rounded-xl bg-[#FFF8EC] border border-[#EBD8BC] text-[#3B2414] font-heading font-extrabold text-xs whitespace-nowrap">⬅️ Câu trước</button>';
                 html += '<span class="px-3 py-1 rounded-full bg-[#FFF8EC] border border-[#EBD8BC] text-xs font-heading font-extrabold text-[#5E402B] whitespace-nowrap">Câu ' + (idx + 1) + ' / ' + qList.length + '</span>';
@@ -2208,11 +2230,35 @@
         }
 
         function answerTheoryStudioQuestion(optIdx) {
-            theoryStudioState.answers[theoryStudioState.currentIndex] = optIdx;
+            const idx = theoryStudioState.currentIndex;
+            const q = theoryStudioState.questions[idx];
+            if (!q) return;
+            if (theoryStudioState.frozen && theoryStudioState.frozen[idx]) return;
+
+            theoryStudioState.answers[idx] = optIdx;
+            const isCorrect = optIdx === q.correctIndex;
+            clearTheoryAutoAdvanceTimer();
+
+            if (!isCorrect) {
+                theoryStudioState.frozen = theoryStudioState.frozen || {};
+                theoryStudioState.frozen[idx] = true;
+                renderTheoryStudyPage();
+                if (idx < theoryStudioState.questions.length - 1) {
+                    theoryAutoAdvanceTimerId = setTimeout(function () {
+                        theoryAutoAdvanceTimerId = null;
+                        if (appState.activeTab === 'theory_studio' && theoryStudioState.currentIndex === idx) {
+                            navigateTheoryStudioQuestion(1);
+                        }
+                    }, 1250);
+                }
+                return;
+            }
+
             renderTheoryStudyPage();
         }
 
         function navigateTheoryStudioQuestion(delta) {
+            clearTheoryAutoAdvanceTimer();
             const next = theoryStudioState.currentIndex + delta;
             if (next >= 0 && next < theoryStudioState.questions.length) {
                 theoryStudioState.currentIndex = next;
@@ -2221,6 +2267,7 @@
         }
 
         function finishTheoryStudioPractice() {
+            clearTheoryAutoAdvanceTimer();
             let correct = 0;
             theoryStudioState.questions.forEach(function (q, i) {
                 if (theoryStudioState.answers[i] === q.correctIndex) correct++;
@@ -3228,6 +3275,7 @@
                     coveredLabel: '📚 Bám sát kiến thức Tuần ' + w,
                     durationSeconds: (g <= 2 ? 25 : 35) * 60,
                     questions: questions,
+                    sessionType: 'practice',
                     navMeta: {
                         type: 'weekly',
                         grade: g,
@@ -3270,6 +3318,7 @@
                     coveredLabel: '📚 Bám sát chương trình đã học: Tuần 1–' + coveredEnd,
                     durationSeconds: (appState.grade <= 2 ? 35 : 45) * 60,
                     questions: questions,
+                    sessionType: 'exam',
                     navMeta: {
                         type: 'periodic',
                         grade: appState.grade,
@@ -3314,6 +3363,7 @@
                     coveredLabel: '📚 Bám sát đã học: Tuần 1–' + realWeek,
                     durationSeconds: 30 * 60,
                     questions: questions,
+                    sessionType: 'exam',
                     navMeta: {
                         type: 'arena',
                         arenaKey: arenaKey,
@@ -3325,18 +3375,29 @@
             });
         }
 
+        function clearExamAutoAdvanceTimer() {
+            if (appState.autoAdvanceTimerId) {
+                clearTimeout(appState.autoAdvanceTimerId);
+                appState.autoAdvanceTimerId = null;
+            }
+        }
+
         function startExamSession(config) {
+            clearExamAutoAdvanceTimer();
             if (appState.examTimerId) {
                 clearInterval(appState.examTimerId);
                 appState.examTimerId = null;
             }
+            const inferredType = config.sessionType || (config.navMeta && (config.navMeta.type === 'weekly' || config.navMeta.type === 'theory_week') ? 'practice' : 'exam');
             appState.activeExam = {
-                modeTag: config.modeTag || 'LUYỆN TẬP',
+                sessionType: inferredType,
+                modeTag: config.modeTag || (inferredType === 'practice' ? 'LUYỆN TẬP' : 'BÀI THI'),
                 title: config.title || 'Bài Luyện Tập',
                 coveredLabel: config.coveredLabel || '📚 Bám sát chương trình đã học',
                 questions: config.questions || [],
                 currentIndex: 0,
                 answers: {},
+                frozenQuestions: {},
                 remainingSeconds: config.durationSeconds || 900,
                 submitted: false,
                 navMeta: config.navMeta || null
@@ -3345,9 +3406,17 @@
             const modeEl = document.getElementById('examModeTag');
             const titleEl = document.getElementById('examTitleDisplay');
             const covEl = document.getElementById('examCoveredWeeksBadge');
+            const autoChk = document.getElementById('autoAdvanceAfterAnswerChk');
             if (modeEl) modeEl.textContent = appState.activeExam.modeTag;
             if (titleEl) titleEl.textContent = appState.activeExam.title;
             if (covEl) covEl.textContent = appState.activeExam.coveredLabel;
+            if (autoChk) {
+                const wrapLabel = autoChk.closest('label');
+                if (wrapLabel) {
+                    if (inferredType === 'practice') showEl(wrapLabel);
+                    else hideEl(wrapLabel);
+                }
+            }
 
             switchTab('exam');
             renderCurrentExamQuestion();
@@ -3389,13 +3458,14 @@
             const q = ex.questions[idx];
             const chosenAns = ex.answers[idx];
             const isAnswered = chosenAns !== undefined;
+            const isPracticeMode = ex.sessionType === 'practice';
+            const isQuestionFrozen = Boolean(isPracticeMode && ex.frozenQuestions && ex.frozenQuestions[idx]);
             const answeredCount = Object.keys(ex.answers).length;
             const isLastQuestion = idx >= totalQ - 1;
             const allAnswered = answeredCount >= totalQ;
 
             const counterEl = document.getElementById('examQuestionCounter');
             const promptEl = document.getElementById('examQuestionPrompt');
-            const bannerEl = document.getElementById('examLevelBanner');
             const optsEl = document.getElementById('examOptionsContainer');
             const expEl = document.getElementById('examExplanationBox');
             const prevBtn = document.getElementById('examPrevBtn');
@@ -3406,29 +3476,39 @@
             if (counterEl) counterEl.textContent = 'Câu ' + (idx + 1) + ' / ' + totalQ;
             if (navLabelEl) navLabelEl.textContent = 'Câu ' + (idx + 1) + ' / ' + totalQ + ' (Đã làm ' + answeredCount + '/' + totalQ + ')';
             if (promptEl) promptEl.textContent = q.prompt;
-            if (bannerEl) {
-                bannerEl.innerHTML = '<span>Tiêu chí: <strong class="text-[#D95D24]">' + escapeHtml(q.levelName) + '</strong></span><span>Chuyên đề Tuần ' + q.week + '</span>';
-            }
 
             if (optsEl) {
                 const letters = ['A', 'B', 'C', 'D'];
                 let html = '';
                 q.options.forEach(function (opt, oIdx) {
                     let cls = 'bg-[#FFFDF8] hover:bg-[#FFF3DC] border border-[#EBD8BC] text-[#3B2414]';
-                    if (isAnswered) {
-                        if (oIdx === q.correctIndex) cls = 'bg-emerald-100 border-2 border-emerald-500 text-emerald-950 font-black';
-                        else if (oIdx === chosenAns) cls = 'bg-red-100 border-2 border-red-500 text-red-950 font-black';
+                    if (isPracticeMode) {
+                        if (isAnswered) {
+                            if (oIdx === q.correctIndex) cls = 'bg-emerald-100 border-2 border-emerald-500 text-emerald-950 font-black';
+                            else if (oIdx === chosenAns) cls = 'bg-red-100 border-2 border-red-500 text-red-950 font-black';
+                            else if (isQuestionFrozen) cls = 'bg-slate-50 border border-slate-200 text-slate-400';
+                        }
+                    } else {
+                        if (isAnswered && oIdx === chosenAns) {
+                            cls = 'bg-[#FEF3C7] border-2 border-[#D95D24] text-[#3B2414] font-black shadow-2xs';
+                        }
                     }
-                    html += '<button type="button" onclick="selectExamAnswer(' + oIdx + ')" class="btn-arcade p-3.5 rounded-2xl text-left text-xs sm:text-sm font-bold ' + cls + '"><span class="inline-block w-6 font-black">' + letters[oIdx] + '.</span> ' + escapeHtml(opt) + '</button>';
+                    const disabledAttr = isQuestionFrozen ? 'disabled' : '';
+                    html += '<button type="button" ' + disabledAttr + ' onclick="selectExamAnswer(' + oIdx + ')" class="btn-arcade p-3.5 rounded-2xl text-left text-xs sm:text-sm font-bold ' + cls + '"><span class="inline-block w-6 font-black">' + letters[oIdx] + '.</span> ' + escapeHtml(opt) + '</button>';
                 });
                 optsEl.innerHTML = html;
             }
 
             if (expEl) {
-                if (isAnswered) {
+                if (isPracticeMode && isAnswered) {
                     const ok = chosenAns === q.correctIndex;
                     expEl.className = 'p-3.5 rounded-xl border text-xs sm:text-sm font-semibold ' + (ok ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-amber-50 border-amber-300 text-amber-950');
-                    expEl.innerHTML = '<strong>' + (ok ? '✅ Chính xác! ' : '💡 Chưa đúng! ') + '</strong>' + escapeHtml(q.explanation);
+                    const autoNote = (!ok && !isLastQuestion) ? ' <span class="font-bold text-[#D95D24]">(Đang tự động chuyển sang câu tiếp theo...)</span>' : '';
+                    expEl.innerHTML = '<strong>' + (ok ? '✅ Chính xác! ' : '🔒 Chọn sai (Đã khóa đáp án câu này)! ') + '</strong>' + escapeHtml(q.explanation) + autoNote;
+                    showEl(expEl);
+                } else if (!isPracticeMode && isAnswered) {
+                    expEl.className = 'p-3 rounded-xl border bg-[#FFF8EC] border-[#EBD8BC] text-xs font-semibold text-[#5E402B]';
+                    expEl.innerHTML = '📝 Đã ghi nhận phương án <strong>' + ['A', 'B', 'C', 'D'][chosenAns] + '</strong> cho câu này. Em có thể đổi lại lựa chọn khác bất cứ lúc nào trước khi nộp bài.';
                     showEl(expEl);
                 } else {
                     hideEl(expEl);
@@ -3456,19 +3536,55 @@
         function selectExamAnswer(optIdx) {
             const ex = appState.activeExam;
             if (!ex || ex.submitted) return;
-            ex.answers[ex.currentIndex] = optIdx;
+            const idx = ex.currentIndex;
+            const q = ex.questions[idx];
+            if (!q) return;
+
+            const isPracticeMode = ex.sessionType === 'practice';
+            if (isPracticeMode) {
+                if (ex.frozenQuestions && ex.frozenQuestions[idx]) return;
+                ex.answers[idx] = optIdx;
+                const isCorrect = optIdx === q.correctIndex;
+                clearExamAutoAdvanceTimer();
+
+                if (!isCorrect) {
+                    ex.frozenQuestions = ex.frozenQuestions || {};
+                    ex.frozenQuestions[idx] = true;
+                    renderCurrentExamQuestion();
+                    renderExamPalette();
+                    if (idx < ex.questions.length - 1) {
+                        appState.autoAdvanceTimerId = setTimeout(function () {
+                            appState.autoAdvanceTimerId = null;
+                            if (appState.activeExam && !appState.activeExam.submitted && appState.activeExam.currentIndex === idx) {
+                                navigateExamQuestion(1);
+                            }
+                        }, 1250);
+                    }
+                    return;
+                }
+
+                renderCurrentExamQuestion();
+                renderExamPalette();
+                if (appState.autoAdvance && idx < ex.questions.length - 1) {
+                    appState.autoAdvanceTimerId = setTimeout(function () {
+                        appState.autoAdvanceTimerId = null;
+                        if (appState.activeExam && !appState.activeExam.submitted && appState.activeExam.currentIndex === idx) {
+                            navigateExamQuestion(1);
+                        }
+                    }, 480);
+                }
+                return;
+            }
+
+            // Chế độ Bài thi: cho phép chọn lại đáp án khác thoải mái, không tự động nhảy câu
+            clearExamAutoAdvanceTimer();
+            ex.answers[idx] = optIdx;
             renderCurrentExamQuestion();
             renderExamPalette();
-            if (appState.autoAdvance && ex.currentIndex < ex.questions.length - 1) {
-                setTimeout(function () {
-                    if (appState.activeExam && !appState.activeExam.submitted) {
-                        navigateExamQuestion(1);
-                    }
-                }, 420);
-            }
         }
 
         function navigateExamQuestion(delta) {
+            clearExamAutoAdvanceTimer();
             const ex = appState.activeExam;
             if (!ex) return;
             const next = ex.currentIndex + delta;
@@ -3480,6 +3596,7 @@
         }
 
         function jumpToExamQuestion(targetIdx) {
+            clearExamAutoAdvanceTimer();
             const ex = appState.activeExam;
             if (!ex) return;
             if (targetIdx >= 0 && targetIdx < ex.questions.length) {
@@ -3493,15 +3610,20 @@
             const grid = document.getElementById('examPaletteGrid');
             const ex = appState.activeExam;
             if (!grid || !ex) return;
+            const isPracticeMode = ex.sessionType === 'practice';
             let html = '';
             ex.questions.forEach(function (q, i) {
                 const isCurrent = i === ex.currentIndex;
                 const ans = ex.answers[i];
                 let cls = 'bg-[#FFF8EC] border border-[#EBD8BC] text-[#3B2414]';
                 if (ans !== undefined) {
-                    cls = ans === q.correctIndex
-                        ? 'bg-emerald-100 border border-emerald-400 text-emerald-900'
-                        : 'bg-red-100 border border-red-400 text-red-900';
+                    if (isPracticeMode) {
+                        cls = ans === q.correctIndex
+                            ? 'bg-emerald-100 border border-emerald-400 text-emerald-900'
+                            : 'bg-red-100 border border-red-400 text-red-900';
+                    } else {
+                        cls = 'bg-[#FEF3C7] border border-[#D95D24] text-[#92400E]';
+                    }
                 }
                 if (isCurrent) {
                     cls += ' ring-2 ring-[#D95D24]';
@@ -3529,6 +3651,7 @@
         }
 
         function exitExamRoom() {
+            clearExamAutoAdvanceTimer();
             if (appState.examTimerId) {
                 clearInterval(appState.examTimerId);
                 appState.examTimerId = null;
@@ -3538,6 +3661,7 @@
         }
 
         function finishCurrentExam(isManualSubmit) {
+            clearExamAutoAdvanceTimer();
             const ex = appState.activeExam;
             if (!ex || ex.submitted) return;
             if (appState.examTimerId) {
