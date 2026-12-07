@@ -596,25 +596,53 @@
         #reportQuestionModal,
         #teacherPinModal,
         #teacherAdminModal,
-        #editQuestionOverrideModal,
-        #addQuestionModal,
-        #dataPackageModal {
-            position: fixed;
-            inset: 0;
-            z-index: 50;
-            background-color: rgba(59, 36, 20, 0.45);
-            backdrop-filter: blur(4px);
-            -webkit-backdrop-filter: blur(4px);
+        #view_exam.arena-theme-violympic .exam-arena-header {
+            border-top: 4px solid #2563EB;
+            background: linear-gradient(135deg, #EFF6FF 0%, #FFFFFF 60%);
         }
-        .tc-modal-card {
-            background-color: #FFFFFF;
-            border: 1px solid #EFE0C9;
-            border-radius: 16px;
-            box-shadow: 0 24px 48px -16px rgba(59, 36, 20, 0.28);
+        #view_exam.arena-theme-vioedu .exam-arena-header {
+            border-top: 4px solid #059669;
+            background: linear-gradient(135deg, #ECFDF5 0%, #FFFFFF 60%);
         }
-        .app-hidden,
-        .hidden {
-            display: none !important;
+        #view_exam.arena-theme-ioe .exam-arena-header {
+            border-top: 4px solid #0D9488;
+            background: linear-gradient(135deg, #F0FDFA 0%, #FFFFFF 60%);
+        }
+        #view_exam.arena-theme-trangnguyen .exam-arena-header {
+            border-top: 4px solid #DC2626;
+            background: linear-gradient(135deg, #FEF2F2 0%, #FFFBEB 65%);
+        }
+        #view_exam.arena-theme-classroom .exam-arena-header {
+            border-top: 4px solid #E38B20;
+            background: linear-gradient(135deg, #FFF9EE 0%, #FFFFFF 60%);
+        }
+        #view_exam.arena-theme-violympic .exam-arena-header .exam-timer-box {
+            background: #EFF6FF;
+            border-color: #93C5FD;
+        }
+        #view_exam.arena-theme-vioedu .exam-arena-header .exam-timer-box {
+            background: #ECFDF5;
+            border-color: #6EE7B7;
+        }
+        #view_exam.arena-theme-ioe .exam-arena-header .exam-timer-box {
+            background: #F0FDFA;
+            border-color: #5EEAD4;
+        }
+        #view_exam.arena-theme-trangnguyen .exam-arena-header .exam-timer-box {
+            background: #FEF2F2;
+            border-color: #FCA5A5;
+        }
+        .tc-grade1-exam-mode #examQuestionPrompt {
+            font-size: clamp(1.12rem, 2.2vw, 1.4rem);
+            line-height: 1.65;
+            letter-spacing: 0.01em;
+        }
+        .tc-grade1-exam-mode #examOptionsContainer button {
+            padding-top: 0.95rem;
+            padding-bottom: 0.95rem;
+        }
+        .tc-grade1-exam-mode #examOptionsContainer button span:last-child {
+            font-size: clamp(0.95rem, 1.8vw, 1.15rem);
         }
         @keyframes popIn {
             0% { opacity: 0; transform: scale(0.97) translateY(4px); }
@@ -1059,7 +1087,7 @@
                     <span class="font-heading font-black text-[#6E5542]">🌐 Định dạng đề IOE:</span>
                     <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFFDF8] border border-[#EFE0C9] cursor-pointer hover:border-[#0D9488] transition">
                         <input type="radio" name="ioeFormat" value="full200" checked onchange="updateIOEFormatUI()" class="accent-[#0D9488]">
-                        <span>🏆 Thi chuẩn 200 câu / 30 phút</span>
+                        <span id="ioeStandardFormatLabel">🏆 Thi chuẩn 200 câu / 30 phút</span>
                     </label>
                     <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFFDF8] border border-[#EFE0C9] cursor-pointer hover:border-[#0D9488] transition">
                         <input type="radio" name="ioeFormat" value="quick50" onchange="updateIOEFormatUI()" class="accent-[#0D9488]">
@@ -1118,12 +1146,13 @@
         <!-- VIEW 6: 🎯 PHÒNG THI TRỰC TUYẾN / LUYỆN TẬP               -->
         <!-- ======================================================== -->
         <section id="view_exam" class="app-hidden hidden space-y-4">
-            <div class="game-card p-3.5 sm:px-5 flex flex-wrap items-center justify-between gap-3 sticky top-16 z-30 bg-white/95 backdrop-blur-md">
+            <div class="exam-arena-header game-card p-3.5 sm:px-5 flex flex-wrap items-center justify-between gap-3 sticky top-16 z-30 bg-white/95 backdrop-blur-md">
                 <div class="space-y-1 min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-1.5">
                         <span id="examArenaBadge" class="px-2.5 py-0.5 rounded-full bg-[#FFF4E0] border border-[#F3D18A] text-[#3B2414] font-heading font-black text-[11px]">ĐẤU TRƯỜNG</span>
                         <span id="examStageBadge" class="px-2.5 py-0.5 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-[#2563EB] font-heading font-bold text-[11px]">Phần 1</span>
                         <span id="examDifficultyTargetBadge" class="px-2.5 py-0.5 rounded-full bg-[#FFF4ED] border border-[#FED7AA] text-[#D95D24] font-heading font-black text-[11px]">Mức khó: N = 2</span>
+                        <span id="examStreakPill" class="app-hidden hidden px-2.5 py-0.5 rounded-full bg-[#ECFDF5] border border-[#6EE7B7] text-[#047857] font-heading font-black text-[11px]">🔥 Combo: 0</span>
                     </div>
                     <h2 id="examRoundTitle" class="font-heading font-black text-sm sm:text-base text-[#3B2414] truncate">Bài thi luyện tập</h2>
                     <div id="examScopeInfoLine" class="text-[11px] font-extrabold text-[#15803D]">Phạm vi: Trộn đều kiến thức Tuần 1 → Tuần 14</div>
@@ -1131,10 +1160,10 @@
 
                 <div class="flex items-center gap-2.5 shrink-0">
                     <div class="px-3 py-1.5 rounded-xl bg-[#FFFDF8] border border-[#EFE0C9] text-center">
-                        <div class="text-[10px] font-bold tc-muted uppercase">Điểm / Tiến độ</div>
+                        <div id="examScoreBoxLabel" class="text-[10px] font-bold tc-muted uppercase">Điểm / Tiến độ</div>
                         <div id="examCurrentScore" class="font-heading font-black text-sm text-[#E38B20]">0</div>
                     </div>
-                    <div class="px-3 py-1.5 rounded-xl bg-[#FFF4ED] border border-[#FED7AA] text-center">
+                    <div class="exam-timer-box px-3 py-1.5 rounded-xl bg-[#FFF4ED] border border-[#FED7AA] text-center">
                         <div class="text-[10px] font-bold text-[#D95D24] uppercase">Thời gian</div>
                         <div id="examTimerText" class="font-heading font-black text-sm text-[#D95D24]">30:00</div>
                     </div>
@@ -1149,6 +1178,9 @@
                 </div>
             </div>
 
+            <!-- Thanh chặng thi đặc trưng từng Đấu trường (Violympic 3 bài / VioEdu Combo / IOE / Trạng Nguyên 3 phần) -->
+            <div id="examArenaStagesBar" class="game-card p-3 sm:px-4"></div>
+
             <!-- Banner thông báo trạng thái Từ điển (Khóa khi thi / Bấm từ hiện nghĩa khi luyện tập) -->
             <div id="examFairnessBanner" class="p-3 rounded-2xl border text-xs font-bold flex items-center justify-between gap-2"></div>
 
@@ -1158,6 +1190,11 @@
                         <div class="flex flex-wrap items-center gap-2">
                             <span id="examQuestionIndexLabel" class="font-heading font-black text-xs sm:text-sm text-[#E38B20]">Câu 1 / 30</span>
                             <span id="examQuestionTierBadge" class="px-2.5 py-0.5 rounded-full bg-[#F0FDF4] border border-[#BBF7D0] text-[#15803D] font-heading font-black text-[10px]">Level 1 • Cơ bản</span>
+                            <button id="examSpeakQuestionBtn" type="button" onclick="speakCurrentExamQuestion()"
+                                class="app-hidden hidden px-2.5 py-1 rounded-xl bg-[#F0FDFA] hover:bg-[#CCFBF1] border border-[#99F6E4] text-[#0F766E] font-heading font-black text-[11px] transition"
+                                title="Nghe phát âm tiếng Anh">
+                                🔊 Nghe phát âm
+                            </button>
                         </div>
                         <button type="button" onclick="openReportQuestionModal()"
                             class="px-3 py-1 rounded-xl bg-[#FFF4ED] hover:bg-[#FFE6D6] text-[#D95D24] border border-[#FED7AA] font-heading font-bold text-[11px] transition">
@@ -5167,10 +5204,91 @@ function doPost(e) {
             const tierMeta = getDifficultyTierMeta(t);
 
             if (arenaKey === 'math_en') {
+                if (g === 1) {
+                    const g1Tasks = [
+                        () => {
+                            const a = (s % 5) + 1;
+                            const b = ((s + w) % 4) + 1;
+                            return {
+                                q: `[Grade 1 • Week ${w}] What is ${a} + ${b}?`,
+                                opts: [String(a + b), String(a + b + 1), String(Math.max(1, a + b - 1)), String(a + b + 2)],
+                                ans: String(a + b),
+                                exp: `Phép cộng cơ bản: ${a} + ${b} = ${a + b}.`
+                            };
+                        },
+                        () => {
+                            const big = Math.min(10, 5 + ((s + w) % 5));
+                            const small = Math.max(1, (s % 4) + 1);
+                            return {
+                                q: `[Grade 1 • Week ${w}] What is ${big} - ${small}?`,
+                                opts: [String(big - small), String(big - small + 1), String(big), String(big + small)],
+                                ans: String(big - small),
+                                exp: `Phép trừ cơ bản: ${big} - ${small} = ${big - small}.`
+                            };
+                        },
+                        () => {
+                            const n1 = 3 + ((s * 3 + w) % 6);
+                            const n2 = n1 + 2 + ((s + t) % 4);
+                            const askGreater = (s + t) % 2 === 0;
+                            const ans = askGreater ? String(n2) : String(n1);
+                            return {
+                                q: askGreater
+                                    ? `[Grade 1 • Week ${w}] Which number is greater: ${n1} or ${n2}?`
+                                    : `[Grade 1 • Week ${w}] Which number is smaller: ${n1} or ${n2}?`,
+                                opts: [ans, askGreater ? String(n1) : String(n2), String(n2 + 3), String(Math.max(0, n1 - 1))],
+                                ans,
+                                exp: askGreater ? `${n2} lớn hơn ${n1} (${n2} > ${n1}).` : `${n1} bé hơn ${n2} (${n1} < ${n2}).`
+                            };
+                        },
+                        () => {
+                            const shList = [
+                                { q: 'How many sides does a square have?', ans: '4', bad: ['3', '2', '5'], exp: 'Hình vuông (square) có 4 cạnh.' },
+                                { q: 'How many sides does a triangle have?', ans: '3', bad: ['4', '1', '6'], exp: 'Hình tam giác (triangle) có 3 cạnh.' },
+                                { q: 'How many corners does a circle have?', ans: '0', bad: ['3', '4', '2'], exp: 'Hình tròn (circle) không có góc nào (0 corners).' }
+                            ];
+                            const pick = shList[(s + w + t) % shList.length];
+                            return { q: `[Grade 1 • Week ${w}] ${pick.q}`, opts: [pick.ans, ...pick.bad], ans: pick.ans, exp: pick.exp };
+                        }
+                    ];
+                    const item = g1Tasks[(s + w + t) % g1Tasks.length]();
+                    return normalizeSingleChoiceQuestion({
+                        id: `MEN_G1_W${String(w).padStart(2, '0')}_T${t}_${s}`,
+                        subject: 'math_en',
+                        grade: 1,
+                        tier: t,
+                        week: w,
+                        q: item.q,
+                        opts: item.opts,
+                        ans: item.ans,
+                        exp: item.exp
+                    });
+                }
                 return FullYearBankEngine.generateMathEnVariant(g, w, t, s);
             }
 
             if (arenaKey === 'ioe' || arenaKey === 'english') {
+                if (g === 1) {
+                    const g1IoeBank = [
+                        { q: `[Grade 1 • Week ${w}] Fill in the missing letter for "A P P _ E" (quả táo):`, opts: ['L', 'R', 'N', 'O'], ans: 'L', exp: 'APPLE (quả táo) có chữ cái L ở vị trí còn thiếu.' },
+                        { q: `[Grade 1 • Week ${w}] Fill in the missing letter for "B _ L L" (quả bóng):`, opts: ['A', 'E', 'I', 'U'], ans: 'A', exp: 'BALL (quả bóng) điền chữ A.' },
+                        { q: `[Grade 1 • Week ${w}] What colour is a leaf in summer?`, opts: ['green', 'red', 'black', 'white'], ans: 'green', exp: 'Lá cây thường có màu xanh lá (green).' },
+                        { q: `[Grade 1 • Week ${w}] How many fingers are on one hand?`, opts: ['five', 'three', 'two', 'ten'], ans: 'five', exp: 'Một bàn tay có 5 ngón (five fingers).' },
+                        { q: `[Grade 1 • Week ${w}] Which animal says "meow"?`, opts: ['cat', 'fish', 'bird', 'duck'], ans: 'cat', exp: 'Con mèo (cat) kêu meo meo.' },
+                        { q: `[Grade 1 • Week ${w}] Choose the right word: "This is my _______." (quyển sách)`, opts: ['book', 'dog', 'apple', 'tree'], ans: 'book', exp: 'Book nghĩa là quyển sách.' }
+                    ];
+                    const pick = g1IoeBank[(s + w + t) % g1IoeBank.length];
+                    return normalizeSingleChoiceQuestion({
+                        id: `IOE_G1_W${String(w).padStart(2, '0')}_T${t}_${s}`,
+                        subject: arenaKey === 'english' ? 'english' : 'ioe',
+                        grade: 1,
+                        tier: t,
+                        week: w,
+                        q: pick.q,
+                        opts: pick.opts,
+                        ans: pick.ans,
+                        exp: pick.exp
+                    });
+                }
                 const subjects = ['The students', 'My sister', 'Our teacher', 'The children', 'Tom and Jerry'];
                 const verbs = ['enjoy', 'practice', 'study', 'explore', 'prepare'];
                 const objects = ['English vocabulary', 'science projects', 'reading stories', 'teamwork games', 'creative writing'];
@@ -5199,6 +5317,27 @@ function doPost(e) {
             }
 
             if (arenaKey === 'trangnguyen' || arenaKey === 'vietnamese') {
+                if (g === 1) {
+                    const g1TnBank = [
+                        { q: `[Lớp 1 • Tuần ${w}] Ghép tiếng nào dưới đây tạo thành từ có nghĩa?`, opts: ['bút chì', 'bút chỳ', 'bút trỉ', 'bút chỷ'], ans: 'bút chì', exp: 'Từ đúng chính tả là "bút chì".' },
+                        { q: `[Lớp 1 • Tuần ${w}] Điền vần còn thiếu vào tiếng: "b _ n" (bạn bè, bàn học):`, opts: ['an', 'ăng', 'ang', 'ân'], ans: 'an', exp: 'Vần "an" tạo thành các tiếng có nghĩa như bạn, bàn, ban.' },
+                        { q: `[Lớp 1 • Tuần ${w}] Câu đố Lớp 1: "Mắt tròn xoe, đuôi dài ngoe / Thích ăn cá, kêu meo meo?"`, opts: ['Con mèo', 'Con gà', 'Con cá', 'Con chó'], ans: 'Con mèo', exp: 'Con mèo có mắt tròn, đuôi dài, thích ăn cá và kêu meo meo.' },
+                        { q: `[Lớp 1 • Tuần ${w}] Câu đố Lớp 1: "Có hai kim chạy đều đều / Kim ngắn chỉ giờ, kim dài chỉ phút?"`, opts: ['Cái đồng hồ', 'Cái thước kẻ', 'Quyển vở', 'Chiếc cặp'], ans: 'Cái đồng hồ', exp: 'Cái đồng hồ có kim ngắn chỉ giờ và kim dài chỉ phút.' },
+                        { q: `[Lớp 1 • Tuần ${w}] Điền từ còn thiếu vào câu ngắn: "Bé chăm chỉ ... bài."`, opts: ['học', 'ăn', 'ngủ', 'bay'], ans: 'học', exp: 'Ở trường lớp, bé chăm chỉ học bài.' }
+                    ];
+                    const pick = g1TnBank[(s + w + t) % g1TnBank.length];
+                    return normalizeSingleChoiceQuestion({
+                        id: `TN_G1_W${String(w).padStart(2, '0')}_T${t}_${s}`,
+                        subject: 'vietnamese',
+                        grade: 1,
+                        tier: t,
+                        week: w,
+                        q: pick.q,
+                        opts: pick.opts,
+                        ans: pick.ans,
+                        exp: pick.exp
+                    });
+                }
                 const pairs = [
                     { word: 'trung thực', wrong: ['chung thực', 'trung thật', 'chung thật'], meaning: 'ngay thẳng, thật thà' },
                     { word: 'rực rỡ', wrong: ['dực dỡ', 'giực giỡ', 'rực dỡ'], meaning: 'tươi sáng và nổi bật' },
@@ -5221,6 +5360,22 @@ function doPost(e) {
             }
 
             if (t === 4) {
+                if (g === 1) {
+                    const h1 = 6 + ((s + w) % 5);
+                    const h2 = 2 + ((s + t) % 4);
+                    const sum1 = h1 + h2;
+                    return normalizeSingleChoiceQuestion({
+                        id: `ARENA_G1_W${String(w).padStart(2, '0')}_T4_${s}`,
+                        subject: 'math_vn',
+                        grade: 1,
+                        tier: 4,
+                        week: w,
+                        q: `[Lớp 1 • Tuần ${w}] Có ${h1} con chim đang đậu trên cành, thêm ${h2} con chim bay tới. Hỏi có tất cả bao nhiêu con chim?`,
+                        opts: [`${sum1} con chim`, `${h1 - h2} con chim`, `${sum1 + 1} con chim`, `${sum1 + 2} con chim`],
+                        ans: `${sum1} con chim`,
+                        exp: `Thêm vào thì dùng phép cộng: ${h1} + ${h2} = ${sum1} (con chim).`
+                    });
+                }
                 const totalHeads = 10 + ((s + g + w) % 15);
                 const rabbits = 3 + ((s + w) % (totalHeads - 4));
                 const chickens = totalHeads - rabbits;
@@ -5239,6 +5394,22 @@ function doPost(e) {
             }
 
             if (t === 3) {
+                if (g === 1) {
+                    const nA = 12 + ((s * 3 + w) % 15);
+                    const nB = 3 + ((s + w) % 6);
+                    const diff1 = nA - nB;
+                    return normalizeSingleChoiceQuestion({
+                        id: `ARENA_G1_W${String(w).padStart(2, '0')}_T3_${s}`,
+                        subject: 'math_vn',
+                        grade: 1,
+                        tier: 3,
+                        week: w,
+                        q: `[Lớp 1 • Tuần ${w}] Tính nhanh: ${nA} - ${nB} = ?`,
+                        opts: [String(diff1), String(diff1 + 1), String(Math.max(1, diff1 - 1)), String(nA + nB)],
+                        ans: String(diff1),
+                        exp: `${nA} - ${nB} = ${diff1}.`
+                    });
+                }
                 const a = (12 + ((s * 7 + g * 3 + w) % 40)) * scale;
                 const b = (4 + ((s * 3 + w) % 8));
                 const c = (3 + ((s * 5 + w) % 7));
@@ -5256,8 +5427,8 @@ function doPost(e) {
                 });
             }
 
-            const x = (15 + ((s * 11 + g * 5 + w) % 60)) * scale;
-            const y = (9 + ((s * 7 + g * 3 + w) % 45)) * scale;
+            const x = g === 1 ? (2 + ((s + w) % 8)) : (15 + ((s * 11 + g * 5 + w) % 60)) * scale;
+            const y = g === 1 ? (1 + ((s + t) % 7)) : (9 + ((s * 7 + g * 3 + w) % 45)) * scale;
             const sum = x + y;
             return normalizeSingleChoiceQuestion({
                 id: `ARENA_GEN_G${g}_W${String(w).padStart(2, '0')}_T${t}_${s}`,
@@ -5268,9 +5439,9 @@ function doPost(e) {
                 q: `[Lớp ${g} • Tuần ${w} • ${tierMeta.shortLabel}] Tính tổng: ${x.toLocaleString('vi-VN')} + ${y.toLocaleString('vi-VN')} = ?`,
                 opts: [
                     sum.toLocaleString('vi-VN'),
-                    (sum + 10).toLocaleString('vi-VN'),
-                    (sum - 10).toLocaleString('vi-VN'),
-                    (sum + 100).toLocaleString('vi-VN')
+                    (sum + (g === 1 ? 1 : 10)).toLocaleString('vi-VN'),
+                    String(Math.max(0, sum - (g === 1 ? 1 : 10))),
+                    (sum + (g === 1 ? 2 : 100)).toLocaleString('vi-VN')
                 ],
                 ans: sum.toLocaleString('vi-VN'),
                 exp: `${x.toLocaleString('vi-VN')} + ${y.toLocaleString('vi-VN')} = ${sum.toLocaleString('vi-VN')}.`
@@ -6020,6 +6191,26 @@ function doPost(e) {
                             exp = `Khi xem giờ đúng, kim dài luôn chỉ vào số 12, còn kim ngắn chỉ vào số giờ (${hr}).`;
                         }
                     }
+                    if (sub === 'vioedu_math') {
+                        const vMode = (w + k) % 3;
+                        if (vMode === 0) {
+                            const step = (w % 2) + 1;
+                            const start = rInt(1, 5);
+                            const seqArr = [start, start + step, start + step * 2, start + step * 3];
+                            const nextVal = start + step * 4;
+                            q = `[VioEdu Lớp 1 • Tuần ${w}] Tìm số thích hợp điền vào dấu ? trong dãy số quy luật: ${seqArr.join(', ')}, ?`;
+                            ans = String(nextVal);
+                            opts = [String(nextVal), String(nextVal + 1), String(Math.max(0, nextVal - 1)), String(nextVal + step + 1)];
+                            exp = `Quy luật: Mỗi số tăng thêm ${step} đơn vị -> ${seqArr[3]} + ${step} = ${nextVal}.`;
+                        } else if (vMode === 1) {
+                            const sq = rInt(2, 5);
+                            const tr = rInt(2, 6);
+                            q = `[VioEdu Lớp 1 • Tuần ${w}] Trên bàn có ${sq} hình vuông và ${tr} hình tam giác. Hỏi trên bàn có tất cả bao nhiêu hình?`;
+                            ans = `${sq + tr} hình`;
+                            opts = [`${sq + tr} hình`, `${Math.abs(sq - tr) + 1} hình`, `${sq + tr + 2} hình`, `${sq} hình`];
+                            exp = `Tổng số hình là ${sq} + ${tr} = ${sq + tr} (hình).`;
+                        }
+                    }
                     return normalizeSingleChoiceQuestion({
                         id,
                         subject: sub,
@@ -6066,22 +6257,22 @@ function doPost(e) {
                         const divisor = rInt(3, 9);
                         const quot = rInt(6, 19) * (g >= 5 ? 2 : 1);
                         const dividend = divisor * quot;
-                        q = `[Lớp ${g} • Tuần ${w}] Tìm thương của phép chia: ${dividend.toLocaleString('vi-VN')} : ${divisor} = ?`;
+                        q = `[Lớp ${g} • Tuần ${w}] Tính thương: ${dividend.toLocaleString('vi-VN')} : ${divisor} = ?`;
                         ans = quot.toLocaleString('vi-VN');
                         opts = [ans, (quot + 2).toLocaleString('vi-VN'), Math.max(1, quot - 2).toLocaleString('vi-VN'), (dividend - divisor).toLocaleString('vi-VN')];
                         exp = `${dividend.toLocaleString('vi-VN')} : ${divisor} = ${ans}.`;
                     } else if (mode === 1) {
-                        const len = rInt(7, 19) * (g >= 5 ? 2 : 1);
-                        const wid = rInt(4, len - 1);
+                        const len = rInt(7, 18) * (g >= 5 ? 2 : 1);
+                        const wid = rInt(3, len - 1);
                         const perim = (len + wid) * 2;
-                        q = `[Lớp ${g} • Tuần ${w}] Một hình chữ nhật có chiều dài ${len} cm, chiều rộng ${wid} cm. Chu vi hình chữ nhật đó là:`;
+                        q = `[Lớp ${g} • Tuần ${w}] Tính chu vi hình chữ nhật có chiều dài ${len} cm và chiều rộng ${wid} cm:`;
                         ans = `${perim} cm`;
                         opts = [`${perim} cm`, `${len * wid} cm`, `${len + wid} cm`, `${perim + 4} cm`];
                         exp = `Chu vi hình chữ nhật = (${len} + ${wid}) × 2 = ${perim} (cm).`;
                     } else {
-                        const side = rInt(5, 16) * (g >= 6 ? 2 : 1);
+                        const side = rInt(4, 14) * (g >= 6 ? 2 : 1);
                         const area = side * side;
-                        q = `[Lớp ${g} • Tuần ${w}] Diện tích hình vuông có cạnh dài ${side} cm là:`;
+                        q = `[Lớp ${g} • Tuần ${w}] Tính diện tích hình vuông có cạnh ${side} cm:`;
                         ans = `${area} cm²`;
                         opts = [`${area} cm²`, `${side * 4} cm²`, `${side * 2} cm²`, `${area + side} cm²`];
                         exp = `Diện tích hình vuông = ${side} × ${side} = ${area} (cm²).`;
@@ -6089,7 +6280,7 @@ function doPost(e) {
                 } else if (t === 3) {
                     const mode = (w + k) % 3;
                     if (mode === 0) {
-                        const a = rInt(20, 65) * scale;
+                        const a = rInt(15, 45) * scale;
                         const b = rInt(4, 9);
                         const c = rInt(3, 8);
                         const val = a + b * c;
@@ -6109,40 +6300,28 @@ function doPost(e) {
                         exp = `Bước 1 (rút về đơn vị): 1 túi có ${totalKg} : ${bags} = ${eachKg} (kg). Bước 2: ${targetBags} túi có ${eachKg} × ${targetBags} = ${ansKg} (kg).`;
                     } else {
                         const divisor = rInt(5, 9);
-                        const quot = rInt(9, 24);
+                        const quot = rInt(8, 22);
                         const rem = divisor - 1;
                         const dividend = divisor * quot + rem;
-                        q = `[Lớp ${g} • Tuần ${w}] Trong một phép chia có số chia là ${divisor}, thương là ${quot} và số dư là số dư lớn nhất có thể. Số bị chia là:`;
+                        q = `[Lớp ${g} • Tuần ${w}] Trong một phép chia có số chia là ${divisor}, thương là ${quot} và số dư là số dư lớn nhất có thể. Tìm số bị chia:`;
                         ans = String(dividend);
                         opts = [String(dividend), String(divisor * quot), String(dividend + 1), String(dividend - 1)];
-                        exp = `Số dư lớn nhất là ${divisor} - 1 = ${rem}. Số bị chia = ${divisor} × ${quot} + ${rem} = ${dividend}.`;
+                        exp = `Số dư lớn nhất có thể là ${divisor} - 1 = ${rem}. Số bị chia = ${quot} × ${divisor} + ${rem} = ${dividend}.`;
                     }
                 } else {
-                    const mode = (w + k) % 3;
+                    const mode = (w + k) % 2;
                     if (mode === 0) {
-                        const heads = rInt(12, 28);
-                        const rabbits = rInt(4, heads - 5);
-                        const chickens = heads - rabbits;
-                        const legs = chickens * 2 + rabbits * 4;
-                        q = `[Lớp ${g} • Tuần ${w}] Vừa gà vừa thỏ có tất cả ${heads} con và đếm được ${legs} cái chân. Hỏi có bao nhiêu con thỏ?`;
+                        const totalHeads = rInt(12, 26);
+                        const rabbits = rInt(4, totalHeads - 5);
+                        const chickens = totalHeads - rabbits;
+                        const totalLegs = chickens * 2 + rabbits * 4;
+                        q = `[Lớp ${g} • Tuần ${w}] Vừa gà vừa thỏ có tất cả ${totalHeads} con và đếm được ${totalLegs} cái chân. Hỏi có bao nhiêu con thỏ?`;
                         ans = `${rabbits} con thỏ`;
                         opts = [`${rabbits} con thỏ`, `${chickens} con thỏ`, `${rabbits + 2} con thỏ`, `${Math.max(1, rabbits - 2)} con thỏ`];
-                        exp = `Giả sử tất cả là gà thì có ${heads * 2} chân. Số chân dôi ra là ${legs} - ${heads * 2} = ${legs - heads * 2}. Số thỏ là (${legs} - ${heads * 2}) : 2 = ${rabbits} (con).`;
-                    } else if (mode === 1) {
-                        const start = rInt(2, 7);
-                        const step = rInt(3, 6);
-                        const n1 = start;
-                        const n2 = n1 + step;
-                        const n3 = n2 + step * 2;
-                        const n4 = n3 + step * 3;
-                        const n5 = n4 + step * 4;
-                        q = `[Lớp ${g} • Tuần ${w}] Tìm số tiếp theo của dãy số quy luật: ${n1}, ${n2}, ${n3}, ${n4}, ...`;
-                        ans = String(n5);
-                        opts = [String(n5), String(n4 + step), String(n4 + step * 3), String(n5 + step)];
-                        exp = `Quy luật: Khoảng cách giữa hai số liền kề tăng thêm ${step} đơn vị (+${step}, +${step * 2}, +${step * 3}, +${step * 4}). Số tiếp theo là ${n4} + ${step * 4} = ${n5}.`;
+                        exp = `Giả sử tất cả ${totalHeads} con đều là gà thì có ${totalHeads * 2} chân. Số chân dôi ra là ${totalLegs} - ${totalHeads * 2} = ${totalLegs - totalHeads * 2}. Số thỏ = (${totalLegs - totalHeads * 2}) : 2 = ${rabbits} (con).`;
                     } else {
-                        const diffVal = rInt(14, 36) * (g >= 4 ? 2 : 1);
-                        const smallNum = rInt(18, 45) * (g >= 4 ? 2 : 1);
+                        const diffVal = rInt(8, 24) * 2;
+                        const smallNum = rInt(15, 45) * (g >= 5 ? 2 : 1);
                         const bigNum = smallNum + diffVal;
                         const sumVal = bigNum + smallNum;
                         q = `[Lớp ${g} • Tuần ${w}] Tổng của hai số là ${sumVal}, hiệu của hai số đó là ${diffVal}. Tìm số lớn:`;
@@ -7132,13 +7311,29 @@ function doPost(e) {
             return document.querySelector('input[name="ioeFormat"]:checked')?.value || 'full200';
         }
 
+        function getIOEStandardQuestionCount(grade = selectedGradeLevel) {
+            return Number(grade) <= 2 ? 100 : 200;
+        }
+
         function updateIOEFormatUI() {
             const fmt = getSelectedIOEFormat();
+            const stdCount = getIOEStandardQuestionCount(selectedGradeLevel);
+            const stdLabel = document.getElementById('ioeStandardFormatLabel');
+            if (stdLabel) {
+                stdLabel.textContent = stdCount === 100
+                    ? '🏆 Thi chuẩn 100 câu / 30 phút'
+                    : '🏆 Thi chuẩn 200 câu / 30 phút';
+            }
             const btn = document.getElementById('ioeRoundWordBtn');
-            if (btn) btn.textContent = fmt === 'quick50' ? '📄 Xuất Vòng này (50 câu) ra Word' : '📄 Xuất Vòng này (200 câu) ra Word';
+            if (btn) {
+                btn.textContent = fmt === 'quick50'
+                    ? '📄 Xuất Vòng này (50 câu) ra Word'
+                    : `📄 Xuất Vòng này (${stdCount} câu) ra Word`;
+            }
         }
 
         function renderIOELobby() {
+            updateIOEFormatUI();
             const grid = document.getElementById('ioeRoundsGrid');
             if (!grid) return;
             const curW = getCurrentAcademicWeek();
@@ -7160,10 +7355,10 @@ function doPost(e) {
             }
 
             const levels = [
-                { key: 'school', termCls: 'tc-term-card--hk1', title: 'Chung kết IOE Cấp Trường', sub: '200 câu / 30 phút • Mức khó N+2 (Chỉ số 4)', freePromo: promoOpen },
-                { key: 'ward', termCls: 'tc-term-card--hk1', title: 'Chung kết IOE Cấp Phường / Xã', sub: '200 câu / 30 phút • Mức khó N+4 (Chỉ số 6)', freePromo: promoOpen },
-                { key: 'city', termCls: 'tc-term-card--hk2', title: 'Chung kết IOE Cấp Thành Phố / Tỉnh', sub: '200 câu / 30 phút • Mức khó N+6 (Chỉ số 8)', freePromo: false },
-                { key: 'national', termCls: 'tc-term-card--hk2', title: 'Chung kết IOE Cấp Quốc Gia', sub: '200 câu / 30 phút • Mức khó N+8 (Chỉ số 10)', freePromo: false }
+                { key: 'school', termCls: 'tc-term-card--hk1', title: 'Chung kết IOE Cấp Trường', sub: `${getIOEStandardQuestionCount(selectedGradeLevel)} câu / 30 phút • Mức khó N+2 (Chỉ số 4)`, freePromo: promoOpen },
+                { key: 'ward', termCls: 'tc-term-card--hk1', title: 'Chung kết IOE Cấp Phường / Xã', sub: `${getIOEStandardQuestionCount(selectedGradeLevel)} câu / 30 phút • Mức khó N+4 (Chỉ số 6)`, freePromo: promoOpen },
+                { key: 'city', termCls: 'tc-term-card--hk2', title: 'Chung kết IOE Cấp Thành Phố / Tỉnh', sub: `${getIOEStandardQuestionCount(selectedGradeLevel)} câu / 30 phút • Mức khó N+6 (Chỉ số 8)`, freePromo: false },
+                { key: 'national', termCls: 'tc-term-card--hk2', title: 'Chung kết IOE Cấp Quốc Gia', sub: `${getIOEStandardQuestionCount(selectedGradeLevel)} câu / 30 phút • Mức khó N+8 (Chỉ số 10)`, freePromo: false }
             ];
 
             const levelsHtml = levels.map(lv => {
@@ -7187,7 +7382,8 @@ function doPost(e) {
                     : Math.min(curW, Math.max(1, Number(roundNum) || curW));
                 activeIOERound = safeRound;
                 const fmt = getSelectedIOEFormat();
-                const count = fmt === 'quick50' ? 50 : 200;
+                const stdCount = getIOEStandardQuestionCount(selectedGradeLevel);
+                const count = fmt === 'quick50' ? 50 : stdCount;
                 const duration = fmt === 'quick50' ? 900 : 1800;
                 const mode = document.querySelector('input[name="ioeMode"]:checked')?.value || 'exam';
                 const resolvedSlot = slotKey || `r${safeRound}`;
@@ -7302,6 +7498,149 @@ function doPost(e) {
         // ==========================================================
         let examState = null;
 
+        function getArenaStageInfoForQuestion(arenaName, qIdx, totalQ) {
+            const total = Math.max(1, Number(totalQ) || 30);
+            const idx = Math.max(0, Number(qIdx) || 0);
+            const arenaLow = stripVietnameseDiacritics(arenaName || '');
+
+            if (arenaLow.includes('violympic')) {
+                const s1End = Math.ceil(total / 3);
+                const s2End = Math.ceil((total * 2) / 3);
+                const stageIdx = idx < s1End ? 0 : (idx < s2End ? 1 : 2);
+                const stages = [
+                    { name: 'Bài 1: Cặp đôi tương đồng / Chọn nhanh', short: 'Bài 1 • Chọn nhanh', maxPts: 100 },
+                    { name: 'Bài 2: Đừng để điểm rơi (Tốc độ)', short: 'Bài 2 • Đừng để điểm rơi', maxPts: 100 },
+                    { name: 'Bài 3: Leo dốc (Về đích 300đ)', short: 'Bài 3 • Leo dốc', maxPts: 100 }
+                ];
+                return { type: 'violympic', stageIdx, stages, currentStage: stages[stageIdx] };
+            }
+
+            if (arenaLow.includes('trang nguyen')) {
+                const s1End = Math.ceil(total / 3);
+                const s2End = Math.ceil((total * 2) / 3);
+                const stageIdx = idx < s1End ? 0 : (idx < s2End ? 1 : 2);
+                const stages = [
+                    { name: 'Phần 1: Mèo con nhanh nhẹn', short: 'Phần 1 • Mèo con nhanh nhẹn', maxPts: 100 },
+                    { name: 'Phần 2: Trâu vàng uyên bác', short: 'Phần 2 • Trâu vàng uyên bác', maxPts: 100 },
+                    { name: 'Phần 3: Giải đố & Đọc hiểu về đích', short: 'Phần 3 • Về đích', maxPts: 100 }
+                ];
+                return { type: 'trangnguyen', stageIdx, stages, currentStage: stages[stageIdx] };
+            }
+
+            if (arenaLow.includes('vioedu')) {
+                return {
+                    type: 'vioedu',
+                    stageIdx: 0,
+                    stages: [{ name: 'Đấu trường Khu vực VioEdu • Tích lũy Kim cương & Combo', short: 'Đấu trường VioEdu', maxPts: total * 10 }],
+                    currentStage: { name: 'Đấu trường Khu vực VioEdu', short: 'Đấu trường VioEdu', maxPts: total * 10 }
+                };
+            }
+
+            if (arenaLow.includes('ioe')) {
+                return {
+                    type: 'ioe',
+                    stageIdx: 0,
+                    stages: [{ name: `Phòng thi Chuẩn IOE (${total} câu • ${total * 10} điểm)`, short: `IOE ${total} câu`, maxPts: total * 10 }],
+                    currentStage: { name: `Phòng thi Chuẩn IOE (${total} câu)`, short: `IOE ${total} câu`, maxPts: total * 10 }
+                };
+            }
+
+            return {
+                type: 'classroom',
+                stageIdx: 0,
+                stages: [{ name: 'Bài luyện tập & Kiểm tra chuẩn kiến thức', short: 'Học trên lớp', maxPts: total * 10 }],
+                currentStage: { name: 'Bài luyện tập trên lớp', short: 'Học trên lớp', maxPts: total * 10 }
+            };
+        }
+
+        function computeExamComboStats() {
+            if (!examState) return { currentStreak: 0, maxStreak: 0, correctCount: 0, diamonds: 0 };
+            let cur = 0;
+            let best = 0;
+            let right = 0;
+            examState.questions.forEach((q, i) => {
+                const a = examState.answers[i];
+                if (a !== null && stripVietnameseDiacritics(a) === stripVietnameseDiacritics(q.ans)) {
+                    right++;
+                    cur++;
+                    if (cur > best) best = cur;
+                } else if (a !== null) {
+                    cur = 0;
+                }
+            });
+            return {
+                currentStreak: cur,
+                maxStreak: best,
+                correctCount: right,
+                diamonds: right * 5 + best * 2
+            };
+        }
+
+        function renderExamArenaStagesBar() {
+            const bar = document.getElementById('examArenaStagesBar');
+            if (!bar || !examState) return;
+            const total = examState.questions.length || 1;
+            const info = getArenaStageInfoForQuestion(examState.arena, examState.currentIndex, total);
+            const combo = computeExamComboStats();
+            const stageBadge = document.getElementById('examStageBadge');
+            if (stageBadge) stageBadge.textContent = info.currentStage.short;
+
+            const streakPill = document.getElementById('examStreakPill');
+            if (streakPill) {
+                if (info.type === 'vioedu') {
+                    streakPill.textContent = `🔥 Combo: ${combo.currentStreak} • 💎 ${combo.diamonds}`;
+                    showEl(streakPill);
+                } else {
+                    hideEl(streakPill);
+                }
+            }
+
+            if (info.type === 'violympic' || info.type === 'trangnguyen') {
+                const s1End = Math.ceil(total / 3);
+                const s2End = Math.ceil((total * 2) / 3);
+                const ranges = [[0, s1End], [s1End, s2End], [s2End, total]];
+                const activeBorder = info.type === 'violympic' ? 'border-[#2563EB] bg-[#EFF6FF] text-[#1D4ED8]' : 'border-[#DC2626] bg-[#FEF2F2] text-[#B91C1C]';
+                const badgeBg = info.type === 'violympic' ? 'bg-[#2563EB] text-white' : 'bg-[#DC2626] text-white';
+
+                bar.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">${info.stages.map((st, i) => {
+                    const [from, to] = ranges[i];
+                    let doneInStage = 0;
+                    for (let k = from; k < to; k++) {
+                        if (examState.answers[k] !== null) doneInStage++;
+                    }
+                    const isActive = i === info.stageIdx;
+                    return `<button type="button" onclick="jumpToQuestion(${from})" class="p-2.5 rounded-xl border text-left transition flex items-center justify-between gap-2 ${isActive ? activeBorder + ' font-black shadow-xs' : 'border-[#EFE0C9] bg-[#FFFDF8] text-[#6E5542] hover:border-[#E38B20]'}"><div class="min-w-0"><div class="text-[11px] font-heading font-black truncate">${escapeHTML(st.name)}</div><div class="text-[10px] font-bold opacity-85">Câu ${from + 1} – ${to} • ${st.maxPts} điểm</div></div><span class="px-2 py-0.5 rounded-full text-[10px] font-heading font-black shrink-0 ${isActive ? badgeBg : 'bg-white border border-[#EFE0C9] text-[#3B2414]'}">${doneInStage}/${Math.max(1, to - from)}</span></button>`;
+                }).join('')}</div>`;
+                return;
+            }
+
+            if (info.type === 'vioedu') {
+                const answered = examState.answers.filter(a => a !== null).length;
+                const pct = Math.round((answered / total) * 100);
+                const speedBadge = combo.maxStreak >= 5 ? '⚡ Tốc độ Siêu phàm' : (combo.currentStreak >= 2 ? '🚀 Tăng tốc' : '🎯 Ổn định');
+                bar.innerHTML = `<div class="space-y-2 text-xs"><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-2"><span class="px-2.5 py-1 rounded-lg bg-[#ECFDF5] border border-[#6EE7B7] text-[#047857] font-heading font-black">⚔️ Đấu trường VioEdu • ${escapeHTML(speedBadge)}</span><span class="font-bold text-[#3B2414]">🔥 Combo Streak: <strong class="text-[#059669]">${combo.currentStreak}</strong> (Kỷ lục: ${combo.maxStreak})</span></div><div class="flex items-center gap-2"><span class="px-2.5 py-1 rounded-full bg-[#FFFBEB] border border-[#FCD34D] text-[#B45309] font-heading font-black text-[11px]">⭐ ${combo.correctCount} Sao</span><span class="px-2.5 py-1 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] font-heading font-black text-[11px]">💎 ${combo.diamonds} Kim cương</span></div></div><div class="w-full h-2.5 rounded-full bg-[#D1FAE5] overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-[#10B981] to-[#059669] transition-all duration-300" style="width:${pct}%"></div></div></div>`;
+                return;
+            }
+
+            if (info.type === 'ioe') {
+                const answered = examState.answers.filter(a => a !== null).length;
+                bar.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 text-xs"><div class="flex flex-wrap items-center gap-2"><span class="px-2.5 py-1 rounded-lg bg-[#F0FDFA] border border-[#99F6E4] text-[#0F766E] font-heading font-black">🌐 Phòng thi chuẩn IOE (${total} câu • Thang ${total * 10} điểm)</span><span class="font-bold text-[#3B2414]">10 điểm / câu đúng</span></div><span class="px-2.5 py-1 rounded-full bg-[#FFF4E0] border border-[#F3D18A] text-[#3B2414] font-heading font-black text-[11px]">Đã hoàn thành: ${answered}/${total} câu</span></div>`;
+                return;
+            }
+
+            const answered = examState.answers.filter(a => a !== null).length;
+            bar.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 text-xs"><span class="font-heading font-black text-[#3B2414]">📚 Luyện tập &amp; Kiểm tra kiến thức trên lớp (Khối Lớp ${selectedGradeLevel})</span><span class="px-2.5 py-0.5 rounded-full bg-[#FFF4E0] border border-[#F3D18A] text-[#3B2414] font-heading font-black text-[11px]">Tiến độ: ${answered}/${total} câu</span></div>`;
+        }
+
+        function speakCurrentExamQuestion() {
+            if (!examState) return;
+            const q = examState.questions[examState.currentIndex];
+            if (!q) return;
+            const cleanPrompt = String(q.q || '').replace(/^\[[^\]]+\]\s*/g, '').replace(/_+/g, ' blank ');
+            speakEnglishWord(cleanPrompt);
+            playSound('click');
+        }
+
         function startExamSession(cfg) {
             if (!isLoggedIn()) {
                 return requireAuthBeforeAction(() => startExamSession(cfg), cfg?.roundTitle || 'vào làm bài');
@@ -7345,7 +7684,23 @@ function doPost(e) {
             };
 
             ['dictionary', 'classroom', 'violympic', 'vioedu', 'ioe', 'trangnguyen', 'history', 'bank', 'result'].forEach(v => hideEl(document.getElementById(`view_${v}`)));
-            showEl(document.getElementById('view_exam'));
+            const examView = document.getElementById('view_exam');
+            if (examView) {
+                examView.classList.remove('arena-theme-violympic', 'arena-theme-vioedu', 'arena-theme-ioe', 'arena-theme-trangnguyen', 'arena-theme-classroom', 'tc-grade1-exam-mode');
+                const aLow = stripVietnameseDiacritics(examState.arena);
+                const themeCls = aLow.includes('violympic')
+                    ? 'arena-theme-violympic'
+                    : (aLow.includes('vioedu')
+                        ? 'arena-theme-vioedu'
+                        : (aLow.includes('ioe')
+                            ? 'arena-theme-ioe'
+                            : (aLow.includes('trang nguyen') ? 'arena-theme-trangnguyen' : 'arena-theme-classroom')));
+                examView.classList.add(themeCls);
+                if (Number(selectedGradeLevel) === 1) {
+                    examView.classList.add('tc-grade1-exam-mode');
+                }
+                showEl(examView);
+            }
             hideEl(document.getElementById('weekControlPanel'));
             hideEl(document.getElementById('mobileBottomNav'));
             updateDictionaryLockUI();
@@ -7369,6 +7724,7 @@ function doPost(e) {
             const scopeLine = document.getElementById('examScopeInfoLine');
             if (scopeLine) scopeLine.textContent = examState.scopeText;
 
+            renderExamArenaStagesBar();
             renderExamQuestion();
             renderExamQuestionMap();
             updateExamTopCounters();
@@ -7398,9 +7754,19 @@ function doPost(e) {
                 }
             });
             const scoreEl = document.getElementById('examCurrentScore');
+            const scoreLbl = document.getElementById('examScoreBoxLabel');
+            if (scoreLbl && examState) {
+                const aLow = stripVietnameseDiacritics(examState.arena);
+                if (aLow.includes('violympic')) scoreLbl.textContent = 'Điểm / 300đ';
+                else if (aLow.includes('trang nguyen')) scoreLbl.textContent = 'Điểm Trạng Nguyên';
+                else if (aLow.includes('ioe')) scoreLbl.textContent = 'Điểm IOE';
+                else if (aLow.includes('vioedu')) scoreLbl.textContent = 'Kim cương / Điểm';
+                else scoreLbl.textContent = 'Điểm / Tiến độ';
+            }
             if (scoreEl) scoreEl.textContent = examState.mode === 'practice' ? correctCount * examState.pointsPerQuestion : `${answeredCount}/${examState.questions.length}`;
             const progEl = document.getElementById('examAnsweredProgress');
             if (progEl) progEl.textContent = `Đã làm: ${answeredCount}/${examState.questions.length}`;
+            renderExamArenaStagesBar();
         }
 
         function renderExamQuestion() {
@@ -7416,6 +7782,14 @@ function doPost(e) {
             if (tierBadge) {
                 tierBadge.textContent = tMeta.shortLabel;
                 tierBadge.className = `px-2.5 py-0.5 rounded-full border font-heading font-black text-[10px] ${tMeta.badgeCls}`;
+            }
+
+            const speakBtn = document.getElementById('examSpeakQuestionBtn');
+            if (speakBtn) {
+                const subKey = String(examState.subjectKey || q.subject || '');
+                const isEnglishItem = subKey === 'ioe' || subKey === 'english' || subKey === 'math_en' || stripVietnameseDiacritics(examState.arena).includes('ioe');
+                if (isEnglishItem) showEl(speakBtn);
+                else hideEl(speakBtn);
             }
 
             document.getElementById('examQuestionPrompt').innerHTML = tokenizeEnglishTextWithLookup(q.q);
@@ -8441,10 +8815,11 @@ function doPost(e) {
         function exportIOERoundToWord() {
             return requireAdminAuth(() => {
                 const fmt = getSelectedIOEFormat();
-                const count = fmt === 'quick50' ? 50 : 200;
+                const stdCount = getIOEStandardQuestionCount(selectedGradeLevel);
+                const count = fmt === 'quick50' ? 50 : stdCount;
                 const qs = buildProgressiveArenaExamSet('ioe', selectedGradeLevel, 'Xuất Word IOE', count, selectedDifficultyLevel, 'ioe', 'school');
                 const title = `Đề Luyện IOE Lớp ${selectedGradeLevel} (${count} câu)`;
-                const body = `<h2 style="text-align:center;">TUNGCHI ENGLISH — THS. VŨ ĐỨC QUYẾT</h2><h3 style="text-align:center;">${title}</h3>${qs.map((q, i) => `<p><strong>Câu ${i + 1}:</strong> ${escapeHTML(q.q)}<br>${q.options.join(' | ')}</p>`).join('')}<hr><h3>ĐÁP ÁN CHUẨN</h3>${qs.map((q, i) => `<p><strong>Câu ${i + 1}:</strong> ${escapeHTML(q.ans)}</p>`).join('')}`;
+                const body = `<h2 style="text-align:center;">TUNGCHI ENGLISH — THS. VŨ ĐỨC QUYẾT</h2><h3 style="text-align:center;">${escapeHTML(title)}</h3>${qs.map((q, i) => `<p><strong>Câu ${i + 1}:</strong> ${escapeHTML(q.q)}<br>${q.options.join(' | ')}</p>`).join('')}<hr><h3>ĐÁP ÁN CHUẨN</h3>${qs.map((q, i) => `<p><strong>Câu ${i + 1}:</strong> ${escapeHTML(q.ans)}</p>`).join('')}`;
                 downloadWordDoc(`${title}.doc`, body);
             }, 'xuất đề IOE ra file Word');
         }
