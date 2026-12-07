@@ -644,6 +644,14 @@
         .tc-grade1-exam-mode #examOptionsContainer button span:last-child {
             font-size: clamp(0.95rem, 1.8vw, 1.15rem);
         }
+        .tc-grade2-exam-mode #examQuestionPrompt {
+            font-size: clamp(1.08rem, 2.1vw, 1.32rem);
+            line-height: 1.62;
+        }
+        .tc-grade2-exam-mode #examOptionsContainer button {
+            padding-top: 0.88rem;
+            padding-bottom: 0.88rem;
+        }
         @keyframes popIn {
             0% { opacity: 0; transform: scale(0.97) translateY(4px); }
             100% { opacity: 1; transform: scale(1) translateY(0); }
@@ -3736,6 +3744,8 @@ function doPost(e) {
             { subject: 'english', grade: 2, en: 'school', ipa: '/skuːl/', pos: 'n', vi: 'ngôi trường', exEn: 'We go to school every day.', exVi: 'Chúng em đi học mỗi ngày.' },
             { subject: 'english', grade: 2, en: 'happy', ipa: '/ˈhæp.i/', pos: 'adj', vi: 'vui vẻ, hạnh phúc', exEn: 'She is very happy today.', exVi: 'Hôm nay bạn ấy rất vui.' },
             { subject: 'english', grade: 2, en: 'water', ipa: '/ˈwɔː.tər/', pos: 'n', vi: 'nước uống', exEn: 'Drink clean water every day.', exVi: 'Hãy uống nước sạch mỗi ngày.' },
+            { subject: 'english', grade: 2, en: 'birthday', ipa: '/ˈbɜːθ.deɪ/', pos: 'n', vi: 'ngày sinh nhật', exEn: 'Happy birthday to you!', exVi: 'Chúc mừng sinh nhật bạn!' },
+            { subject: 'english', grade: 2, en: 'clothes', ipa: '/kləʊðz/', pos: 'n (pl)', vi: 'quần áo', exEn: 'Put on your warm clothes.', exVi: 'Hãy mặc quần áo ấm vào.' },
             { subject: 'english', grade: 3, en: 'library', ipa: '/ˈlaɪ.brər.i/', pos: 'n', vi: 'thư viện', exEn: 'Let us go to the library.', exVi: 'Chúng mình hãy đến thư viện nhé.' },
             { subject: 'english', grade: 3, en: 'playground', ipa: '/ˈpleɪ.ɡraʊnd/', pos: 'n', vi: 'sân chơi', exEn: 'We play football in the playground.', exVi: 'Chúng tớ đá bóng ở sân chơi.' },
             { subject: 'english', grade: 3, en: 'badminton', ipa: '/ˈbæd.mɪn.tən/', pos: 'n', vi: 'môn cầu lông', exEn: 'I play badminton at break time.', exVi: 'Tớ chơi cầu lông vào giờ ra chơi.' },
@@ -3785,11 +3795,17 @@ function doPost(e) {
             { subject: 'math_en', grade: 2, en: 'product', ipa: '/ˈprɒd.ʌkt/', pos: 'n (Math)', vi: 'tích (kết quả của phép nhân)', exEn: 'What is the product of 5 and 7?', exVi: 'Tích của 5 và 7 là bao nhiêu?' },
             { subject: 'math_en', grade: 2, en: 'quotient', ipa: '/ˈkwəʊ.ʃənt/', pos: 'n (Math)', vi: 'thương (kết quả của phép chia)', exEn: 'The quotient of 20 divided by 5 is 4.', exVi: 'Thương của 20 chia cho 5 là 4.' },
             { subject: 'math_en', grade: 2, en: 'even number', ipa: '/ˈiː.vən ˌnʌm.bər/', pos: 'n (Math)', vi: 'số chẵn', exEn: '2, 4, 6, 8 are even numbers.', exVi: '2, 4, 6, 8 là các số chẵn.' },
+            { subject: 'math_en', grade: 2, en: 'kilogram', ipa: '/ˈkɪl.ə.ɡræm/', pos: 'n (Math)', vi: 'ki-lô-gam (đơn vị đo khối lượng)', exEn: 'The bag of rice weighs 5 kilograms.', exVi: 'Bao gạo nặng 5 ki-lô-gam.' },
+            { subject: 'math_en', grade: 2, en: 'calendar', ipa: '/ˈkæl.ən.dər/', pos: 'n (Math)', vi: 'tờ lịch, lịch tháng/năm', exEn: 'Look at the calendar for May.', exVi: 'Hãy nhìn tờ lịch tháng Năm.' },
             { subject: 'math_en', grade: 3, en: 'perimeter', ipa: '/pəˈrɪm.ɪ.tər/', pos: 'n (Math)', vi: 'chu vi', exEn: 'Find the perimeter of a square with side 9 cm.', exVi: 'Tính chu vi hình vuông có cạnh 9 cm.' },
             { subject: 'math_en', grade: 3, en: 'area', ipa: '/ˈeə.ri.ə/', pos: 'n (Math)', vi: 'diện tích', exEn: 'The area of the rectangle is 32 cm².', exVi: 'Diện tích của hình chữ nhật là 32 cm².' },
             { subject: 'math_en', grade: 3, en: 'remainder', ipa: '/rɪˈmeɪn.dər/', pos: 'n (Math)', vi: 'số dư (trong phép chia có dư)', exEn: '17 divided by 5 equals 3 with a remainder of 2.', exVi: '17 chia cho 5 được 3 và dư 2.' },
             { subject: 'math_en', grade: 3, en: 'rectangle', ipa: '/ˈrek.tæŋ.ɡəl/', pos: 'n (Math)', vi: 'hình chữ nhật', exEn: 'A rectangle has two pairs of equal opposite sides.', exVi: 'Hình chữ nhật có hai cặp cạnh đối bằng nhau.' },
             { subject: 'math_en', grade: 3, en: 'square', ipa: '/skweər/', pos: 'n (Math)', vi: 'hình vuông', exEn: 'All four sides of a square are equal.', exVi: 'Cả bốn cạnh của hình vuông đều bằng nhau.' },
+            { subject: 'math_en', grade: 3, en: 'midpoint', ipa: '/ˈmɪd.pɔɪnt/', pos: 'n (Math)', vi: 'trung điểm của đoạn thẳng', exEn: 'M is the midpoint of segment AB.', exVi: 'M là trung điểm của đoạn thẳng AB.' },
+            { subject: 'math_en', grade: 3, en: 'angle', ipa: '/ˈæŋ.ɡəl/', pos: 'n (Math)', vi: 'góc (góc vuông / góc không vuông)', exEn: 'A right angle measures 90 degrees.', exVi: 'Một góc vuông có số đo 90 độ.' },
+            { subject: 'math_en', grade: 3, en: 'multiplication', ipa: '/ˌmʌl.tɪ.plɪˈkeɪ.ʃən/', pos: 'n (Math)', vi: 'phép nhân', exEn: 'Multiplication is repeated addition.', exVi: 'Phép nhân là phép cộng lặp lại các số hạng bằng nhau.' },
+            { subject: 'math_en', grade: 3, en: 'division', ipa: '/dɪˈvɪʒ.ən/', pos: 'n (Math)', vi: 'phép chia', exEn: 'Division is sharing into equal groups.', exVi: 'Phép chia là chia thành các phần bằng nhau.' },
             { subject: 'math_en', grade: 4, en: 'fraction', ipa: '/ˈfræk.ʃən/', pos: 'n (Math)', vi: 'phân số', exEn: '3/4 is a fraction with numerator 3 and denominator 4.', exVi: '3/4 là một phân số có tử số là 3 và mẫu số là 4.' },
             { subject: 'math_en', grade: 4, en: 'average', ipa: '/ˈæv.ər.ɪdʒ/', pos: 'n (Math)', vi: 'trung bình cộng', exEn: 'The average of 10, 20, and 30 is 20.', exVi: 'Trung bình cộng của 10, 20 và 30 là 20.' },
             { subject: 'math_en', grade: 4, en: 'rhombus', ipa: '/ˈrɒm.bəs/', pos: 'n (Math)', vi: 'hình thoi', exEn: 'The diagonals of a rhombus are perpendicular.', exVi: 'Hai đường chéo của hình thoi vuông góc với nhau.' },
@@ -4927,11 +4943,54 @@ function doPost(e) {
                 { week: 33, title: 'Ôn tập số và phép tính trong phạm vi 100', mathTopic: 'Ôn tập cấu tạo số có hai chữ số & cộng trừ không nhớ', viTopic: 'Ôn tập luật chính tả & dấu câu cuối năm', enTopic: 'Phonics A–Z & Word Matching' },
                 { week: 34, title: 'Ôn tập hình học, đo lường & xem giờ', mathTopic: 'Ôn tập hình phẳng, hình khối, cm & xem giờ đúng', viTopic: 'Luyện đọc hiểu & viết câu hoàn chỉnh theo tranh', enTopic: 'Comprehensive Vocabulary Review' },
                 { week: 35, title: 'Ôn tập chung cuối năm học Lớp 1', mathTopic: 'Tổng ôn toàn diện Toán Lớp 1', viTopic: 'Tổng ôn toàn diện Tiếng Việt Lớp 1', enTopic: 'Final Grade 1 English Review' }
+            ],
+            2: [
+                { week: 1, title: 'Ôn tập & Bổ sung kiến thức đầu năm Lớp 2', mathTopic: 'Các số đến 100; Tia số; Cộng trừ không nhớ phạm vi 100', viTopic: 'Chữ hoa đầu câu, tên riêng; Từ chỉ sự vật & hoạt động', enTopic: 'Starter: Hello & Phonics Review (A–Z)' },
+                { week: 2, title: 'Phép cộng có nhớ trong phạm vi 100', mathTopic: 'Phép cộng có nhớ (tổng là số tròn chục, 25 + 18, 37 + 26)', viTopic: 'Chính tả l/n & từ chỉ sự vật quanh em', enTopic: 'Unit 1: At my birthday party (Numbers 11–20)' },
+                { week: 3, title: 'Phép trừ có nhớ trong phạm vi 100', mathTopic: 'Phép trừ có nhớ (52 - 17, 63 - 28); Nhiều hơn / ít hơn', viTopic: 'Chính tả ch/tr & từ chỉ hoạt động ở trường lớp', enTopic: 'Unit 2: In the backyard (Animals & Actions)' },
+                { week: 4, title: 'Tìm thành phần phép tính & Giải toán đơn giản', mathTopic: 'Tìm số hạng, số bị trừ, số trừ; Bài toán nhiều hơn / ít hơn', viTopic: 'Từ chỉ đặc điểm; Dấu chấm (.) & dấu chấm hỏi (?)', enTopic: 'Unit 3: At the seaside (Beach & Toys)' },
+                { week: 5, title: 'Đơn vị đo độ dài: Đề-xi-mét, Mét, Ki-lô-mét', mathTopic: 'Đề-xi-mét (dm), Mét (m), Ki-lô-mét (km); 1m = 10dm = 100cm', viTopic: 'Chính tả s/x & mở rộng vốn từ về gia đình', enTopic: 'Unit 4: In the countryside (Nature & Farm)' },
+                { week: 6, title: 'Đường thẳng, đường cong, đường gấp khúc, tứ giác', mathTopic: 'Đường thẳng, đường cong, đường gấp khúc; Hình tứ giác', viTopic: 'Dấu phẩy ngăn cách các từ cùng loại; Kể chuyện ngắn', enTopic: 'Review 1 (Units 1–4 Consolidation)' },
+                { week: 7, title: 'Phép nhân & Bảng nhân 2, Bảng nhân 5', mathTopic: 'Làm quen phép nhân; Thừa số – tích; Bảng nhân 2 và bảng nhân 5', viTopic: 'Kiểu câu Ai làm gì?; Tả đồ vật quen thuộc', enTopic: 'Unit 5: In the classroom (School objects)' },
+                { week: 8, title: 'Phép chia & Bảng chia 2, Bảng chia 5', mathTopic: 'Làm quen phép chia; Số bị chia – số chia – thương; Bảng chia 2, 5', viTopic: 'Chính tả dấu hỏi / dấu ngã & từ ngữ về bạn bè', enTopic: 'Unit 6: On the farm (Farm animals & Food)' },
+                { week: 9, title: 'Ôn tập giữa Học kỳ 1 Lớp 2', mathTopic: 'Luyện tập cộng trừ có nhớ đến 100, nhân chia 2 & 5, dm/m/km', viTopic: 'Ôn tập chính tả Hà Nội, từ loại & dấu câu giữa HK1', enTopic: 'Unit 7: In the kitchen (Food & Drinks)' },
+                { week: 10, title: 'Các số trong phạm vi 1.000 (Trăm, chục, đơn vị)', mathTopic: 'Các số tròn trăm; Các số có ba chữ số (100 đến 999)', viTopic: 'Mở rộng vốn từ thiên nhiên bốn mùa; Câu kể & câu hỏi', enTopic: 'Unit 8: In the village (Activities & Places)' },
+                { week: 11, title: 'So sánh các số trong phạm vi 1.000', mathTopic: 'So sánh các số có ba chữ số (>, <, =); Số lớn nhất, bé nhất', viTopic: 'Chính tả l/n trong thành ngữ, từ láy quen thuộc', enTopic: 'Review 2 (Units 5–8 Consolidation)' },
+                { week: 12, title: 'Ki-lô-gam (kg) & Lít (l)', mathTopic: 'Đo khối lượng bằng ki-lô-gam (kg); Đo dung tích bằng lít', viTopic: 'Từ chỉ đặc điểm tính cách; Viết đoạn cảm nghĩ ngắn', enTopic: 'Unit 9: In the grocery shop (Shopping & Items)' },
+                { week: 13, title: 'Ngày – Giờ, Đồng hồ & Xem lịch', mathTopic: 'Ngày, giờ; Xem đồng hồ (giờ, phút); Xem lịch tháng và năm', viTopic: 'Chính tả ch/tr & dấu chấm than (!) bộc lộ cảm xúc', enTopic: 'Unit 10: At the zoo (Wild animals & Actions)' },
+                { week: 14, title: 'Khối trụ & Khối cầu', mathTopic: 'Nhận diện khối trụ, khối cầu; Ứng dụng thực tế', viTopic: 'Mở rộng vốn từ quê hương, đất nước; Câu Ai thế nào?', enTopic: 'Unit 11: In the playground (Games & Sports)' },
+                { week: 15, title: 'Phép cộng trong phạm vi 1.000 (Không nhớ & có nhớ)', mathTopic: 'Cộng các số có ba chữ số trong phạm vi 1.000', viTopic: 'Đọc hiểu văn bản kể chuyện & trả lời câu hỏi chi tiết', enTopic: 'Unit 12: At the café (Drinks & Polite requests)' },
+                { week: 16, title: 'Phép trừ trong phạm vi 1.000 (Không nhớ & có nhớ)', mathTopic: 'Trừ các số có ba chữ số trong phạm vi 1.000', viTopic: 'Chính tả s/x & luyện đặt dấu phẩy trong câu', enTopic: 'Review 3 (Units 9–12 Consolidation)' },
+                { week: 17, title: 'Bài toán có lời văn hai bước tính', mathTopic: 'Giải bài toán có lời văn bằng hai phép tính đơn giản', viTopic: 'Mở rộng vốn từ nghề nghiệp; Kể về người thân', enTopic: 'Unit 13: In the maths class (Shapes & Numbers)' },
+                { week: 18, title: 'Ôn tập cuối Học kỳ 1 Lớp 2', mathTopic: 'Tổng ôn số đến 1.000, cộng trừ có nhớ, nhân chia 2 & 5, đo lường', viTopic: 'Tổng ôn từ loại, chính tả, dấu câu & đọc hiểu HK1', enTopic: 'Semester 1 Consolidation & Practice' },
+                { week: 19, title: 'Thu thập, phân loại & kiểm đếm dữ liệu', mathTopic: 'Thu thập, phân loại, kiểm đếm số liệu & bảng thống kê đơn giản', viTopic: 'Chủ điểm Mùa xuân: Từ ngữ về mùa xuân & ngày Tết', enTopic: 'Unit 14: At home (Rooms & Furniture)' },
+                { week: 20, title: 'Biểu đồ tranh & Khả năng xảy ra đơn giản', mathTopic: 'Đọc bảng/biểu đồ tranh; Có thể, chắc chắn, không thể', viTopic: 'Chính tả l/n & viết đoạn chúc Tết / thiệp ngắn', enTopic: 'Unit 15: In the clothes shop (Clothes & Colours)' },
+                { week: 21, title: 'Luyện tập bảng nhân, chia 2 & 5 nâng cao', mathTopic: 'Vận dụng bảng nhân, chia 2 và 5 vào giải toán thực tế', viTopic: 'Phân biệt từ chỉ sự vật, hoạt động, đặc điểm trong đoạn văn', enTopic: 'Unit 16: At the campsite (Outdoor activities)' },
+                { week: 22, title: 'Độ dài đường gấp khúc & Chu vi tứ giác', mathTopic: 'Tính độ dài đường gấp khúc & chu vi hình tứ giác', viTopic: 'Chính tả ch/tr & kiểu câu Ai là gì?', enTopic: 'Review 4 (Units 13–16 Consolidation)' },
+                { week: 23, title: 'Tính nhẩm & Tính nhanh trong phạm vi 1.000', mathTopic: 'Tính nhẩm tròn trăm, tròn chục; Tính thuận tiện', viTopic: 'Mở rộng vốn từ cây cối, hoa lá quanh em', enTopic: 'Numbers 1–20 & Time / Days Review' },
+                { week: 24, title: 'Tìm thành phần chưa biết nâng cao', mathTopic: 'Tìm số hạng, số bị trừ, số trừ, thừa số, số bị chia', viTopic: 'Dấu phẩy & dấu chấm trong đoạn văn 4–5 câu', enTopic: 'Family, Friends & School Things Review' },
+                { week: 25, title: 'Đo lường khối lượng (kg) & Dung tích (lít) thực tế', mathTopic: 'Giải toán thực tế với kg và lít (cộng, trừ, nhân, chia)', viTopic: 'Chính tả s/x & dấu hỏi/ngã trong văn bản', enTopic: 'Animals, Food & Drinks Review' },
+                { week: 26, title: 'Xem đồng hồ chính xác & Lịch ngày tháng', mathTopic: 'Xem giờ, phút trên đồng hồ; Số ngày trong tháng & năm', viTopic: 'Đọc hiểu bài thơ / truyện ngắn về tình cảm gia đình', enTopic: 'Clothes, Weather & Places Review' },
+                { week: 27, title: 'Ôn tập giữa Học kỳ 2 Lớp 2', mathTopic: 'Ôn tập thống kê, đường gấp khúc, đo lường & tính toán đến 1.000', viTopic: 'Ôn tập các kiểu câu, từ loại & viết đoạn văn giữa HK2', enTopic: 'Mid-Term 2 English Consolidation' },
+                { week: 28, title: 'Cộng, trừ số có ba chữ số (Luyện tập chuyên sâu)', mathTopic: 'Cộng, trừ có nhớ số có 3 chữ số; Giải toán có lời văn', viTopic: 'Mở rộng vốn từ biển đảo & thiên nhiên tươi đẹp', enTopic: 'Action Verbs & Classroom Commands' },
+                { week: 29, title: 'Bài toán so sánh nhiều hơn, ít hơn & Gấp/giảm', mathTopic: 'Phân biệt bài toán nhiều hơn, ít hơn & gấp/giảm một số lần', viTopic: 'Chính tả l/n, ch/tr, s/x tổng hợp', enTopic: 'Asking & Answering About Objects' },
+                { week: 30, title: 'Hình học trực quan: Tam giác, Tứ giác, Trụ, Cầu', mathTopic: 'Nhận diện & đếm hình tam giác, tứ giác, khối trụ, khối cầu', viTopic: 'Xác định bộ phận trả lời câu hỏi Ai? / Làm gì? / Thế nào?', enTopic: 'Short Dialogues & Daily Situations' },
+                { week: 31, title: 'Giải toán thực tế gắn với đời sống hằng ngày', mathTopic: 'Giải bài toán thực tế về mua bán, đóng gói, chia đều', viTopic: 'Viết đoạn văn ngắn kể về một hoạt động đáng nhớ', enTopic: 'Reading Short Passages & Comprehension' },
+                { week: 32, title: 'Ôn tập số và phép tính trong phạm vi 1.000', mathTopic: 'Tổng ôn cấu tạo số, so sánh & cộng trừ trong phạm vi 1.000', viTopic: 'Luyện đọc diễn cảm & trả lời câu hỏi suy luận đơn giản', enTopic: 'Phonics & Spelling Accuracy Practice' },
+                { week: 33, title: 'Ôn tập đại lượng đo lường & Thời gian', mathTopic: 'Tổng ôn km, m, dm, cm, kg, lít, đồng hồ & lịch tháng', viTopic: 'Ôn tập dấu câu & sắp xếp từ thành câu đúng', enTopic: 'Vocabulary & Sentence Patterns Review' },
+                { week: 34, title: 'Luyện đề tổng hợp cuối năm Lớp 2', mathTopic: 'Giải đề ôn tập tổng hợp Toán Lớp 2 (Cơ bản & Nâng cao)', viTopic: 'Luyện đề tổng hợp Tiếng Việt Lớp 2', enTopic: 'Comprehensive Grade 2 English Test' },
+                { week: 35, title: 'Tổng kết & Chuẩn bị lên Lớp 3', mathTopic: 'Tổng ôn toàn diện chương trình Toán Lớp 2', viTopic: 'Tổng ôn toàn diện chương trình Tiếng Việt Lớp 2', enTopic: 'Final Grade 2 Review & Readiness for Grade 3' }
             ]
         };
 
         function getSyllabusForGrade(grade = selectedGradeLevel, subject = activeClassroomSub) {
             const g = Math.min(12, Math.max(1, Number(grade) || Number(selectedGradeLevel) || 3));
+            if (g === 3 && PRIMARY_SYLLABUS_35 && Array.isArray(PRIMARY_SYLLABUS_35[3]) && PRIMARY_SYLLABUS_35[3].length > 0) {
+                return PRIMARY_SYLLABUS_35[3];
+            }
+            if (g === 2 && PRIMARY_SYLLABUS_35 && Array.isArray(PRIMARY_SYLLABUS_35[2]) && PRIMARY_SYLLABUS_35[2].length > 0) {
+                return PRIMARY_SYLLABUS_35[2];
+            }
             if (g === 1 && PRIMARY_SYLLABUS_35 && Array.isArray(PRIMARY_SYLLABUS_35[1]) && PRIMARY_SYLLABUS_35[1].length > 0) {
                 return PRIMARY_SYLLABUS_35[1];
             }
@@ -4985,28 +5044,44 @@ function doPost(e) {
             },
             2: {
                 math_vn: [
-                    { tier: 1, q: 'Kết quả của phép tính 28 + 15 là:', opts: ['43', '33', '53', '42'], ans: '43', exp: '28 + 15 = 43.' },
-                    { tier: 2, q: 'Số gồm 4 trăm, 5 chục và 7 đơn vị là:', opts: ['457', '475', '547', '754'], ans: '457', exp: '4 trăm = 400, 5 chục = 50, 7 đơn vị = 7 -> 457.' },
+                    { tier: 1, q: 'Kết quả của phép tính 28 + 15 là:', opts: ['43', '33', '53', '42'], ans: '43', exp: '28 + 15 = 43 (nhớ 1 chục sang hàng chục).' },
+                    { tier: 1, q: 'Số gồm 4 trăm, 5 chục và 7 đơn vị là:', opts: ['457', '475', '547', '754'], ans: '457', exp: '4 trăm = 400, 5 chục = 50, 7 đơn vị = 7 -> 457.' },
+                    { tier: 2, q: 'Kết quả của phép trừ 62 - 27 là:', opts: ['35', '45', '39', '43'], ans: '35', exp: '12 - 7 = 5 (viết 5 nhớ 1); 6 - (2 + 1) = 3 -> 35.' },
+                    { tier: 2, q: '1 m bằng bao nhiêu đề-xi-mét (dm)?', opts: ['10 dm', '100 dm', '5 dm', '20 dm'], ans: '10 dm', exp: 'Quy đổi độ dài chuẩn: 1 m = 10 dm = 100 cm.' },
                     { tier: 3, q: 'Mỗi đĩa có 5 quả cam. Hỏi 6 đĩa như thế có tất cả bao nhiêu quả cam?', opts: ['30 quả cam', '11 quả cam', '25 quả cam', '35 quả cam'], ans: '30 quả cam', exp: '5 × 6 = 30 (quả cam).' },
-                    { tier: 4, q: 'Tìm một số biết rằng lấy số đó cộng với 25 thì bằng 72.', opts: ['47', '97', '57', '37'], ans: '47', exp: 'Số cần tìm là 72 - 25 = 47.' }
+                    { tier: 3, q: 'Đường gấp khúc ABCD gồm 3 đoạn thẳng AB = 12 cm, BC = 15 cm, CD = 18 cm. Độ dài đường gấp khúc đó là:', opts: ['45 cm', '27 cm', '33 cm', '30 cm'], ans: '45 cm', exp: 'Độ dài đường gấp khúc = 12 + 15 + 18 = 45 (cm).' },
+                    { tier: 4, q: 'Tìm một số biết rằng lấy số đó cộng với 25 thì bằng 72.', opts: ['47', '97', '57', '37'], ans: '47', exp: 'Số hạng chưa biết = Tổng - Số hạng đã biết = 72 - 25 = 47.' },
+                    { tier: 4, q: 'Can thứ nhất đựng 18 lít dầu, can thứ hai đựng ít hơn can thứ nhất 6 lít dầu. Hỏi cả hai can đựng bao nhiêu lít dầu?', opts: ['30 lít', '24 lít', '12 lít', '42 lít'], ans: '30 lít', exp: 'Can thứ hai đựng 18 - 6 = 12 (lít). Cả hai can đựng 18 + 12 = 30 (lít).' }
                 ],
                 math_en: [
                     { tier: 1, q: 'Calculate: 35 + 27 = ?', opts: ['62', '52', '72', '61'], ans: '62', exp: '35 + 27 = 62.' },
+                    { tier: 1, q: 'What is 100 - 46?', opts: ['54', '64', '46', '56'], ans: '54', exp: '100 - 46 = 54.' },
                     { tier: 2, q: 'What is the product of 5 and 7?', opts: ['35', '12', '25', '40'], ans: '35', exp: 'Tích của 5 và 7 là 5 × 7 = 35.' },
-                    { tier: 3, q: 'There are 20 candies divided equally among 5 children. How many candies does each child get?', opts: ['4', '5', '15', '25'], ans: '4', exp: '20 : 5 = 4 cái kẹo mỗi bạn.' },
-                    { tier: 4, q: 'Which number is 150 more than 340?', opts: ['490', '190', '480', '590'], ans: '490', exp: '340 + 150 = 490.' }
+                    { tier: 2, q: 'How many decimeters (dm) are in 1 meter (m)?', opts: ['10 dm', '100 dm', '5 dm', '20 dm'], ans: '10 dm', exp: '1 meter = 10 decimeters (1 m = 10 dm).' },
+                    { tier: 3, q: 'There are 20 candies divided equally among 5 children. How many candies does each child get?', opts: ['4', '5', '15', '25'], ans: '4', exp: '20 ÷ 5 = 4 cái kẹo mỗi bạn.' },
+                    { tier: 3, q: 'Find the sum of 240 and 350.', opts: ['590', '110', '580', '600'], ans: '590', exp: '240 + 350 = 590.' },
+                    { tier: 4, q: 'Which number is 150 more than 340?', opts: ['490', '190', '480', '590'], ans: '490', exp: '340 + 150 = 490.' },
+                    { tier: 4, q: 'A bag of flour weighs 15 kg. Another bag is 8 kg lighter. What is their total weight?', opts: ['22 kg', '7 kg', '23 kg', '30 kg'], ans: '22 kg', exp: 'Túi thứ hai nặng 15 - 8 = 7 kg. Tổng cân nặng: 15 + 7 = 22 kg.' }
                 ],
                 vietnamese: [
                     { tier: 1, q: 'Từ nào dưới đây là từ chỉ sự vật?', opts: ['ngôi trường', 'chạy bộ', 'xinh xắn', 'chăm chỉ'], ans: 'ngôi trường', exp: 'Ngôi trường gọi tên sự vật.' },
+                    { tier: 1, q: 'Từ nào dưới đây là từ chỉ hoạt động?', opts: ['tưới cây', 'quyển vở', 'trong xanh', 'hiền hậu'], ans: 'tưới cây', exp: 'Tưới cây chỉ hoạt động chăm sóc cây.' },
                     { tier: 2, q: 'Từ trái nghĩa với từ "siêng năng" là:', opts: ['lười biếng', 'chăm chỉ', 'cần cù', 'nhanh nhẹn'], ans: 'lười biếng', exp: 'Siêng năng >< lười biếng.' },
+                    { tier: 2, q: 'Điền dấu chấm hay dấu chấm hỏi vào cuối câu: "Hôm nay trời có đẹp không"', opts: ['Dấu chấm hỏi (?)', 'Dấu chấm (.)', 'Dấu phẩy (,)', 'Dấu gạch ngang (-)'], ans: 'Dấu chấm hỏi (?)', exp: 'Câu hỏi kết thúc bằng dấu chấm hỏi (?)' },
                     { tier: 3, q: 'Câu "Bạn Mai đang tưới hoa ngoài vườn." thuộc mẫu câu nào?', opts: ['Ai làm gì?', 'Ai là gì?', 'Ai thế nào?', 'Câu hỏi'], ans: 'Ai làm gì?', exp: 'Bộ phận "đang tưới hoa ngoài vườn" trả lời cho câu hỏi "Làm gì?".' },
-                    { tier: 4, q: 'Chọn từ viết đúng chính tả để điền vào chỗ chấm: "...ong chóng quay tít."', opts: ['ch', 'tr', 's', 'x'], ans: 'ch', exp: 'Chong chóng viết với phụ âm đầu "ch".' }
+                    { tier: 3, q: 'Câu "Bông hồng nhung đỏ thắm." thuộc kiểu câu nào?', opts: ['Ai thế nào?', 'Ai làm gì?', 'Ai là gì?', 'Câu khiến'], ans: 'Ai thế nào?', exp: 'Bộ phận "đỏ thắm" nêu đặc điểm của bông hồng nhung -> Ai thế nào?.' },
+                    { tier: 4, q: 'Chọn từ viết đúng chính tả để điền vào chỗ chấm: "...ong chóng quay tít."', opts: ['ch', 'tr', 's', 'x'], ans: 'ch', exp: 'Chong chóng viết với phụ âm đầu "ch".' },
+                    { tier: 4, q: 'Câu nào dưới đây viết hoa tên riêng và đặt dấu câu đúng quy tắc Lớp 2?', opts: ['Hà Nội là thủ đô của nước Việt Nam.', 'hà nội là thủ đô của nước việt nam', 'Hà nội là thủ đô của nước việt nam?', 'Hà Nội là thủ đô của nước Việt Nam,'], ans: 'Hà Nội là thủ đô của nước Việt Nam.', exp: 'Tên riêng địa danh viết hoa từng tiếng và cuối câu kể đặt dấu chấm (.).' }
                 ],
                 english: [
                     { tier: 1, q: 'What does "family" mean in Vietnamese?', opts: ['gia đình', 'ngôi trường', 'bạn bè', 'thầy giáo'], ans: 'gia đình', exp: 'Family = gia đình.' },
+                    { tier: 1, q: 'What number comes after twelve (12)?', opts: ['thirteen (13)', 'eleven (11)', 'twenty (20)', 'ten (10)'], ans: 'thirteen (13)', exp: '12 (twelve) -> 13 (thirteen).' },
                     { tier: 2, q: 'Complete: "Where _______ you from?"', opts: ['are', 'is', 'am', 'do'], ans: 'are', exp: 'Đi với chủ ngữ "you" dùng động từ "are".' },
+                    { tier: 2, q: 'How many birds are there? — "There are _______ birds." (15)', opts: ['fifteen', 'fifty', 'five', 'fourteen'], ans: 'fifteen', exp: '15 trong tiếng Anh là fifteen.' },
                     { tier: 3, q: 'Choose the correct answer: "Is she happy?" — "Yes, _______."', opts: ['she is', 'he is', 'it is', 'I am'], ans: 'she is', exp: 'Câu hỏi "Is she...?" trả lời khẳng định là "Yes, she is."' },
-                    { tier: 4, q: 'Find the odd one out: "father, mother, sister, school"', opts: ['school', 'father', 'mother', 'sister'], ans: 'school', exp: 'School là địa điểm, các từ còn lại là thành viên gia đình.' }
+                    { tier: 3, q: 'Complete: "I wear a _______ on a rainy day."', opts: ['raincoat', 'sunglasses', 'swimsuit', 'sandals'], ans: 'raincoat', exp: 'Trời mưa thì mặc áo mưa (raincoat).' },
+                    { tier: 4, q: 'Find the odd one out: "father, mother, sister, school"', opts: ['school', 'father', 'mother', 'sister'], ans: 'school', exp: 'School là địa điểm, các từ còn lại là thành viên gia đình.' },
+                    { tier: 4, q: 'Reorder the words: "like / I / apples / and / milk / ."', opts: ['I like apples and milk.', 'I apples like and milk.', 'Like I apples and milk.', 'I like and apples milk.'], ans: 'I like apples and milk.', exp: 'Câu đúng trật tự: I like apples and milk.' }
                 ]
             },
             3: {
@@ -5204,6 +5279,64 @@ function doPost(e) {
             const tierMeta = getDifficultyTierMeta(t);
 
             if (arenaKey === 'math_en') {
+                if (g === 2) {
+                    const g2Tasks = [
+                        () => {
+                            const a = 15 + ((s * 7 + w) % 35);
+                            const b = 14 + ((s * 5 + t) % 28);
+                            return {
+                                q: `[Grade 2 • Week ${w}] Calculate: ${a} + ${b} = ?`,
+                                opts: [String(a + b), String(a + b + 10), String(a + b - 10), String(a + b + 1)],
+                                ans: String(a + b),
+                                exp: `Phép cộng có nhớ trong phạm vi 100: ${a} + ${b} = ${a + b}.`
+                            };
+                        },
+                        () => {
+                            const big = 50 + ((s * 9 + w) % 45);
+                            const sub = 12 + ((s * 4 + t) % 25);
+                            return {
+                                q: `[Grade 2 • Week ${w}] What is ${big} - ${sub}?`,
+                                opts: [String(big - sub), String(big - sub + 10), String(big), String(big + sub)],
+                                ans: String(big - sub),
+                                exp: `Phép trừ có nhớ trong phạm vi 100: ${big} - ${sub} = ${big - sub}.`
+                            };
+                        },
+                        () => {
+                            const multBase = (s + w) % 2 === 0 ? 2 : 5;
+                            const factor = 2 + ((s + t) % 8);
+                            const prod = multBase * factor;
+                            return {
+                                q: `[Grade 2 • Week ${w}] What is the product of ${multBase} and ${factor}?`,
+                                opts: [String(prod), String(prod + multBase), String(Math.max(2, prod - multBase)), String(multBase + factor)],
+                                ans: String(prod),
+                                exp: `Tích của ${multBase} và ${factor} là ${multBase} × ${factor} = ${prod}.`
+                            };
+                        },
+                        () => {
+                            const divBase = (s + w + t) % 2 === 0 ? 2 : 5;
+                            const quot = 2 + ((s + w) % 9);
+                            const dividend = divBase * quot;
+                            return {
+                                q: `[Grade 2 • Week ${w}] Find the quotient: ${dividend} ÷ ${divBase} = ?`,
+                                opts: [String(quot), String(quot + 1), String(Math.max(1, quot - 1)), String(dividend - divBase)],
+                                ans: String(quot),
+                                exp: `Thương của ${dividend} chia cho ${divBase} là ${quot}.`
+                            };
+                        }
+                    ];
+                    const item = g2Tasks[(s + w + t) % g2Tasks.length]();
+                    return normalizeSingleChoiceQuestion({
+                        id: `MEN_G2_W${String(w).padStart(2, '0')}_T${t}_${s}`,
+                        subject: 'math_en',
+                        grade: 2,
+                        tier: t,
+                        week: w,
+                        q: item.q,
+                        opts: item.opts,
+                        ans: item.ans,
+                        exp: item.exp
+                    });
+                }
                 if (g === 1) {
                     const g1Tasks = [
                         () => {
@@ -5267,6 +5400,28 @@ function doPost(e) {
             }
 
             if (arenaKey === 'ioe' || arenaKey === 'english') {
+                if (g === 2) {
+                    const g2IoeBank = [
+                        { q: `[Grade 2 • Week ${w}] Fill in the missing letter for "B I R T H D A _" (ngày sinh nhật):`, opts: ['Y', 'E', 'A', 'O'], ans: 'Y', exp: 'BIRTHDAY (ngày sinh nhật) kết thúc bằng chữ Y.' },
+                        { q: `[Grade 2 • Week ${w}] What number comes after fourteen (14)?`, opts: ['fifteen (15)', 'thirteen (13)', 'twenty (20)', 'twelve (12)'], ans: 'fifteen (15)', exp: 'Sau 14 (fourteen) là 15 (fifteen).' },
+                        { q: `[Grade 2 • Week ${w}] Choose the right word for "cái bàn" in the classroom:`, opts: ['desk', 'bed', 'garden', 'river'], ans: 'desk', exp: 'Desk nghĩa là cái bàn học.' },
+                        { q: `[Grade 2 • Week ${w}] Complete the sentence: "There _______ three books on the table."`, opts: ['are', 'is', 'am', 'has'], ans: 'are', exp: '"three books" là số nhiều nên dùng "There are".' },
+                        { q: `[Grade 2 • Week ${w}] Choose the odd one out: "sunny, rainy, windy, apple"`, opts: ['apple', 'sunny', 'rainy', 'windy'], ans: 'apple', exp: 'Apple là quả táo, còn sunny, rainy, windy chỉ thời tiết.' },
+                        { q: `[Grade 2 • Week ${w}] Reorder to make a correct sentence: "happy / I / am / today / ."`, opts: ['I am happy today.', 'I happy am today.', 'Am I happy today.', 'Today I happy am.'], ans: 'I am happy today.', exp: 'Câu đúng trật tự: I am happy today.' }
+                    ];
+                    const pick = g2IoeBank[(s + w + t) % g2IoeBank.length];
+                    return normalizeSingleChoiceQuestion({
+                        id: `IOE_G2_W${String(w).padStart(2, '0')}_T${t}_${s}`,
+                        subject: arenaKey === 'english' ? 'english' : 'ioe',
+                        grade: 2,
+                        tier: t,
+                        week: w,
+                        q: pick.q,
+                        opts: pick.opts,
+                        ans: pick.ans,
+                        exp: pick.exp
+                    });
+                }
                 if (g === 1) {
                     const g1IoeBank = [
                         { q: `[Grade 1 • Week ${w}] Fill in the missing letter for "A P P _ E" (quả táo):`, opts: ['L', 'R', 'N', 'O'], ans: 'L', exp: 'APPLE (quả táo) có chữ cái L ở vị trí còn thiếu.' },
@@ -5317,6 +5472,27 @@ function doPost(e) {
             }
 
             if (arenaKey === 'trangnguyen' || arenaKey === 'vietnamese') {
+                if (g === 2) {
+                    const g2TnBank = [
+                        { q: `[Lớp 2 • Tuần ${w}] Từ nào viết đúng chính tả chuẩn Hà Nội?`, opts: ['nắn nót', 'lắn lót', 'nắn lót', 'lắn nót'], ans: 'nắn nót', exp: 'Nắn nót viết với phụ âm đầu "n".' },
+                        { q: `[Lớp 2 • Tuần ${w}] Từ nào dưới đây là từ chỉ đặc điểm?`, opts: ['chăm chỉ', 'chạy bộ', 'quyển sách', 'cái bảng'], ans: 'chăm chỉ', exp: 'Chăm chỉ là từ chỉ đặc điểm tính cách.' },
+                        { q: `[Lớp 2 • Tuần ${w}] Câu "Em bé đang tưới nước cho luống rau." trả lời cho câu hỏi nào?`, opts: ['Ai làm gì?', 'Ai là gì?', 'Ai thế nào?', 'Vì sao?'], ans: 'Ai làm gì?', exp: 'Câu nêu hoạt động "đang tưới nước cho luống rau" -> Ai làm gì?.' },
+                        { q: `[Lớp 2 • Tuần ${w}] Điền từ còn thiếu vào câu tục ngữ: "Đoàn kết thì sống, chia rẽ thì ...".`, opts: ['chết', 'bay', 'chạy', 'ngủ'], ans: 'chết', exp: 'Tục ngữ: "Đoàn kết thì sống, chia rẽ thì chết".' },
+                        { q: `[Lớp 2 • Tuần ${w}] Câu đố Lớp 2: "Thân cành có lá / Mà chẳng có hoa / Cho bóng mát tỏa / Khắp sân trường ta?"`, opts: ['Cây xanh', 'Cái quạt', 'Chiếc ô', 'Ngôi nhà'], ans: 'Cây xanh', exp: 'Cây xanh tỏa bóng mát trên sân trường.' }
+                    ];
+                    const pick = g2TnBank[(s + w + t) % g2TnBank.length];
+                    return normalizeSingleChoiceQuestion({
+                        id: `TN_G2_W${String(w).padStart(2, '0')}_T${t}_${s}`,
+                        subject: 'vietnamese',
+                        grade: 2,
+                        tier: t,
+                        week: w,
+                        q: pick.q,
+                        opts: pick.opts,
+                        ans: pick.ans,
+                        exp: pick.exp
+                    });
+                }
                 if (g === 1) {
                     const g1TnBank = [
                         { q: `[Lớp 1 • Tuần ${w}] Ghép tiếng nào dưới đây tạo thành từ có nghĩa?`, opts: ['bút chì', 'bút chỳ', 'bút trỉ', 'bút chỷ'], ans: 'bút chì', exp: 'Từ đúng chính tả là "bút chì".' },
@@ -5360,6 +5536,23 @@ function doPost(e) {
             }
 
             if (t === 4) {
+                if (g === 2) {
+                    const baseBox = 12 + ((s + w) % 10);
+                    const addBox = 5 + ((s + t) % 8);
+                    const subBox = 3 + ((w + t) % 5);
+                    const finalBox = baseBox + addBox - subBox;
+                    return normalizeSingleChoiceQuestion({
+                        id: `ARENA_G2_W${String(w).padStart(2, '0')}_T4_${s}`,
+                        subject: 'math_vn',
+                        grade: 2,
+                        tier: 4,
+                        week: w,
+                        q: `[Lớp 2 • Tuần ${w}] Trên giá có ${baseBox} quyển truyện, mẹ mua thêm ${addBox} quyển, sau đó Minh cho bạn mượn ${subBox} quyển. Trên giá còn lại bao nhiêu quyển truyện?`,
+                        opts: [`${finalBox} quyển`, `${baseBox + addBox} quyển`, `${finalBox + 2} quyển`, `${Math.max(1, finalBox - 2)} quyển`],
+                        ans: `${finalBox} quyển`,
+                        exp: `Số truyện sau khi mua thêm: ${baseBox} + ${addBox} = ${baseBox + addBox} (quyển). Còn lại: ${baseBox + addBox} - ${subBox} = ${finalBox} (quyển).`
+                    });
+                }
                 if (g === 1) {
                     const h1 = 6 + ((s + w) % 5);
                     const h2 = 2 + ((s + t) % 4);
@@ -5394,6 +5587,22 @@ function doPost(e) {
             }
 
             if (t === 3) {
+                if (g === 2) {
+                    const multN = (s + w) % 2 === 0 ? 2 : 5;
+                    const groups = 3 + ((s + w + t) % 7);
+                    const totalVal = multN * groups;
+                    return normalizeSingleChoiceQuestion({
+                        id: `ARENA_G2_W${String(w).padStart(2, '0')}_T3_${s}`,
+                        subject: 'math_vn',
+                        grade: 2,
+                        tier: 3,
+                        week: w,
+                        q: `[Lớp 2 • Tuần ${w}] Mỗi hộp có ${multN} chiếc bánh. Hỏi ${groups} hộp như thế có tất cả bao nhiêu chiếc bánh?`,
+                        opts: [`${totalVal} chiếc bánh`, `${multN + groups} chiếc bánh`, `${totalVal + multN} chiếc bánh`, `${Math.max(2, totalVal - multN)} chiếc bánh`],
+                        ans: `${totalVal} chiếc bánh`,
+                        exp: `Phép nhân tương ứng: ${multN} × ${groups} = ${totalVal} (chiếc bánh).`
+                    });
+                }
                 if (g === 1) {
                     const nA = 12 + ((s * 3 + w) % 15);
                     const nB = 3 + ((s + w) % 6);
@@ -6712,56 +6921,72 @@ function doPost(e) {
             const syl = gradeSylList[w - 1] || gradeSylList[0];
             const subLabel = getClassroomSubjectLabel(subject, g);
 
-            if (g === 1) {
+            if (g === 3) {
                 if (subject === 'english') {
-                    const g1En = PRIMARY_CURRICULUM_BANKS[1]?.english || [];
-                    const mq = [g1En[w % g1En.length], g1En[(w + 2) % g1En.length]].filter(Boolean).map(item => ({
+                    const g3En = PRIMARY_CURRICULUM_BANKS[3]?.english || [];
+                    const mq = [g3En[w % g3En.length], g3En[(w + 2) % g3En.length]].filter(Boolean).map(item => ({
                         q: item.q,
                         options: [...(item.opts || [])],
                         ans: item.ans,
                         explain: item.exp
                     }));
                     return {
-                        title: `Tuần ${w} (Tiếng Anh Lớp 1): ${syl.enTopic}`,
-                        videoQuery: `Tiếng Anh lớp 1 Global Success Tuần ${w} ${syl.enTopic}`,
-                        summary: `📖 Kiến thức trọng tâm (Lớp 1 • Tuần ${w}): ${syl.enTopic}. Làm quen phát âm chữ cái Phonics, từ vựng theo hình ảnh và mẫu câu chào hỏi ngắn gọn. ⚡ Mẹo nhớ nhanh: Đọc to từng từ 3 lần kết hợp chỉ tay vào đồ vật hoặc màu sắc xung quanh.`,
-                        example: `💡 Ví dụ minh họa Tuần ${w}: "Hello! I am Nam. Look at the red apple and the blue ball."`,
+                        title: `Tuần ${w} (Tiếng Anh Lớp 3 — Global Success 3): ${syl.enTopic}`,
+                        videoQuery: `Tiếng Anh lớp 3 Global Success Tuần ${w} ${syl.enTopic}`,
+                        summary: `📖 Kiến thức trọng tâm SGK (Lớp 3 • Tuần ${w}): ${syl.enTopic}. Nắm vững từ vựng theo chủ đề, mẫu câu giới thiệu/hỏi đáp và giới từ hoặc động từ theo chủ ngữ. ⚡ Mẹo nhớ nhanh: Chủ ngữ số ít (he, she, it, my sister) ở hiện tại đơn thường thêm -s/-es; danh từ số nhiều bất quy tắc của child là children.`,
+                        example: `💡 Ví dụ minh họa Tuần ${w}: "What do you do at break time?" — "I play badminton with my friends in the playground."`,
                         miniQuiz: mq
                     };
                 }
                 if (subject === 'vietnamese') {
-                    const g1Vi = PRIMARY_CURRICULUM_BANKS[1]?.vietnamese || [];
-                    const mq = [g1Vi[w % g1Vi.length], g1Vi[(w + 1) % g1Vi.length]].filter(Boolean).map(item => ({
+                    const g3Vi = PRIMARY_CURRICULUM_BANKS[3]?.vietnamese || [];
+                    const mq = [g3Vi[w % g3Vi.length], g3Vi[(w + 1) % g3Vi.length]].filter(Boolean).map(item => ({
                         q: item.q,
                         options: [...(item.opts || [])],
                         ans: item.ans,
                         explain: item.exp
                     }));
                     return {
-                        title: `Tuần ${w} (Tiếng Việt Lớp 1): ${syl.viTopic}`,
-                        videoQuery: `Tiếng Việt lớp 1 Kết nối tri thức Tuần ${w} ${syl.viTopic}`,
-                        summary: `📖 Kiến thức trọng tâm (Lớp 1 • Tuần ${w}): ${syl.viTopic}. Luyện đánh vần trơn, ghép tiếng chuẩn phát âm Hà Nội và đặt dấu chấm (.) cuối câu kể, dấu chấm hỏi (?) cuối câu hỏi. ⚡ Mẹo nhớ nhanh: "k, gh, ngh" chỉ đứng trước e, ê, i (riêng k đứng trước cả y).`,
-                        example: `💡 Ví dụ minh họa Tuần ${w}: Ghế gỗ (gh + ê), nghe nhạc (ngh + e), con cá (c + a), bé đi học. (dấu chấm cuối câu kể).`,
+                        title: `Tuần ${w} (Tiếng Việt Lớp 3 — Kết nối tri thức): ${syl.viTopic}`,
+                        videoQuery: `Tiếng Việt lớp 3 Kết nối tri thức Tuần ${w} ${syl.viTopic}`,
+                        summary: `📖 Kiến thức trọng tâm SGK (Lớp 3 • Tuần ${w}): ${syl.viTopic}. Phân biệt chính tả chuẩn Hà Nội (l/n, ch/tr, s/x, r/d/gi), nhận diện danh từ – động từ – tính từ, biện pháp so sánh/nhân hóa và dấu câu. ⚡ Mẹo nhớ nhanh: So sánh thường có từ "như, như là, tựa như"; nhân hóa gắn từ ngữ chỉ người cho sự vật.`,
+                        example: `💡 Ví dụ minh họa Tuần ${w}: "Mặt hồ phẳng lặng như một tấm gương khổng lồ." (biện pháp so sánh) • "Bác trống trường cất tiếng gọi giờ ra chơi." (nhân hóa).`,
                         miniQuiz: mq
                     };
                 }
-                const g1Math = PRIMARY_CURRICULUM_BANKS[1]?.math_vn || [];
-                const mq = [g1Math[w % g1Math.length], g1Math[(w + 3) % g1Math.length]].filter(Boolean).map(item => ({
+                const g3Math = PRIMARY_CURRICULUM_BANKS[3]?.math_vn || [];
+                const mq = [g3Math[w % g3Math.length], g3Math[(w + 2) % g3Math.length]].filter(Boolean).map(item => ({
                     q: item.q,
                     options: [...(item.opts || [])],
                     ans: item.ans,
                     explain: item.exp
                 }));
                 return {
-                    title: `Tuần ${w} (Toán Lớp 1): ${syl.mathTopic}`,
-                    videoQuery: `Toán lớp 1 Kết nối tri thức Tuần ${w} ${syl.mathTopic}`,
-                    summary: `📖 Kiến thức trọng tâm (Lớp 1 • Tuần ${w}): ${syl.mathTopic}. Nhận biết cấu tạo số (chục và đơn vị), đặt tính thẳng cột khi cộng trừ không nhớ trong phạm vi 100 và đọc đúng đơn vị cm, giờ đúng. ⚡ Mẹo nhớ nhanh: Cộng trừ đơn vị thẳng đơn vị, chục thẳng chục; xem giờ đúng thì kim dài luôn chỉ số 12.`,
-                    example: `💡 Ví dụ minh họa Tuần ${w}: 25 + 14 = 39 (5 + 4 = 9 viết 9; 2 + 1 = 3 viết 3). Đồng hồ kim ngắn chỉ số 8, kim dài chỉ số 12 là 8 giờ đúng.`,
+                    title: `Tuần ${w} (Toán Lớp 3 — Kết nối tri thức): ${syl.mathTopic}`,
+                    videoQuery: `Toán lớp 3 Kết nối tri thức Tuần ${w} ${syl.mathTopic}`,
+                    summary: `📖 Kiến thức trọng tâm SGK (Lớp 3 • Tuần ${w}): ${syl.mathTopic}. Thực hiện đúng thứ tự phép tính (ngoặc trước -> nhân chia -> cộng trừ), tính chu vi/diện tích hình chữ nhật – hình vuông và giải toán 2 bước (rút về đơn vị). ⚡ Mẹo nhớ nhanh: Chu vi hình vuông = cạnh × 4; diện tích hình vuông = cạnh × cạnh; số dư luôn bé hơn số chia.`,
+                    example: `💡 Ví dụ minh họa Tuần ${w}: Hình chữ nhật dài 10 cm, rộng 6 cm có chu vi = (10 + 6) × 2 = 32 (cm). Mua 4 quyển vở hết 32.000đ -> 1 quyển 8.000đ -> 7 quyển hết 56.000đ.`,
                     miniQuiz: mq
                 };
             }
 
             if (subject === 'english') {
+                if (g === 2) {
+                    const g2En = PRIMARY_CURRICULUM_BANKS[2]?.english || [];
+                    const mq = [g2En[w % g2En.length], g2En[(w + 2) % g2En.length]].filter(Boolean).map(item => ({
+                        q: item.q,
+                        options: [...(item.opts || [])],
+                        ans: item.ans,
+                        explain: item.exp
+                    }));
+                    return {
+                        title: `Tuần ${w} (Tiếng Anh Lớp 2): ${syl.enTopic}`,
+                        videoQuery: `Tiếng Anh lớp 2 Global Success Tuần ${w} ${syl.enTopic}`,
+                        summary: `📖 Kiến thức trọng tâm (Lớp 2 • Tuần ${w}): ${syl.enTopic}. Ôn tập số đếm 11–20, từ vựng sinh nhật/gia đình/động vật/quần áo và mẫu câu hỏi đáp ngắn gọn. ⚡ Mẹo nhớ nhanh: Đọc to từ mới theo từng âm tiết và đặt câu ngắn gắn với đồ vật thật.`,
+                        example: `💡 Ví dụ minh họa Tuần ${w}: "How many books are there?" — "There are fifteen books on the desk."`,
+                        miniQuiz: mq
+                    };
+                }
                 const gBank = PRIMARY_CURRICULUM_BANKS[g]?.english || PRIMARY_CURRICULUM_BANKS[3].english;
                 const mq = gBank.slice(0, 2).map(item => ({
                     q: item.q,
@@ -6779,6 +7004,22 @@ function doPost(e) {
             }
 
             if (subject === 'vietnamese') {
+                if (g === 2) {
+                    const g2Vi = PRIMARY_CURRICULUM_BANKS[2]?.vietnamese || [];
+                    const mq = [g2Vi[w % g2Vi.length], g2Vi[(w + 1) % g2Vi.length]].filter(Boolean).map(item => ({
+                        q: item.q,
+                        options: [...(item.opts || [])],
+                        ans: item.ans,
+                        explain: item.exp
+                    }));
+                    return {
+                        title: `Tuần ${w} (Tiếng Việt Lớp 2): ${syl.viTopic}`,
+                        videoQuery: `Tiếng Việt lớp 2 Kết nối tri thức Tuần ${w} ${syl.viTopic}`,
+                        summary: `📖 Kiến thức trọng tâm (Lớp 2 • Tuần ${w}): ${syl.viTopic}. Phân biệt từ chỉ sự vật, hoạt động, đặc điểm; nhận biết kiểu câu Ai làm gì / Ai thế nào / Ai là gì; viết đúng chính tả và dấu câu. ⚡ Mẹo nhớ nhanh: Hỏi "Làm gì?" để tìm hoạt động, hỏi "Thế nào?" để tìm đặc điểm.`,
+                        example: `💡 Ví dụ minh họa Tuần ${w}: Đàn chim hót líu lo trên cành cây xanh mát. (hoạt động: hót líu lo; đặc điểm: xanh mát).`,
+                        miniQuiz: mq
+                    };
+                }
                 const gBank = PRIMARY_CURRICULUM_BANKS[g]?.vietnamese || PRIMARY_CURRICULUM_BANKS[3].vietnamese;
                 const mq = gBank.slice(0, 2).map(item => ({
                     q: item.q,
@@ -6788,13 +7029,28 @@ function doPost(e) {
                 }));
                 return {
                     title: `Tuần ${w} (${subLabel}): ${syl.viTopic}`,
-                    videoQuery: `${subLabel} Tuần ${w} ${syl.viTopic}`,
-                    summary: `Trọng tâm ${subLabel} Tuần ${w}: ${syl.viTopic}. Rèn luyện kỹ năng đọc hiểu, nhận diện từ loại, biện pháp tu từ, quy tắc chính tả và viết đoạn văn mạch lạc.`,
-                    example: `Ví dụ minh họa Tuần ${w}: "Buổi sáng, mặt trời tỏa nắng vàng rực như mật ong trên cánh đồng quê hương."`,
+                    videoQuery: `Tiếng Việt lớp ${g} Tuần ${w} ${syl.viTopic}`,
+                    summary: `Trọng tâm ${subLabel} Tuần ${w}: ${syl.viTopic}. Nắm vững từ loại, biện pháp tu từ, chính tả chuẩn và đọc hiểu văn bản theo chương trình.`,
+                    example: `Ví dụ minh họa Tuần ${w}: Xác định đúng từ loại, dấu câu và biện pháp tu từ trong câu văn ngữ cảnh.`,
                     miniQuiz: mq
                 };
             }
-
+            if (g === 2) {
+                const g2Math = PRIMARY_CURRICULUM_BANKS[2]?.math_vn || [];
+                const mq = [g2Math[w % g2Math.length], g2Math[(w + 3) % g2Math.length]].filter(Boolean).map(item => ({
+                    q: item.q,
+                    options: [...(item.opts || [])],
+                    ans: item.ans,
+                    explain: item.exp
+                }));
+                return {
+                    title: `Tuần ${w} (Toán Lớp 2): ${syl.mathTopic}`,
+                    videoQuery: `Toán lớp 2 Kết nối tri thức Tuần ${w} ${syl.mathTopic}`,
+                    summary: `📖 Kiến thức trọng tâm (Lớp 2 • Tuần ${w}): ${syl.mathTopic}. Rèn kỹ năng cộng trừ có nhớ trong phạm vi 100 và 1.000, thuộc bảng nhân chia 2 & 5, quy đổi dm, m, km, kg, lít và xem giờ/lịch. ⚡ Mẹo nhớ nhanh: Luôn nhớ hoặc mượn đúng 1 đơn vị ở hàng liền trước khi đặt tính có nhớ.`,
+                    example: `💡 Ví dụ minh họa Tuần ${w}: 1 m = 10 dm = 100 cm; 5 × 6 = 30; 30 : 5 = 6.`,
+                    miniQuiz: mq
+                };
+            }
             const gBank = PRIMARY_CURRICULUM_BANKS[g]?.math_vn || PRIMARY_CURRICULUM_BANKS[3].math_vn;
             const mq = gBank.slice(0, 2).map(item => ({
                 q: item.q,
@@ -7686,7 +7942,7 @@ function doPost(e) {
             ['dictionary', 'classroom', 'violympic', 'vioedu', 'ioe', 'trangnguyen', 'history', 'bank', 'result'].forEach(v => hideEl(document.getElementById(`view_${v}`)));
             const examView = document.getElementById('view_exam');
             if (examView) {
-                examView.classList.remove('arena-theme-violympic', 'arena-theme-vioedu', 'arena-theme-ioe', 'arena-theme-trangnguyen', 'arena-theme-classroom', 'tc-grade1-exam-mode');
+                examView.classList.remove('arena-theme-violympic', 'arena-theme-vioedu', 'arena-theme-ioe', 'arena-theme-trangnguyen', 'arena-theme-classroom', 'tc-grade1-exam-mode', 'tc-grade2-exam-mode');
                 const aLow = stripVietnameseDiacritics(examState.arena);
                 const themeCls = aLow.includes('violympic')
                     ? 'arena-theme-violympic'
@@ -7698,6 +7954,8 @@ function doPost(e) {
                 examView.classList.add(themeCls);
                 if (Number(selectedGradeLevel) === 1) {
                     examView.classList.add('tc-grade1-exam-mode');
+                } else if (Number(selectedGradeLevel) === 2) {
+                    examView.classList.add('tc-grade2-exam-mode');
                 }
                 showEl(examView);
             }
