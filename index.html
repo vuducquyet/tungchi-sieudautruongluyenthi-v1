@@ -1216,15 +1216,21 @@
 
                     <div id="examPracticeFeedback" class="app-hidden hidden p-3.5 rounded-2xl border text-xs leading-relaxed"></div>
 
-                    <div class="pt-3 border-t border-[#EFE0C9] flex items-center justify-between gap-2">
-                        <button type="button" onclick="prevQuestion()"
-                            class="btn-arcade px-4 py-2 bg-[#FFFDF8] hover:bg-[#FFF4E0] text-[#3B2414] border border-[#E8D5B5] font-heading font-extrabold text-xs">
-                            ⬅️ Câu trước
-                        </button>
-                        <button type="button" onclick="nextQuestion()"
-                            class="btn-arcade btn-3d-orange px-5 py-2 font-heading font-black text-xs">
-                            Câu tiếp theo ➡️
-                        </button>
+                    <div class="pt-3 border-t border-[#EFE0C9] flex flex-wrap items-center justify-between gap-2">
+                        <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#FFFDF8] border border-[#E8D5B5] cursor-pointer hover:border-[#E38B20] transition text-[11px] sm:text-xs font-extrabold text-[#3B2414] select-none">
+                            <input id="autoAdvanceAfterAnswerChk" type="checkbox" checked onchange="toggleAutoAdvanceAfterAnswer(this.checked)" class="accent-[#E38B20] w-3.5 h-3.5">
+                            <span>⚡ Chuyển nhanh sang câu khác sau khi bấm chọn kết quả</span>
+                        </label>
+                        <div class="flex items-center gap-2 ml-auto">
+                            <button type="button" onclick="prevQuestion()"
+                                class="btn-arcade px-4 py-2 bg-[#FFFDF8] hover:bg-[#FFF4E0] text-[#3B2414] border border-[#E8D5B5] font-heading font-extrabold text-xs">
+                                ⬅️ Câu trước
+                            </button>
+                            <button type="button" onclick="nextQuestion()"
+                                class="btn-arcade btn-3d-orange px-5 py-2 font-heading font-black text-xs">
+                                Câu tiếp theo ➡️
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -7769,11 +7775,40 @@ function doPost(e) {
         // 8. PHÒNG THI TRỰC TUYẾN & NỘP BÀI / CHỨNG NHẬN
         // ==========================================================
         let examState = null;
+        let autoAdvanceAfterAnswer = safeStorage.get('tc_auto_advance_answer_v1') !== '0';
+        let autoAdvanceTimerId = null;
+
+        function clearAutoAdvanceTimer() {
+            if (autoAdvanceTimerId) {
+                clearTimeout(autoAdvanceTimerId);
+                autoAdvanceTimerId = null;
+            }
+        }
+
+        function toggleAutoAdvanceAfterAnswer(checked) {
+            autoAdvanceAfterAnswer = Boolean(checked);
+            safeStorage.set('tc_auto_advance_answer_v1', autoAdvanceAfterAnswer ? '1' : '0');
+            if (!autoAdvanceAfterAnswer) clearAutoAdvanceTimer();
+            playSound('click');
+        }
+
+        function findNextQuestionIndexAfterAnswer(fromIdx) {
+            if (!examState || !Array.isArray(examState.questions)) return -1;
+            const total = examState.questions.length;
+            for (let i = fromIdx + 1; i < total; i++) {
+                if (examState.answers[i] === null) return i;
+            }
+            for (let i = 0; i < fromIdx; i++) {
+                if (examState.answers[i] === null) return i;
+            }
+            if (fromIdx + 1 < total) return fromIdx + 1;
+            return -1;
+        }
 
         function getArenaStageInfoForQuestion(arenaName, qIdx, totalQ) {
+            const arenaLow = stripVietnameseDiacritics(arenaName || '');
             const total = Math.max(1, Number(totalQ) || 30);
             const idx = Math.max(0, Number(qIdx) || 0);
-            const arenaLow = stripVietnameseDiacritics(arenaName || '');
 
             if (arenaLow.includes('violympic')) {
                 const s1End = Math.ceil(total / 3);
@@ -7781,8 +7816,8 @@ function doPost(e) {
                 const stageIdx = idx < s1End ? 0 : (idx < s2End ? 1 : 2);
                 const stages = [
                     { name: 'Bài 1: Cặp đôi tương đồng / Chọn nhanh', short: 'Bài 1 • Chọn nhanh', maxPts: 100 },
-                    { name: 'Bài 2: Đừng để điểm rơi (Tốc độ)', short: 'Bài 2 • Đừng để điểm rơi', maxPts: 100 },
-                    { name: 'Bài 3: Leo dốc (Về đích 300đ)', short: 'Bài 3 • Leo dốc', maxPts: 100 }
+                    { name: 'Bài 2: Đừng để điểm rơi', short: 'Bài 2 • Đừng để điểm rơi', maxPts: 100 },
+                    { name: 'Bài 3: Leo dốc (Về đích)', short: 'Bài 3 • Leo dốc', maxPts: 100 }
                 ];
                 return { type: 'violympic', stageIdx, stages, currentStage: stages[stageIdx] };
             }
@@ -7918,6 +7953,7 @@ function doPost(e) {
                 return requireAuthBeforeAction(() => startExamSession(cfg), cfg?.roundTitle || 'vào làm bài');
             }
             if (examState && examState.timerId) clearInterval(examState.timerId);
+            clearAutoAdvanceTimer();
             closeExamWordPopover();
             const realWeek = getCurrentAcademicWeek();
             const stageType = cfg.stageType || 'practice';
@@ -7997,6 +8033,8 @@ function doPost(e) {
             document.getElementById('examRoundTitle').textContent = examState.roundTitle;
             const scopeLine = document.getElementById('examScopeInfoLine');
             if (scopeLine) scopeLine.textContent = examState.scopeText;
+            const autoChk = document.getElementById('autoAdvanceAfterAnswerChk');
+            if (autoChk) autoChk.checked = autoAdvanceAfterAnswer;
 
             renderExamArenaStagesBar();
             renderExamQuestion();
@@ -8102,16 +8140,40 @@ function doPost(e) {
             const q = examState.questions[idx];
             if (!q) return;
             if (examState.mode === 'practice' && examState.answers[idx] !== null) return;
+            clearAutoAdvanceTimer();
             const chosen = q.options[optIdx];
             examState.answers[idx] = chosen;
             playSound(examState.mode === 'practice' ? (chosen === q.ans ? 'correct' : 'wrong') : 'click');
             renderExamQuestion();
             renderExamQuestionMap();
             updateExamTopCounters();
+
+            if (autoAdvanceAfterAnswer && examState && examState.active) {
+                const nextIdx = findNextQuestionIndexAfterAnswer(idx);
+                if (nextIdx >= 0) {
+                    const delayMs = examState.mode === 'practice' ? 900 : 250;
+                    autoAdvanceTimerId = setTimeout(() => {
+                        autoAdvanceTimerId = null;
+                        if (!examState || !examState.active) return;
+                        if (examState.currentIndex !== idx) return;
+                        examState.currentIndex = nextIdx;
+                        renderExamQuestion();
+                        renderExamQuestionMap();
+                    }, delayMs);
+                } else {
+                    const fb = document.getElementById('examPracticeFeedback');
+                    if (fb) {
+                        fb.className = 'p-3.5 rounded-2xl border text-xs leading-relaxed bg-[#F0FDF4] border-[#BBF7D0] text-[#15803D]';
+                        fb.innerHTML = '🎉 <strong>Con đã hoàn thành tất cả các câu hỏi!</strong> Con có thể kiểm tra lại hoặc bấm <strong>✓ Nộp bài</strong> ở góc trên bên phải để xem kết quả nhé.';
+                        showEl(fb);
+                    }
+                }
+            }
         }
 
         function prevQuestion() {
             if (!examState) return;
+            clearAutoAdvanceTimer();
             if (examState.currentIndex > 0) {
                 examState.currentIndex--;
                 renderExamQuestion();
@@ -8121,6 +8183,7 @@ function doPost(e) {
 
         function nextQuestion() {
             if (!examState) return;
+            clearAutoAdvanceTimer();
             if (examState.currentIndex < examState.questions.length - 1) {
                 examState.currentIndex++;
                 renderExamQuestion();
@@ -8132,6 +8195,7 @@ function doPost(e) {
 
         function jumpToQuestion(idx) {
             if (!examState) return;
+            clearAutoAdvanceTimer();
             examState.currentIndex = idx;
             renderExamQuestion();
             renderExamQuestionMap();
@@ -8165,6 +8229,7 @@ function doPost(e) {
                 confirmText: 'Thoát bài thi',
                 onClick: () => {
                     if (examState && examState.timerId) clearInterval(examState.timerId);
+                    clearAutoAdvanceTimer();
                     examState = null;
                     closeExamWordPopover();
                     updateDictionaryLockUI();
@@ -8191,6 +8256,7 @@ function doPost(e) {
         function finishAndSubmitExam() {
             if (!examState) return;
             if (examState.timerId) clearInterval(examState.timerId);
+            clearAutoAdvanceTimer();
             closeExamWordPopover();
 
             const st = examState;
