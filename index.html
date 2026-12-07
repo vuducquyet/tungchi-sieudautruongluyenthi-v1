@@ -241,7 +241,7 @@
                     📖 Trạng Nguyên TV
                 </button>
                 <button type="button" id="tabBtn_history" onclick="switchTab('history')" class="btn-arcade px-3.5 py-2 rounded-xl font-heading font-extrabold text-xs sm:text-sm bg-[#FFF8EC] border border-[#EBD8BC] text-[#5E402B] whitespace-nowrap shrink-0">
-                    📊 Học bạ &amp; Tiến độ
+                    📊 Học bạ &amp; Xếp hạng
                 </button>
                 <button type="button" id="tabBtn_bank" onclick="openAdminBankTab()" class="hidden btn-arcade px-3.5 py-2 rounded-xl font-heading font-black text-xs sm:text-sm bg-[#FEF3C7] border border-[#F59E0B] text-[#92400E] whitespace-nowrap shrink-0">
                     ⚙️ Quản lý Ngân hàng
@@ -380,18 +380,27 @@
             </div>
         </section>
 
-        <!-- VIEW 7: HỌC BẠ & TIẾN ĐỘ -->
+        <!-- VIEW 7: HỌC BẠ, TIẾN ĐỘ & BẢNG XẾP HẠNG -->
         <section id="view_history" class="hidden space-y-4">
             <div class="game-card p-5 space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h2 class="font-heading font-black text-xl text-[#3B2414]">📊 Học Bạ Điện Tử &amp; Lịch Sử Luyện Thi</h2>
-                        <p class="text-xs sm:text-sm tc-muted">Theo dõi điểm số, huy hiệu và tiến độ hoàn thành các bài luyện tập của học sinh.</p>
+                        <h2 class="font-heading font-black text-xl text-[#3B2414]">📊 Học Bạ Điện Tử &amp; Bảng Xếp Hạng Thi Đua</h2>
+                        <p class="text-xs sm:text-sm tc-muted">Theo dõi điểm số các bài luyện tập, kiểm tra định kỳ và thứ hạng thi đua trên hệ thống.</p>
                     </div>
-                    <button type="button" onclick="clearStudentExamHistory()" class="btn-arcade px-3 py-1.5 rounded-xl bg-red-50 border border-red-200 text-red-700 font-heading font-bold text-xs">🗑️ Xóa lịch sử cục bộ</button>
+                    <button type="button" onclick="clearStudentExamHistory()" class="btn-arcade px-3.5 py-2 rounded-xl bg-red-50 border border-red-200 text-red-700 font-heading font-bold text-xs">🗑️ Xóa lịch sử cục bộ</button>
                 </div>
                 <div id="historySummaryCards" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
-                <div id="historyRecordsList" class="space-y-2.5"></div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2">
+                    <div class="space-y-2.5">
+                        <h3 class="font-heading font-black text-base text-[#3B2414]">🏆 Bảng Vàng Xếp Hạng Học Sinh</h3>
+                        <div id="studentLeaderboardList" class="space-y-2"></div>
+                    </div>
+                    <div class="space-y-2.5">
+                        <h3 class="font-heading font-black text-base text-[#3B2414]">📝 Lịch Sử Bài Làm Gần Đây</h3>
+                        <div id="historyRecordsList" class="space-y-2"></div>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -426,13 +435,14 @@
                     <div id="examOptionsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
                     <div id="examExplanationBox" class="hidden p-3.5 rounded-xl text-xs sm:text-sm font-semibold"></div>
 
-                    <!-- Thanh Điều Hướng Từng Câu: Quay lại / Tiếp tục / Nộp bài -->
-                    <div class="flex items-center justify-between gap-2 pt-3 border-t border-[#F3E5CF]">
-                        <button type="button" id="examPrevBtn" onclick="navigateExamQuestion(-1)" class="btn-arcade px-4 py-2 rounded-xl bg-[#FFF8EC] border border-[#EBD8BC] text-[#3B2414] font-heading font-extrabold text-xs whitespace-nowrap">⬅️ Quay lại</button>
-                        <button type="button" id="examNextBtn" onclick="navigateExamQuestion(1)" class="btn-arcade btn-3d-orange px-4 py-2 font-heading font-black text-xs whitespace-nowrap">Tiếp tục ➡️</button>
-                    </div>
-                    <div class="pt-2 border-t border-[#F3E5CF] flex items-center justify-end">
-                        <button type="button" onclick="finishCurrentExam(true)" class="btn-arcade btn-3d-green px-4 py-2 font-heading font-black text-xs whitespace-nowrap">✓ Nộp bài</button>
+                    <!-- Thanh Điều Hướng Từng Câu: Câu trước / Nhãn tiến độ / Câu tiếp theo hoặc Duy nhất 1 nút Nộp bài -->
+                    <div class="flex items-center justify-between gap-3 flex-wrap pt-3 border-t border-[#F3E5CF]">
+                        <button type="button" id="examPrevBtn" onclick="navigateExamQuestion(-1)" class="btn-arcade px-4 py-2 rounded-xl bg-[#FFF8EC] border border-[#EBD8BC] text-[#3B2414] font-heading font-extrabold text-xs whitespace-nowrap">⬅️ Câu trước</button>
+                        <span id="examNavProgressLabel" class="font-heading font-extrabold text-xs text-[#8B5E34] text-center">Câu 1</span>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <button type="button" id="examNextBtn" onclick="navigateExamQuestion(1)" class="btn-arcade btn-3d-orange px-4 py-2 font-heading font-black text-xs whitespace-nowrap">Câu tiếp theo ➡️</button>
+                            <button type="button" id="examSubmitSingleBtn" onclick="finishCurrentExam(true)" class="hidden btn-arcade btn-3d-green px-4 py-2 font-heading font-black text-xs whitespace-nowrap">✓ Nộp bài</button>
+                        </div>
                     </div>
                 </div>
 
@@ -440,7 +450,7 @@
                 <div class="game-card p-4 sm:p-5 space-y-3 h-fit">
                     <div class="font-heading font-black text-sm text-[#3B2414]">📝 Danh sách câu hỏi</div>
                     <div id="examPaletteGrid" class="grid grid-cols-5 gap-2"></div>
-                    <button type="button" onclick="finishCurrentExam(true)" class="w-full btn-arcade btn-3d-green py-2.5 font-heading font-black text-xs">✓ Nộp bài &amp; Xem kết quả</button>
+                    <div id="examPaletteStatusHint" class="text-[11px] tc-muted font-semibold pt-1 border-t border-[#F3E5CF]">Bấm vào số câu để chuyển nhanh.</div>
                 </div>
             </div>
         </section>
@@ -469,23 +479,25 @@
         </div>
     </footer>
 
-    <!-- MODAL 1: TÀI KHOẢN HỌC SINH (ĐĂNG NHẬP / ĐĂNG KÝ +7 NGÀY VIP) -->
+    <!-- MODAL 1: TÀI KHOẢN HỌC SINH (ĐĂNG NHẬP / ĐĂNG KÝ +7 NGÀY VIP / QUÊN MẬT KHẨU) -->
     <div id="studentAuthModal" class="tc-modal-backdrop hidden" onclick="if (event.target === this) closeStudentAuthModal()">
         <div class="tc-modal-card max-w-md">
             <button type="button" onclick="closeStudentAuthModal()" class="tc-modal-close-btn" aria-label="Đóng hộp thoại">✕</button>
             <div class="tc-modal-scroll-body space-y-4">
                 <div class="pr-8">
                     <h3 class="font-heading font-black text-lg sm:text-xl text-[#3B2414]">👤 Tài Khoản Học Sinh</h3>
-                    <p class="text-xs tc-muted">Đăng nhập để lưu học bạ, mở khóa luyện tập và nhận ưu đãi 7 ngày VIP cho tài khoản mới.</p>
+                    <p class="text-xs tc-muted">Đăng nhập để lưu học bạ, lên bảng xếp hạng và nhận ưu đãi 7 ngày VIP cho tài khoản mới.</p>
                 </div>
 
-                <!-- Tab Chuyển Đăng nhập / Đăng ký -->
-                <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#FFF3DC] border border-[#EBD8BC]">
+                <!-- Tab Chuyển Đăng nhập / Đăng ký / Quên mật khẩu -->
+                <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[#FFF3DC] border border-[#EBD8BC]">
                     <button type="button" id="authTabLoginBtn" onclick="switchStudentAuthTab('login')" class="py-2 rounded-lg font-heading font-black text-xs bg-[#3B2414] text-[#FBBF24]">🔑 Đăng nhập</button>
-                    <button type="button" id="authTabRegisterBtn" onclick="switchStudentAuthTab('register')" class="py-2 rounded-lg font-heading font-extrabold text-xs text-[#5E402B]">✨ Đăng ký mới (+7 ngày VIP)</button>
+                    <button type="button" id="authTabRegisterBtn" onclick="switchStudentAuthTab('register')" class="py-2 rounded-lg font-heading font-extrabold text-xs text-[#5E402B]">✨ Đăng ký (+VIP)</button>
+                    <button type="button" id="authTabForgotBtn" onclick="switchStudentAuthTab('forgot')" class="py-2 rounded-lg font-heading font-extrabold text-xs text-[#5E402B]">🔓 Quên MK</button>
                 </div>
 
                 <div id="studentAuthErrorBox" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-bold text-red-700"></div>
+                <div id="studentAuthSuccessBox" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800"></div>
 
                 <!-- Form Đăng Nhập -->
                 <form id="studentLoginForm" onsubmit="handleStudentLoginSubmit(event)" class="space-y-3">
@@ -495,9 +507,12 @@
                     </div>
                     <div>
                         <label class="block text-xs font-black text-[#3B2414] mb-1">Mật khẩu</label>
-                        <input type="password" id="loginPasswordInput" required placeholder="Nhập mật khẩu..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#EBD8BC] text-sm font-semibold">
+                        <input type="password" id="loginPasswordInput" required placeholder="Nhập mật khẩu hoặc TungChi@123..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#EBD8BC] text-sm font-semibold">
                     </div>
                     <button type="submit" id="studentLoginSubmitBtn" class="w-full btn-arcade btn-3d-orange py-2.5 font-heading font-black text-sm">🚀 Đăng nhập ngay</button>
+                    <div class="text-center pt-1">
+                        <button type="button" onclick="switchStudentAuthTab('forgot')" class="text-xs font-extrabold text-[#D95D24] hover:underline">🔑 Quên mật khẩu? Đặt lại về mật khẩu mặc định</button>
+                    </div>
                 </form>
 
                 <!-- Form Đăng Ký Mới -->
@@ -531,6 +546,19 @@
                         <input type="password" id="regPasswordInput" required placeholder="Tối thiểu 4 ký tự..." class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#EBD8BC] text-sm font-semibold">
                     </div>
                     <button type="submit" id="studentRegisterSubmitBtn" class="w-full btn-arcade btn-3d-green py-2.5 font-heading font-black text-sm">✨ Tạo tài khoản &amp; Nhận 7 ngày VIP</button>
+                </form>
+
+                <!-- Form Quên Mật Khẩu / Khôi Phục Mật Khẩu Mặc Định -->
+                <form id="studentForgotForm" onsubmit="handleStudentForgotPasswordSubmit(event)" class="hidden space-y-3">
+                    <div class="p-3 rounded-xl bg-[#FFF8EC] border border-[#EBD8BC] text-xs tc-muted leading-relaxed">
+                        Nhập <strong>Tên đăng nhập</strong> hoặc <strong>SĐT / Zalo phụ huynh</strong> đã đăng ký để khôi phục nhanh mật khẩu về mặc định <strong class="text-[#D95D24]">TungChi@123</strong>.
+                    </div>
+                    <div>
+                        <label class="block text-xs font-black text-[#3B2414] mb-1">Tên đăng nhập hoặc SĐT / Zalo *</label>
+                        <input type="text" id="forgotIdentifierInput" required placeholder="VD: minhanh2016 hoặc 0912680289" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#EBD8BC] text-sm font-semibold">
+                    </div>
+                    <button type="submit" class="w-full btn-arcade btn-3d-blue py-2.5 font-heading font-black text-sm">🔓 Khôi phục mật khẩu mặc định</button>
+                    <div class="text-center text-[11px] tc-muted">Cần hỗ trợ trực tiếp? Liên hệ Zalo Thầy: <strong>0912.680.289</strong></div>
                 </form>
             </div>
         </div>
@@ -690,7 +718,8 @@
             SYNC_QUEUE: 'tc_pending_sync_queue_v1',
             GLOBAL_SWITCHES: 'tc_global_switches_v1',
             EXAM_HISTORY: 'tc_exam_history_v1',
-            ADMIN_AUTH_STATE: 'tc_admin_auth_session_v1'
+            ADMIN_AUTH_STATE: 'tc_admin_auth_session_v1',
+            USED_QUESTIONS: 'tc_used_questions_v1'
         };
 
         const memoryStore = {};
@@ -750,6 +779,50 @@
                 .replace(/[^a-z0-9\s]/g, ' ')
                 .replace(/\s+/g, ' ')
                 .trim();
+        }
+
+        // =====================================================================
+        // CHUẨN HÓA TÊN HIỂN THỊ & KHỐI LỚP HỌC SINH (CHỐNG LỖI UNDEFINED)
+        // =====================================================================
+        function getStudentDisplayName(user) {
+            if (!user || typeof user !== 'object') return 'Học sinh';
+            const candidates = [user.fullName, user.name, user.displayName, user.studentName, user.username];
+            for (let i = 0; i < candidates.length; i++) {
+                const val = candidates[i];
+                if (val !== null && val !== undefined) {
+                    const clean = String(val).trim();
+                    if (clean && clean.toLowerCase() !== 'undefined' && clean.toLowerCase() !== 'null') {
+                        return clean;
+                    }
+                }
+            }
+            return 'Học sinh';
+        }
+
+        function getStudentGradeNumber(user) {
+            if (user && typeof user === 'object') {
+                const raw = user.grade !== undefined ? user.grade : user.gradeLevel;
+                const parsed = Number(raw);
+                if (!Number.isNaN(parsed) && parsed >= 1 && parsed <= 12) {
+                    return Math.floor(parsed);
+                }
+            }
+            const fallbackGrade = Number(typeof appState !== 'undefined' && appState.grade ? appState.grade : 3);
+            return !Number.isNaN(fallbackGrade) && fallbackGrade >= 1 && fallbackGrade <= 12 ? Math.floor(fallbackGrade) : 3;
+        }
+
+        function sanitizeStudentRecord(user) {
+            if (!user || typeof user !== 'object') return null;
+            const cleanUsername = String(user.username || user.id || '').trim().toLowerCase();
+            if (!cleanUsername || cleanUsername === 'undefined' || cleanUsername === 'null') return null;
+            const safeGrade = getStudentGradeNumber(user);
+            const safeName = getStudentDisplayName(user);
+            return Object.assign({}, user, {
+                username: cleanUsername,
+                fullName: safeName,
+                displayName: safeName,
+                grade: safeGrade
+            });
         }
 
         function showAlert(title, message, iconClass) {
@@ -862,13 +935,30 @@
             const inc = incomingUser && typeof incomingUser === 'object' ? incomingUser : {};
             const merged = Object.assign({}, base);
 
-            if (inc.username && String(inc.username).trim()) merged.username = String(inc.username).trim().toLowerCase();
-            if (inc.fullName && String(inc.fullName).trim()) merged.fullName = String(inc.fullName).trim();
+            if (inc.username && String(inc.username).trim() && String(inc.username).trim().toLowerCase() !== 'undefined') {
+                merged.username = String(inc.username).trim().toLowerCase();
+            }
+            const incName = inc.fullName || inc.name || inc.displayName;
+            if (incName && String(incName).trim() && String(incName).trim().toLowerCase() !== 'undefined') {
+                merged.fullName = String(incName).trim();
+                merged.displayName = merged.fullName;
+            } else if (base.fullName) {
+                merged.fullName = String(base.fullName).trim();
+                merged.displayName = merged.fullName;
+            }
             if (inc.phone && String(inc.phone).trim()) merged.phone = String(inc.phone).trim();
-            if (inc.grade && Number(inc.grade) >= 1 && Number(inc.grade) <= 12) merged.grade = Number(inc.grade);
+            if (inc.grade && !Number.isNaN(Number(inc.grade)) && Number(inc.grade) >= 1 && Number(inc.grade) <= 12) {
+                merged.grade = Math.floor(Number(inc.grade));
+            } else if (!merged.grade || Number.isNaN(Number(merged.grade))) {
+                merged.grade = getStudentGradeNumber(base);
+            }
 
             if (inc.passwordHash && String(inc.passwordHash).trim().length >= 8) {
                 merged.passwordHash = String(inc.passwordHash).trim();
+            }
+            if (inc.passHash && String(inc.passHash).trim().length >= 8) {
+                merged.passHash = String(inc.passHash).trim();
+                if (!merged.passwordHash) merged.passwordHash = merged.passHash;
             }
             if (inc.legacyHash && String(inc.legacyHash).trim().length >= 8) {
                 merged.legacyHash = String(inc.legacyHash).trim();
@@ -894,7 +984,7 @@
 
             merged.createdAt = base.createdAt || inc.createdAt || Date.now();
             merged.updatedAt = Math.max(Number(base.updatedAt || 0), Number(inc.updatedAt || 0), Date.now());
-            return merged;
+            return sanitizeStudentRecord(merged) || merged;
         }
 
         function loadStudentsDB() {
@@ -908,7 +998,7 @@
                     list = [];
                 }
             }
-            return list;
+            return list.map(sanitizeStudentRecord).filter(Boolean);
         }
 
         function saveStudentsDB(newList) {
@@ -923,8 +1013,8 @@
             if (appState.currentUser && appState.currentUser.username) {
                 const freshMe = mergedList.find(function (u) { return u.username === appState.currentUser.username; });
                 if (freshMe) {
-                    appState.currentUser = freshMe;
-                    safeStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(freshMe));
+                    appState.currentUser = sanitizeStudentRecord(freshMe) || freshMe;
+                    safeStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(appState.currentUser));
                     updateStudentHeaderUI();
                 }
             }
@@ -944,7 +1034,7 @@
                     map[key] = mergeProtectedUserRecord(map[key], item);
                 }
             });
-            return Object.keys(map).map(function (k) { return map[k]; });
+            return Object.keys(map).map(function (k) { return map[k]; }).filter(Boolean);
         }
 
         function isStudentVipActive(user) {
@@ -1085,10 +1175,119 @@
 
         function buildUniqueQuestionSignature(q) {
             if (!q) return '';
-            const normPrompt = normalizeSearchText(q.prompt || '');
+            const cleanPrompt = String(q.prompt || '').replace(/\[L\d+-[TW]\d+-#\d+:[^\]]+\]/g, '').trim();
+            const normPrompt = normalizeSearchText(cleanPrompt);
             const normAns = normalizeSearchText((q.options && q.options[q.correctIndex]) || '');
             const normOpts = (q.options || []).map(function (o) { return normalizeSearchText(o); }).sort().join('~');
             return (q.subjectKey || '') + '|' + (q.patternKey || '') + '|' + normPrompt + '|' + normAns + '|' + normOpts;
+        }
+
+        function loadUsedQuestionSignatures() {
+            const arr = safeParseJSON(safeStorage.getItem(STORAGE_KEYS.USED_QUESTIONS), []);
+            return new Set(Array.isArray(arr) ? arr : []);
+        }
+
+        function saveUsedQuestionSignatures(sigSet) {
+            try {
+                const arr = Array.from(sigSet || []);
+                safeStorage.setItem(STORAGE_KEYS.USED_QUESTIONS, JSON.stringify(arr.slice(-3000)));
+            } catch (e) {}
+        }
+
+        function resetUsedQuestionHistory() {
+            safeStorage.removeItem(STORAGE_KEYS.USED_QUESTIONS);
+            showAlert('Đã làm mới lịch sử câu hỏi', 'Kho lịch sử câu hỏi đã dùng đã được đặt lại từ đầu.', 'fas fa-sync-alt');
+        }
+
+        function buildDistinctNumericOptions(correctVal, candidateOffsets, suffixText) {
+            const suf = suffixText ? ' ' + String(suffixText).trim() : '';
+            const correctStr = String(correctVal) + suf;
+            const seen = new Set([correctStr]);
+            const distractors = [];
+            const offsets = (candidateOffsets || []).concat([1, -1, 2, -2, 3, 4, 5, 6, 8, 10, 12, 15, 20]);
+            for (let i = 0; i < offsets.length && distractors.length < 3; i++) {
+                const candNum = Number(correctVal) + Number(offsets[i]);
+                if (Number.isFinite(candNum) && candNum >= 0 && candNum !== Number(correctVal)) {
+                    const candStr = String(candNum) + suf;
+                    if (!seen.has(candStr)) {
+                        seen.add(candStr);
+                        distractors.push(candStr);
+                    }
+                }
+            }
+            let fallbackStep = 1;
+            while (distractors.length < 3 && fallbackStep < 100) {
+                const candStr = String(Number(correctVal) + fallbackStep) + suf;
+                if (!seen.has(candStr)) {
+                    seen.add(candStr);
+                    distractors.push(candStr);
+                }
+                fallbackStep++;
+            }
+            return [correctStr, distractors[0], distractors[1], distractors[2]];
+        }
+
+        function validateQuestionMathAndAnswer(q) {
+            if (!q || typeof q !== 'object') return false;
+            if (!q.prompt || typeof q.prompt !== 'string') return false;
+            if (!q.explanation || typeof q.explanation !== 'string') return false;
+            if (!Array.isArray(q.options) || q.options.length !== 4) return false;
+            const cIdx = Number(q.correctIndex);
+            if (!Number.isInteger(cIdx) || cIdx < 0 || cIdx > 3) return false;
+
+            const fullBlob = q.prompt + ' | ' + q.explanation + ' | ' + q.options.join(' | ');
+            if (/\b(undefined|null|NaN|Infinity)\b/i.test(fullBlob)) return false;
+
+            const normSet = new Set();
+            for (let i = 0; i < 4; i++) {
+                const optText = String(q.options[i] === null || q.options[i] === undefined ? '' : q.options[i]).trim();
+                if (!optText) return false;
+                const normKey = optText.toLowerCase().replace(/\s+/g, ' ');
+                if (normSet.has(normKey)) return false;
+                normSet.add(normKey);
+            }
+
+            const correctOptRaw = String(q.options[cIdx]).trim();
+            const numericMatch = correctOptRaw.match(/^-?\d+(?:\.\d+)?/);
+            const correctNum = numericMatch ? Number(numericMatch[0]) : null;
+
+            // Kiểm tra tự động các biểu thức số học trực tiếp trong câu hỏi Toán Việt & Toán Tiếng Anh
+            if (q.subjectKey === 'math_vn' || q.subjectKey === 'math_en') {
+                const arithMatch = q.prompt.match(/:\s*(\d+)\s*([+\-−×:÷])\s*(\d+)\s*=\s*\?/);
+                if (arithMatch && correctNum !== null) {
+                    const left = Number(arithMatch[1]);
+                    const op = arithMatch[2];
+                    const right = Number(arithMatch[3]);
+                    let expected = null;
+                    if (op === '+') expected = left + right;
+                    else if (op === '-' || op === '−') expected = left - right;
+                    else if (op === '×') expected = left * right;
+                    else if ((op === ':' || op === '÷') && right !== 0 && left % right === 0) expected = left / right;
+                    if (expected !== null && expected !== correctNum) return false;
+                }
+
+                const cmpMatch = q.prompt.match(/:\s*(\d+)\s+(?:___|\.\.\.)\s+(\d+)/);
+                if (cmpMatch) {
+                    const nA = Number(cmpMatch[1]);
+                    const nB = Number(cmpMatch[2]);
+                    const expectedSign = nA > nB ? '>' : (nA < nB ? '<' : '=');
+                    if (correctOptRaw !== expectedSign) return false;
+                }
+
+                const solveXAdd = q.prompt.match(/x\s*\+\s*(\d+)\s*=\s*(\d+)/);
+                if (solveXAdd && correctNum !== null) {
+                    const expectedX = Number(solveXAdd[2]) - Number(solveXAdd[1]);
+                    if (expectedX !== correctNum) return false;
+                }
+
+                const solveXSub = q.prompt.match(/x\s*[−-]\s*(\d+)\s*=\s*(\d+)/);
+                if (solveXSub && correctNum !== null) {
+                    const expectedX = Number(solveXSub[2]) + Number(solveXSub[1]);
+                    if (expectedX !== correctNum) return false;
+                }
+            }
+
+            return true;
         }
 
         function getClassroomQuestionQuota(gradeNum) {
@@ -1113,92 +1312,116 @@
             if (subjectKey === 'math_en') {
                 if (lv === 1) {
                     if (variant === 0) {
-                        const a = g * 12 + w * 2 + idx;
-                        const b = g * 7 + (idx % 19) * 3 + 2;
+                        const a = g === 1 ? (2 + ((w + idx) % 6)) : (g * 12 + w * 2 + (idx % 25));
+                        const b = g === 1 ? (1 + (idx % 4)) : (g * 7 + (idx % 19) * 3 + 2);
                         const ans = a + b;
                         prompt = '[' + fmt + '] Calculate the sum: ' + a + ' + ' + b + ' = ?';
-                        options = [String(ans), String(ans + 10), String(ans - 2), String(ans + 4)];
-                        explanation = 'Add ones and tens carefully: ' + a + ' + ' + b + ' = ' + ans + '.';
+                        options = buildDistinctNumericOptions(ans, [10, -2, 4, 1, -1], '');
+                        correctIndex = 0;
+                        explanation = 'Add carefully: ' + a + ' + ' + b + ' = ' + ans + '.';
                     } else if (variant === 1) {
-                        const a = g * 25 + w * 3 + (idx % 17) * 2;
-                        const b = g * 8 + (idx % 13) + 3;
-                        const ans = a - b;
+                        const b = g === 1 ? (1 + (idx % 5)) : (g * 8 + (idx % 13) + 3);
+                        const ans = g === 1 ? (2 + ((w + idx) % 5)) : (g * 16 + w * 2 + (idx % 19) + 4);
+                        const a = ans + b;
                         prompt = '[' + fmt + '] Subtract to find the difference: ' + a + ' − ' + b + ' = ?';
-                        options = [String(ans + 2), String(ans), String(ans - 10), String(ans + 10)];
+                        options = buildDistinctNumericOptions(ans, [2, -10, 10, -2, 1], '');
+                        correctIndex = 0;
                         explanation = 'Subtract carefully: ' + a + ' − ' + b + ' = ' + ans + '.';
                     } else if (variant === 2) {
-                        const n1 = g * 30 + w * 4 + (idx % 21);
-                        const n2 = n1 + 5 + (idx % 7);
+                        const n1 = g === 1 ? (1 + ((w + idx) % 8)) : (g * 30 + w * 4 + (idx % 21));
+                        const n2 = n1 + 2 + (idx % 7);
                         prompt = '[' + fmt + '] Which symbol makes the comparison true: ' + n1 + ' ___ ' + n2 + '?';
                         options = ['<', '>', '=', '+'];
+                        correctIndex = 0;
                         explanation = 'Since ' + n1 + ' is smaller than ' + n2 + ', the correct sign is "<".';
                     } else {
-                        const tens = g + 2 + (idx % 6);
-                        const ones = (w + idx) % 9 + 1;
-                        const ans = tens * 10 + ones;
-                        prompt = '[' + fmt + '] Which number has ' + tens + ' tens and ' + ones + ' ones?';
-                        options = [String(ones * 10 + tens), String(ans + 10), String(ans), String(ans - 1)];
-                        explanation = tens + ' tens = ' + (tens * 10) + ', plus ' + ones + ' ones equals ' + ans + '.';
+                        const tens = g === 1 ? (1 + (idx % 8)) : (2 + ((g + idx) % 7));
+                        const ones = (w + idx) % 8 + 1;
+                        const safeTens = tens === ones ? (tens < 9 ? tens + 1 : tens - 1) : tens;
+                        const ans = safeTens * 10 + ones;
+                        const swapped = ones * 10 + safeTens;
+                        prompt = '[' + fmt + '] Which number has ' + safeTens + ' tens and ' + ones + ' ones?';
+                        options = [String(ans), String(swapped), String(ans + 10), String(ans - 1)];
+                        correctIndex = 0;
+                        explanation = safeTens + ' tens = ' + (safeTens * 10) + ', plus ' + ones + ' ones equals ' + ans + '.';
                     }
                 } else if (lv === 2) {
                     if (variant === 0) {
-                        const factor = g + 2 + (idx % 5);
-                        const mult = 3 + ((w + idx) % 7);
+                        const factor = g === 1 ? 2 : (g === 2 ? (idx % 2 === 0 ? 2 : 5) : (2 + ((g + idx) % 8)));
+                        const mult = g === 1 ? (2 + ((w + idx) % 4)) : (2 + ((w + idx) % 8));
                         const ans = factor * mult;
                         prompt = '[' + fmt + '] Find the product: ' + factor + ' × ' + mult + ' = ?';
-                        options = [String(ans - factor), String(ans), String(ans + factor), String(ans + 6)];
+                        options = buildDistinctNumericOptions(ans, [-factor, factor, 6, 2, -2], '');
+                        correctIndex = 0;
                         explanation = 'Multiply ' + factor + ' by ' + mult + ' to get ' + ans + '.';
                     } else if (variant === 1) {
-                        const divisor = g + 2 + (idx % 4);
-                        const quotient = 4 + ((w + idx) % 8);
+                        const divisor = g === 1 ? 2 : (g === 2 ? (idx % 2 === 0 ? 2 : 5) : (2 + ((g + idx) % 7)));
+                        const quotient = g === 1 ? (2 + ((w + idx) % 4)) : (3 + ((w + idx) % 7));
                         const dividend = divisor * quotient;
                         prompt = '[' + fmt + '] Find the missing number: ' + dividend + ' ÷ ___ = ' + quotient;
-                        options = [String(divisor), String(divisor + 1), String(divisor - 1), String(quotient + 2)];
+                        options = buildDistinctNumericOptions(divisor, [1, -1, 2, 3, 4], '');
+                        correctIndex = 0;
                         explanation = 'Divide ' + dividend + ' by ' + quotient + ' to get ' + divisor + '.';
                     } else if (variant === 2) {
-                        const meters = 2 + (idx % 7);
-                        const extraCm = 15 + (w % 40) + (idx % 15);
-                        const ans = meters * 100 + extraCm;
-                        prompt = '[' + fmt + '] Convert the length into centimeters: ' + meters + ' m ' + extraCm + ' cm = _____ cm';
-                        options = [String(meters * 10 + extraCm), String(ans + 100), String(ans), String(ans - 10)];
-                        explanation = '1 m = 100 cm, so ' + meters + ' m ' + extraCm + ' cm = ' + (meters * 100) + ' + ' + extraCm + ' = ' + ans + ' cm.';
+                        if (g === 1) {
+                            const cm1 = 4 + (idx % 6);
+                            const cm2 = 3 + (w % 5);
+                            const ans = cm1 + cm2;
+                            prompt = '[' + fmt + '] Add the lengths: ' + cm1 + ' cm + ' + cm2 + ' cm = _____ cm';
+                            options = buildDistinctNumericOptions(ans, [2, -1, 3, 1, -2], '');
+                            correctIndex = 0;
+                            explanation = cm1 + ' cm + ' + cm2 + ' cm = ' + ans + ' cm.';
+                        } else {
+                            const meters = 2 + (idx % 7);
+                            const extraCm = 15 + (w % 40) + (idx % 15);
+                            const ans = meters * 100 + extraCm;
+                            prompt = '[' + fmt + '] Convert the length into centimeters: ' + meters + ' m ' + extraCm + ' cm = _____ cm';
+                            options = [String(ans), String(meters * 10 + extraCm), String(ans + 100), String(ans - 10)];
+                            correctIndex = 0;
+                            explanation = '1 m = 100 cm, so ' + meters + ' m ' + extraCm + ' cm = ' + (meters * 100) + ' + ' + extraCm + ' = ' + ans + ' cm.';
+                        }
                     } else {
-                        const x = 15 + g * 5 + (idx % 18);
-                        const addend = 12 + (w % 15) + (idx % 9);
+                        const x = g === 1 ? (2 + (idx % 6)) : (15 + g * 5 + (idx % 18));
+                        const addend = g === 1 ? (1 + (w % 4)) : (12 + (w % 15) + (idx % 9));
                         const total = x + addend;
                         prompt = '[' + fmt + '] Solve for x: x + ' + addend + ' = ' + total;
-                        options = [String(total + addend), String(x), String(x + 2), String(x - 2)];
+                        options = buildDistinctNumericOptions(x, [addend, 2, -2, 1, -1], '');
+                        correctIndex = 0;
                         explanation = 'x = ' + total + ' − ' + addend + ' = ' + x + '.';
                     }
                 } else if (lv === 3) {
                     if (variant === 0) {
-                        const perBox = 5 + g + (idx % 6);
-                        const boxes = 3 + ((w + idx) % 5);
-                        const extra = 4 + (idx % 9);
+                        const perBox = g === 1 ? 2 : (4 + g + (idx % 6));
+                        const boxes = g === 1 ? (2 + (idx % 3)) : (3 + ((w + idx) % 5));
+                        const extra = g === 1 ? (1 + (w % 3)) : (4 + (idx % 9));
                         const ans = perBox * boxes + extra;
                         prompt = '[' + fmt + '] There are ' + boxes + ' boxes with ' + perBox + ' pencils in each box, plus ' + extra + ' loose pencils. How many pencils are there altogether?';
-                        options = [String(ans - 3), String(ans + 6), String(ans), String(perBox + boxes + extra)];
+                        options = buildDistinctNumericOptions(ans, [-3, 6, -2, 4, 2], '');
+                        correctIndex = 0;
                         explanation = 'Total pencils = ' + boxes + ' × ' + perBox + ' + ' + extra + ' = ' + ans + ' pencils.';
                     } else if (variant === 1) {
-                        const totalBooks = 40 + g * 12 + (idx % 15);
-                        const morningSold = 12 + (w % 10);
-                        const afternoonSold = 9 + (idx % 8);
-                        const left = totalBooks - morningSold - afternoonSold;
+                        const morningSold = g === 1 ? (2 + (w % 3)) : (12 + (w % 10));
+                        const afternoonSold = g === 1 ? (1 + (idx % 3)) : (9 + (idx % 8));
+                        const left = g === 1 ? (3 + (idx % 4)) : (18 + g * 8 + (idx % 12));
+                        const totalBooks = morningSold + afternoonSold + left;
                         prompt = '[' + fmt + '] A bookstore had ' + totalBooks + ' notebooks. It sold ' + morningSold + ' in the morning and ' + afternoonSold + ' in the afternoon. How many notebooks are left?';
-                        options = [String(left + 4), String(left), String(left - 5), String(totalBooks - morningSold)];
+                        options = buildDistinctNumericOptions(left, [4, -2, afternoonSold, 2, 1], '');
+                        correctIndex = 0;
                         explanation = 'Remaining notebooks = ' + totalBooks + ' − (' + morningSold + ' + ' + afternoonSold + ') = ' + left + '.';
                     } else if (variant === 2) {
-                        const side = 5 + g + (idx % 7);
+                        const side = 4 + g + (idx % 7);
                         const area = side * side;
                         prompt = '[' + fmt + '] A square garden has a side length of ' + side + ' m. What is the area of the garden?';
-                        options = [String(side * 4) + ' m²', String(area + side) + ' m²', String(area) + ' m²', String(area - side) + ' m²'];
+                        options = buildDistinctNumericOptions(area, [side * 4 - area, side, -side, 4, -4], 'm²');
+                        correctIndex = 0;
                         explanation = 'Area of a square = side × side = ' + side + ' × ' + side + ' = ' + area + ' m².';
                     } else {
-                        const min1 = 25 + (idx % 20);
-                        const min2 = 20 + (w % 15);
+                        const min1 = g === 1 ? (5 + (idx % 6)) : (25 + (idx % 20));
+                        const min2 = g === 1 ? (4 + (w % 5)) : (20 + (w % 15));
                         const totalMin = min1 + min2;
                         prompt = '[' + fmt + '] Mai spent ' + min1 + ' minutes reading and ' + min2 + ' minutes doing Math. How many minutes did she spend in total?';
-                        options = [String(totalMin - 5) + ' minutes', String(totalMin) + ' minutes', String(totalMin + 10) + ' minutes', String(Math.abs(min1 - min2)) + ' minutes'];
+                        options = buildDistinctNumericOptions(totalMin, [-5, 10, 5, -2, 2], 'minutes');
+                        correctIndex = 0;
                         explanation = 'Total time = ' + min1 + ' + ' + min2 + ' = ' + totalMin + ' minutes.';
                     }
                 } else {
@@ -1208,29 +1431,34 @@
                         const length = width + diff;
                         const perimeter = (length + width) * 2;
                         prompt = '[' + fmt + '] A rectangle has a width of ' + width + ' cm and a length ' + diff + ' cm longer than its width. What is its perimeter?';
-                        options = [String(length + width) + ' cm', String(perimeter + 4) + ' cm', String(perimeter - 2) + ' cm', String(perimeter) + ' cm'];
+                        options = buildDistinctNumericOptions(perimeter, [-(length + width), 4, -2, 2, 6], 'cm');
+                        correctIndex = 0;
                         explanation = 'Length = ' + width + ' + ' + diff + ' = ' + length + ' cm. Perimeter = (' + length + ' + ' + width + ') × 2 = ' + perimeter + ' cm.';
                     } else if (variant === 1) {
-                        const small = 10 + g * 3 + (idx % 9);
+                        const small = g === 1 ? (2 + (idx % 3)) : (10 + g * 3 + (idx % 9));
                         const times = 3;
                         const total = small * (times + 1);
+                        const large = small * times;
                         prompt = '[' + fmt + '] The sum of two numbers is ' + total + '. The larger number is ' + times + ' times the smaller number. Find the larger number.';
-                        options = [String(small), String(small * 2), String(small * times), String(total - times)];
-                        explanation = 'Total parts = 1 + 3 = 4 parts. Smaller number = ' + total + ' ÷ 4 = ' + small + '. Larger number = ' + small + ' × 3 = ' + (small * times) + '.';
+                        options = buildDistinctNumericOptions(large, [small - large, small * 2 - large, 3, -3, 2], '');
+                        correctIndex = 0;
+                        explanation = 'Total parts = 1 + 3 = 4 parts. Smaller number = ' + total + ' ÷ 4 = ' + small + '. Larger number = ' + small + ' × 3 = ' + large + '.';
                     } else if (variant === 2) {
-                        const start = 5 + (idx % 7);
-                        const step = 3 + (w % 4);
+                        const start = g === 1 ? (1 + (idx % 4)) : (5 + (idx % 7));
+                        const step = g === 1 ? 2 : (3 + (w % 4));
                         const t5 = start + step * 4;
                         const t6 = start + step * 5;
                         prompt = '[' + fmt + '] Find the next number in the pattern: ' + start + ', ' + (start + step) + ', ' + (start + step * 2) + ', ' + (start + step * 3) + ', ' + t5 + ', ?';
-                        options = [String(t6 + 1), String(t6 - step), String(t6), String(t6 + step)];
+                        options = buildDistinctNumericOptions(t6, [1, -step, step, -1, 2], '');
+                        correctIndex = 0;
                         explanation = 'Each number increases by ' + step + '. So ' + t5 + ' + ' + step + ' = ' + t6 + '.';
                     } else {
-                        const trees = 6 + (idx % 6);
-                        const gap = 4 + (w % 4);
+                        const trees = 5 + (idx % 6);
+                        const gap = g === 1 ? 2 : (4 + (w % 4));
                         const dist = (trees - 1) * gap;
                         prompt = '[' + fmt + '] ' + trees + ' trees are planted in a straight line with a distance of ' + gap + ' m between every two adjacent trees. What is the distance from the first tree to the last tree?';
-                        options = [String(trees * gap) + ' m', String(dist) + ' m', String((trees + 1) * gap) + ' m', String(dist - gap) + ' m'];
+                        options = buildDistinctNumericOptions(dist, [gap, gap * 2, -gap, 2, -2], 'm');
+                        correctIndex = 0;
                         explanation = 'There are ' + trees + ' − 1 = ' + (trees - 1) + ' intervals. Total distance = ' + (trees - 1) + ' × ' + gap + ' = ' + dist + ' m.';
                     }
                 }
@@ -1317,125 +1545,166 @@
             } else {
                 if (lv === 1) {
                     if (variant === 0) {
-                        const a = 14 * g + w * 3 + idx;
-                        const b = 9 * g + (idx % 17) * 2 + 1;
+                        const a = g === 1 ? (2 + ((w + idx) % 6)) : (14 * g + w * 3 + (idx % 25));
+                        const b = g === 1 ? (1 + (idx % 4)) : (9 * g + (idx % 17) * 2 + 1);
                         const ans = a + b;
                         prompt = '[' + fmt + '] Đặt tính rồi tính: ' + a + ' + ' + b + ' = ?';
-                        options = [String(ans - 1), String(ans), String(ans + 10), String(ans + 2)];
+                        options = buildDistinctNumericOptions(ans, [-1, 10, 2, 1, -2], '');
+                        correctIndex = 0;
                         explanation = 'Cộng lần lượt từ phải sang trái: ' + a + ' + ' + b + ' = ' + ans + '.';
                     } else if (variant === 1) {
-                        const a = 30 * g + w * 4 + (idx % 23) * 2;
-                        const b = 11 * g + (idx % 15) + 3;
-                        const ans = a - b;
+                        const b = g === 1 ? (1 + (idx % 5)) : (11 * g + (idx % 15) + 3);
+                        const ans = g === 1 ? (2 + ((w + idx) % 5)) : (19 * g + w * 3 + (idx % 21) + 4);
+                        const a = ans + b;
                         prompt = '[' + fmt + '] Tính hiệu của hai số: ' + a + ' − ' + b + ' = ?';
-                        options = [String(ans + 10), String(ans), String(ans - 2), String(ans + 3)];
+                        options = buildDistinctNumericOptions(ans, [10, -2, 3, -1, 1], '');
+                        correctIndex = 0;
                         explanation = 'Trừ lần lượt từ phải sang trái: ' + a + ' − ' + b + ' = ' + ans + '.';
                     } else if (variant === 2) {
-                        const n1 = g * 25 + w * 5 + (idx % 19);
-                        const n2 = n1 + 4 + (idx % 6);
+                        const n1 = g === 1 ? (1 + ((w + idx) % 7)) : (g * 25 + w * 5 + (idx % 19));
+                        const n2 = n1 + 2 + (idx % 6);
                         prompt = '[' + fmt + '] Điền dấu thích hợp vào chỗ chấm: ' + n2 + ' ... ' + n1;
                         options = ['>', '<', '=', '+'];
+                        correctIndex = 0;
                         explanation = 'Vì ' + n2 + ' lớn hơn ' + n1 + ' nên điền dấu ">".';
                     } else {
-                        const hundreds = g + (idx % 4);
-                        const tens = (w + idx) % 8 + 1;
-                        const ones = (idx * 3) % 9 + 1;
-                        const ans = hundreds * 100 + tens * 10 + ones;
-                        prompt = '[' + fmt + '] Số gồm ' + hundreds + ' trăm, ' + tens + ' chục và ' + ones + ' đơn vị viết là:';
-                        options = [String(ans + 10), String(hundreds * 100 + ones * 10 + tens), String(ans), String(ans - 1)];
-                        explanation = 'Ghép theo thứ tự hàng trăm, hàng chục, hàng đơn vị ta được số ' + ans + '.';
+                        if (g <= 2) {
+                            const tens = g === 1 ? (1 + (idx % 8)) : (2 + ((w + idx) % 7));
+                            const ones = (idx * 3) % 8 + 1;
+                            const safeTens = tens === ones ? (tens < 9 ? tens + 1 : tens - 1) : tens;
+                            const ans = safeTens * 10 + ones;
+                            const swapped = ones * 10 + safeTens;
+                            prompt = '[' + fmt + '] Số gồm ' + safeTens + ' chục và ' + ones + ' đơn vị viết là:';
+                            options = [String(ans), String(swapped), String(ans + 10), String(ans - 1)];
+                            correctIndex = 0;
+                            explanation = 'Ghép ' + safeTens + ' chục (' + (safeTens * 10) + ') và ' + ones + ' đơn vị ta được số ' + ans + '.';
+                        } else {
+                            const hundreds = g + (idx % 4);
+                            const tens = (w + idx) % 7 + 1;
+                            const ones = (idx * 3) % 8 + 1;
+                            const safeTens = tens === ones ? (tens < 9 ? tens + 1 : tens - 1) : tens;
+                            const ans = hundreds * 100 + safeTens * 10 + ones;
+                            const swapped = hundreds * 100 + ones * 10 + safeTens;
+                            prompt = '[' + fmt + '] Số gồm ' + hundreds + ' trăm, ' + safeTens + ' chục và ' + ones + ' đơn vị viết là:';
+                            options = [String(ans), String(swapped), String(ans + 10), String(ans - 1)];
+                            correctIndex = 0;
+                            explanation = 'Ghép theo thứ tự hàng trăm, hàng chục, hàng đơn vị ta được số ' + ans + '.';
+                        }
                     }
                 } else if (lv === 2) {
                     if (variant === 0) {
-                        const x = 6 + g + (idx % 5);
-                        const y = 3 + ((w + idx) % 7);
-                        const extra = 4 + (idx % 12);
+                        const x = g === 1 ? 2 : (g === 2 ? (idx % 2 === 0 ? 2 : 5) : (2 + ((g + idx) % 8)));
+                        const y = g === 1 ? (2 + ((w + idx) % 4)) : (3 + ((w + idx) % 7));
+                        const extra = g === 1 ? (1 + (idx % 4)) : (4 + (idx % 12));
                         const rhs = x * y + extra;
                         prompt = '[' + fmt + '] Tìm số thích hợp điền vào chỗ chấm: ' + x + ' × ' + y + ' + ... = ' + rhs;
-                        options = [String(extra), String(extra + 2), String(extra - 1), String(rhs - x)];
+                        options = buildDistinctNumericOptions(extra, [2, -1, 4, 1, -2], '');
+                        correctIndex = 0;
                         explanation = 'Ta có ' + x + ' × ' + y + ' = ' + (x * y) + '. Số cần tìm là ' + rhs + ' − ' + (x * y) + ' = ' + extra + '.';
                     } else if (variant === 1) {
-                        const m = 2 + (idx % 6);
-                        const cm = 10 + (w % 45) + (idx % 12);
-                        const ans = m * 100 + cm;
-                        prompt = '[' + fmt + '] Đổi đơn vị đo độ dài: ' + m + ' m ' + cm + ' cm = ... cm';
-                        options = [String(m * 10 + cm), String(ans), String(ans + 100), String(ans - 10)];
-                        explanation = 'Vì 1 m = 100 cm nên ' + m + ' m ' + cm + ' cm = ' + (m * 100) + ' + ' + cm + ' = ' + ans + ' cm.';
+                        if (g === 1) {
+                            const cm1 = 5 + (idx % 6);
+                            const cm2 = 3 + (w % 5);
+                            const ans = cm1 + cm2;
+                            prompt = '[' + fmt + '] Tính độ dài đoạn thẳng: ' + cm1 + ' cm + ' + cm2 + ' cm = ... cm';
+                            options = buildDistinctNumericOptions(ans, [2, -1, 3, 1, -2], '');
+                            correctIndex = 0;
+                            explanation = 'Ta có ' + cm1 + ' cm + ' + cm2 + ' cm = ' + ans + ' cm.';
+                        } else {
+                            const m = 2 + (idx % 6);
+                            const cm = 10 + (w % 45) + (idx % 12);
+                            const ans = m * 100 + cm;
+                            prompt = '[' + fmt + '] Đổi đơn vị đo độ dài: ' + m + ' m ' + cm + ' cm = ... cm';
+                            options = [String(ans), String(m * 10 + cm), String(ans + 100), String(ans - 10)];
+                            correctIndex = 0;
+                            explanation = 'Vì 1 m = 100 cm nên ' + m + ' m ' + cm + ' cm = ' + (m * 100) + ' + ' + cm + ' = ' + ans + ' cm.';
+                        }
                     } else if (variant === 2) {
-                        const divisor = g + 2 + (idx % 4);
-                        const quotient = 5 + ((w + idx) % 8);
+                        const divisor = g === 1 ? 2 : (g === 2 ? (idx % 2 === 0 ? 2 : 5) : (2 + ((g + idx) % 7)));
+                        const quotient = g === 1 ? (2 + ((w + idx) % 4)) : (4 + ((w + idx) % 8));
                         const dividend = divisor * quotient;
                         prompt = '[' + fmt + '] Tìm thương của phép chia: ' + dividend + ' : ' + divisor + ' = ?';
-                        options = [String(quotient - 1), String(quotient + 2), String(quotient), String(dividend - divisor)];
+                        options = buildDistinctNumericOptions(quotient, [-1, 2, 1, 3, -2], '');
+                        correctIndex = 0;
                         explanation = 'Ta có ' + dividend + ' : ' + divisor + ' = ' + quotient + '.';
                     } else {
-                        const sub = 14 + g * 3 + (idx % 11);
-                        const res = 22 + w + (idx % 15);
+                        const sub = g === 1 ? (2 + (idx % 4)) : (14 + g * 3 + (idx % 11));
+                        const res = g === 1 ? (3 + (w % 4)) : (22 + w + (idx % 15));
                         const x = sub + res;
                         prompt = '[' + fmt + '] Tìm x biết: x − ' + sub + ' = ' + res;
-                        options = [String(res - sub), String(x), String(x + 10), String(x - 2)];
+                        options = buildDistinctNumericOptions(x, [10, -2, 2, -1, 1], '');
+                        correctIndex = 0;
                         explanation = 'Muốn tìm số bị trừ ta lấy hiệu cộng với số trừ: x = ' + res + ' + ' + sub + ' = ' + x + '.';
                     }
                 } else if (lv === 3) {
                     if (variant === 0) {
-                        const packs = 4 + ((w + idx) % 5);
-                        const each = 7 + g + (idx % 5);
-                        const given = 5 + (idx % 6);
+                        const packs = g === 1 ? 2 : (3 + ((w + idx) % 5));
+                        const each = g === 1 ? (3 + (idx % 3)) : (6 + g + (idx % 5));
+                        const given = g === 1 ? (1 + (w % 3)) : (5 + (idx % 6));
                         const ans = packs * each - given;
                         prompt = '[' + fmt + '] Một cửa hàng có ' + packs + ' hộp bánh, mỗi hộp có ' + each + ' chiếc bánh. Sau khi bán đi ' + given + ' chiếc bánh, cửa hàng còn lại bao nhiêu chiếc bánh?';
-                        options = [String(ans + 5), String(ans - 4), String(ans), String(packs * each + given)];
+                        options = buildDistinctNumericOptions(ans, [5, -4, given * 2, 2, -2], '');
+                        correctIndex = 0;
                         explanation = 'Tổng số bánh ban đầu: ' + packs + ' × ' + each + ' = ' + (packs * each) + ' (chiếc). Số bánh còn lại: ' + (packs * each) + ' − ' + given + ' = ' + ans + ' (chiếc).';
                     } else if (variant === 1) {
-                        const classA = 28 + g + (idx % 7);
-                        const more = 4 + (w % 6);
-                        const total = classA + (classA + more);
+                        const classA = g === 1 ? (6 + (idx % 4)) : (28 + g + (idx % 7));
+                        const more = g === 1 ? (2 + (w % 3)) : (4 + (w % 6));
+                        const classB = classA + more;
+                        const total = classA + classB;
                         prompt = '[' + fmt + '] Lớp ' + g + 'A trồng được ' + classA + ' cây xanh, lớp ' + g + 'B trồng được nhiều hơn lớp ' + g + 'A là ' + more + ' cây. Hỏi cả hai lớp trồng được tất cả bao nhiêu cây xanh?';
-                        options = [String(classA + more), String(total), String(total - more), String(total + 4)];
-                        explanation = 'Lớp ' + g + 'B trồng được: ' + classA + ' + ' + more + ' = ' + (classA + more) + ' (cây). Cả hai lớp trồng được: ' + classA + ' + ' + (classA + more) + ' = ' + total + ' (cây).';
+                        options = buildDistinctNumericOptions(total, [-classA, -more, 4, -2, 2], '');
+                        correctIndex = 0;
+                        explanation = 'Lớp ' + g + 'B trồng được: ' + classA + ' + ' + more + ' = ' + classB + ' (cây). Cả hai lớp trồng được: ' + classA + ' + ' + classB + ' = ' + total + ' (cây).';
                     } else if (variant === 2) {
-                        const side = 6 + g + (idx % 6);
+                        const side = 5 + g + (idx % 6);
                         const perim = side * 4;
                         prompt = '[' + fmt + '] Một mảnh vườn hình vuông có cạnh dài ' + side + ' m. Chu vi của mảnh vườn hình vuông đó là bao nhiêu mét?';
-                        options = [String(side * side) + ' m', String(perim + 4) + ' m', String(perim) + ' m', String(side * 2) + ' m'];
+                        options = buildDistinctNumericOptions(perim, [side * side - perim, 4, -side * 2, -4, 2], 'm');
+                        correctIndex = 0;
                         explanation = 'Chu vi hình vuông = cạnh × 4 = ' + side + ' × 4 = ' + perim + ' (m).';
                     } else {
-                        const totalCandy = (6 + g) * (3 + (idx % 4));
-                        const kids = 3 + (idx % 4);
-                        const each = totalCandy / kids;
+                        const kids = g === 1 ? 2 : (3 + (idx % 4));
+                        const each = g === 1 ? (3 + (w % 4)) : (6 + g + (w % 5));
+                        const totalCandy = kids * each;
                         prompt = '[' + fmt + '] Cô giáo chia đều ' + totalCandy + ' chiếc kẹo cho ' + kids + ' bạn học sinh. Hỏi mỗi bạn nhận được bao nhiêu chiếc kẹo?';
-                        options = [String(each + 2) + ' chiếc', String(each) + ' chiếc', String(each - 1) + ' chiếc', String(totalCandy - kids) + ' chiếc'];
+                        options = buildDistinctNumericOptions(each, [2, -1, 3, 1, -2], 'chiếc');
+                        correctIndex = 0;
                         explanation = 'Mỗi bạn nhận được số kẹo là: ' + totalCandy + ' : ' + kids + ' = ' + each + ' (chiếc).';
                     }
                 } else {
                     if (variant === 0) {
-                        const sum = 40 + g * 10 + ((w + idx) % 7) * 2;
-                        const diff = 6 + (idx % 5) * 2;
-                        const big = (sum + diff) / 2;
-                        const small = sum - big;
+                        const small = g === 1 ? (3 + (idx % 4)) : (15 + g * 4 + (idx % 8));
+                        const diff = g === 1 ? 2 : (4 + (idx % 5) * 2);
+                        const big = small + diff;
+                        const sum = big + small;
                         prompt = '[' + fmt + '] Tổng của hai số là ' + sum + ', hiệu của hai số đó là ' + diff + '. Tìm số lớn trong hai số đó.';
-                        options = [String(small), String(big + 2), String(big - 2), String(big)];
+                        options = buildDistinctNumericOptions(big, [-diff, 2, -2, 4, 1], '');
+                        correctIndex = 0;
                         explanation = 'Số lớn = (Tổng + Hiệu) : 2 = (' + sum + ' + ' + diff + ') : 2 = ' + big + '.';
                     } else if (variant === 1) {
-                        const width = 5 + g + (idx % 5);
+                        const width = 4 + g + (idx % 5);
                         const length = width * 2;
                         const area = length * width;
                         prompt = '[' + fmt + '] Một hình chữ nhật có chiều rộng ' + width + ' cm, chiều dài gấp đôi chiều rộng. Tính diện tích hình chữ nhật đó.';
-                        options = [String((length + width) * 2) + ' cm²', String(area) + ' cm²', String(area + width) + ' cm²', String(length + width) + ' cm²'];
+                        options = buildDistinctNumericOptions(area, [(length + width) * 2 - area, width, (length + width) - area, -width, 4], 'cm²');
+                        correctIndex = 0;
                         explanation = 'Chiều dài = ' + width + ' × 2 = ' + length + ' (cm). Diện tích = ' + length + ' × ' + width + ' = ' + area + ' (cm²).';
                     } else if (variant === 2) {
-                        const first = 4 + (idx % 8);
-                        const step = 3 + (w % 5);
+                        const first = g === 1 ? (1 + (idx % 4)) : (4 + (idx % 8));
+                        const step = g === 1 ? 2 : (3 + (w % 5));
                         const n4 = first + step * 3;
                         const n5 = first + step * 4;
                         prompt = '[' + fmt + '] Tìm số tiếp theo của dãy số có quy luật: ' + first + '; ' + (first + step) + '; ' + (first + step * 2) + '; ' + n4 + '; ...';
-                        options = [String(n5 - 1), String(n5 + step), String(n5), String(n5 - step)];
+                        options = buildDistinctNumericOptions(n5, [-1, step, -step, 1, 2], '');
+                        correctIndex = 0;
                         explanation = 'Quy luật: mỗi số hạng đứng sau hơn số hạng đứng trước ' + step + ' đơn vị. Số tiếp theo là ' + n4 + ' + ' + step + ' = ' + n5 + '.';
                     } else {
-                        const poles = 7 + (idx % 6);
-                        const space = 5 + (w % 4);
+                        const poles = 6 + (idx % 6);
+                        const space = g === 1 ? 2 : (4 + (w % 4));
                         const totalLen = (poles - 1) * space;
                         prompt = '[' + fmt + '] Trên một đoạn đường thẳng trồng ' + poles + ' cột đèn, hai cột đèn liên tiếp cách nhau ' + space + ' m. Hỏi khoảng cách từ cột đèn đầu tiên đến cột đèn cuối cùng dài bao nhiêu mét?';
-                        options = [String(poles * space) + ' m', String(totalLen) + ' m', String(totalLen + space) + ' m', String((poles + 1) * space) + ' m'];
+                        options = buildDistinctNumericOptions(totalLen, [space, space * 2, -space, 2, -2], 'm');
+                        correctIndex = 0;
                         explanation = 'Số khoảng cách giữa ' + poles + ' cột đèn là ' + poles + ' − 1 = ' + (poles - 1) + ' (khoảng). Chiều dài đoạn đường là ' + (poles - 1) + ' × ' + space + ' = ' + totalLen + ' (m).';
                     }
                 }
@@ -1496,10 +1765,12 @@
                         levelPlan.push(i + 1);
                     } else {
                         const ratio = i / totalCount;
-                        if (difficultyFactor >= 2.25) {
-                            levelPlan.push(ratio < 0.2 ? 1 : (ratio < 0.45 ? 2 : (ratio < 0.75 ? 3 : 4)));
-                        } else if (difficultyFactor >= 1.5) {
-                            levelPlan.push(ratio < 0.25 ? 1 : (ratio < 0.55 ? 2 : (ratio < 0.85 ? 3 : 4)));
+                        if (difficultyFactor >= 8) {
+                            levelPlan.push(ratio < 0.05 ? 1 : (ratio < 0.2 ? 2 : (ratio < 0.55 ? 3 : 4)));
+                        } else if (difficultyFactor >= 4) {
+                            levelPlan.push(ratio < 0.1 ? 1 : (ratio < 0.3 ? 2 : (ratio < 0.68 ? 3 : 4)));
+                        } else if (difficultyFactor >= 2) {
+                            levelPlan.push(ratio < 0.18 ? 1 : (ratio < 0.45 ? 2 : (ratio < 0.78 ? 3 : 4)));
                         } else {
                             levelPlan.push(ratio < 0.3 ? 1 : (ratio < 0.6 ? 2 : (ratio < 0.85 ? 3 : 4)));
                         }
@@ -1509,27 +1780,55 @@
             }
 
             const result = [];
-            const seenSignatures = new Set();
-            const seenPrompts = new Set();
+            const seenInCurrentSet = new Set();
+            const seenPromptsInCurrentSet = new Set();
+            const globalUsedSet = loadUsedQuestionSignatures();
+            const dynamicRunSalt = Date.now() % 9973;
             let attempt = 0;
 
             for (let idx = 0; idx < levelPlan.length; idx++) {
                 const targetLevel = levelPlan[idx];
                 let picked = null;
-                while (attempt < 4800 && !picked) {
+                let fallbackUniqueInCurrent = null;
+
+                while (attempt < 7200 && !picked) {
                     attempt++;
                     const targetWeek = fixedWeek || (((salt + idx * 3 + attempt) % maxWeek) + 1);
-                    const candidate = generateQuestionForWeek(grade, subjectKey, targetWeek, targetLevel, salt * 29 + attempt * 11 + idx * 3, formatTag);
+                    const candidate = generateQuestionForWeek(
+                        grade,
+                        subjectKey,
+                        targetWeek,
+                        targetLevel,
+                        salt * 31 + dynamicRunSalt + attempt * 13 + idx * 5,
+                        formatTag
+                    );
+                    if (!validateQuestionMathAndAnswer(candidate)) continue;
                     const sig = buildUniqueQuestionSignature(candidate);
-                    const promptKey = normalizeSearchText(candidate.prompt);
-                    if (!seenSignatures.has(sig) && !seenPrompts.has(promptKey)) {
-                        seenSignatures.add(sig);
-                        seenPrompts.add(promptKey);
-                        picked = candidate;
+                    const promptKey = normalizeSearchText(String(candidate.prompt || '').replace(/\[L\d+-[TW]\d+-#\d+:[^\]]+\]/g, ''));
+
+                    if (!seenInCurrentSet.has(sig) && !seenPromptsInCurrentSet.has(promptKey)) {
+                        if (!globalUsedSet.has(sig)) {
+                            seenInCurrentSet.add(sig);
+                            seenPromptsInCurrentSet.add(promptKey);
+                            globalUsedSet.add(sig);
+                            picked = candidate;
+                        } else if (!fallbackUniqueInCurrent) {
+                            fallbackUniqueInCurrent = { candidate: candidate, sig: sig, promptKey: promptKey };
+                        }
                     }
                 }
+
+                if (!picked && fallbackUniqueInCurrent) {
+                    seenInCurrentSet.add(fallbackUniqueInCurrent.sig);
+                    seenPromptsInCurrentSet.add(fallbackUniqueInCurrent.promptKey);
+                    globalUsedSet.add(fallbackUniqueInCurrent.sig);
+                    picked = fallbackUniqueInCurrent.candidate;
+                }
+
                 if (picked) result.push(picked);
             }
+
+            saveUsedQuestionSignatures(globalUsedSet);
             return result;
         }
 
@@ -1568,9 +1867,19 @@
         }
 
         function selectGrade(gradeNum) {
-            appState.grade = Number(gradeNum || 3);
-            renderGradeSelectorBar();
-            renderAllActiveViews();
+            try {
+                appState.grade = Number(gradeNum || 3);
+                renderGradeSelectorBar();
+                renderAllActiveViews();
+            } catch (e) {}
+        }
+
+        function setGradeLevel(gradeNum) {
+            selectGrade(gradeNum);
+        }
+
+        function startArenaExam(arenaKey, subjectKey, roundNum, roundTitle) {
+            launchArenaRound(arenaKey, subjectKey, roundNum, roundTitle);
         }
 
         function switchTab(tabName) {
@@ -1859,7 +2168,7 @@
                 html += '<div class="game-card p-5 space-y-4">';
                 html += '<div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#F3E5CF] pb-3">';
                 html += '<div class="font-heading font-black text-base text-[#3B2414]">📝 Luyện Tập Củng Cố Lý Thuyết (Câu ' + (idx + 1) + ' / ' + qList.length + ')</div>';
-                html += '<span class="px-3 py-1 rounded-full border text-xs font-black ' + LEVEL_META[q.level].badgeClass + '">' + escapeHtml(q.levelName) + '</span>';
+                html += '<span class="px-3 py-1 rounded-full bg-[#FEF3C7] text-[#92400E] text-xs font-black">Tuần ' + q.week + '</span>';
                 html += '</div>';
 
                 html += '<div class="font-heading font-black text-base text-[#3B2414]">' + escapeHtml(q.prompt) + '</div>';
@@ -1882,14 +2191,17 @@
                     html += '</div>';
                 }
 
-                html += '<div class="flex items-center justify-between gap-2 pt-2 border-t border-[#F3E5CF]">';
-                html += '<button type="button" ' + (idx === 0 ? 'disabled' : '') + ' onclick="navigateTheoryStudioQuestion(-1)" class="btn-arcade px-4 py-2 rounded-xl bg-[#FFF8EC] border border-[#EBD8BC] text-[#3B2414] font-heading font-extrabold text-xs">⬅️ Quay lại</button>';
+                const isLastTheoryQ = idx >= qList.length - 1;
+                html += '<div class="flex items-center justify-between gap-3 flex-wrap pt-3 border-t border-[#F3E5CF]">';
+                html += '<button type="button" ' + (idx === 0 ? 'disabled' : '') + ' onclick="navigateTheoryStudioQuestion(-1)" class="btn-arcade px-4 py-2 rounded-xl bg-[#FFF8EC] border border-[#EBD8BC] text-[#3B2414] font-heading font-extrabold text-xs whitespace-nowrap">⬅️ Câu trước</button>';
+                html += '<span class="px-3 py-1 rounded-full bg-[#FFF8EC] border border-[#EBD8BC] text-xs font-heading font-extrabold text-[#5E402B] whitespace-nowrap">Câu ' + (idx + 1) + ' / ' + qList.length + '</span>';
+                html += '<div class="flex items-center gap-2 flex-wrap">';
                 if (idx < qList.length - 1) {
-                    html += '<button type="button" onclick="navigateTheoryStudioQuestion(1)" class="btn-arcade btn-3d-orange px-4 py-2 font-heading font-black text-xs">Tiếp tục ➡️</button>';
+                    html += '<button type="button" onclick="navigateTheoryStudioQuestion(1)" class="btn-arcade btn-3d-orange px-4 py-2 font-heading font-black text-xs whitespace-nowrap">Câu tiếp theo ➡️</button>';
                 } else {
-                    html += '<button type="button" onclick="finishTheoryStudioPractice()" class="btn-arcade btn-3d-green px-4 py-2 font-heading font-black text-xs">✓ Hoàn thành củng cố</button>';
+                    html += '<button type="button" onclick="finishTheoryStudioPractice()" class="btn-arcade btn-3d-green px-4 py-2 font-heading font-black text-xs whitespace-nowrap">✓ Nộp bài</button>';
                 }
-                html += '</div></div>';
+                html += '</div></div></div>';
             }
 
             body.innerHTML = html;
@@ -1919,6 +2231,20 @@
             const total = theoryStudioState.questions.length;
             const score10 = Number(((correct / Math.max(1, total)) * 10).toFixed(1));
             const lesson = getClassroomWeekLesson(g, sub, w);
+
+            const me = sanitizeStudentRecord(appState.currentUser);
+            const records = safeParseJSON(safeStorage.getItem(STORAGE_KEYS.EXAM_HISTORY), []);
+            records.unshift({
+                username: me ? me.username : 'guest',
+                fullName: me ? me.fullName : 'Học sinh',
+                grade: me ? me.grade : g,
+                title: 'Củng cố lý thuyết • ' + lesson.title,
+                correct: correct,
+                total: total,
+                score10: score10,
+                createdAt: Date.now()
+            });
+            safeStorage.setItem(STORAGE_KEYS.EXAM_HISTORY, JSON.stringify(records.slice(0, 120)));
 
             appState.activeExam = {
                 modeTag: 'CỦNG CỐ LÝ THUYẾT',
@@ -1960,7 +2286,7 @@
                     const userAns = theoryStudioState.answers[i];
                     const ok = userAns === q.correctIndex;
                     rHtml += '<div class="game-card p-4 space-y-1.5 text-xs sm:text-sm border-l-4 ' + (ok ? 'border-l-emerald-500' : 'border-l-red-500') + '">';
-                    rHtml += '<div class="font-heading font-black text-[#3B2414]">Câu ' + (i + 1) + ' (' + escapeHtml(q.levelName) + '): ' + escapeHtml(q.prompt) + '</div>';
+                    rHtml += '<div class="font-heading font-black text-[#3B2414]">Câu ' + (i + 1) + ': ' + escapeHtml(q.prompt) + '</div>';
                     rHtml += '<div>Lựa chọn của em: <strong>' + (userAns !== undefined ? letters[userAns] + '. ' + escapeHtml(q.options[userAns]) : 'Chưa chọn') + '</strong> • Đáp án đúng: <strong class="text-emerald-700">' + letters[q.correctIndex] + '. ' + escapeHtml(q.options[q.correctIndex]) + '</strong></div>';
                     rHtml += '<div class="tc-muted">💡 ' + escapeHtml(q.explanation) + '</div>';
                     rHtml += '</div>';
@@ -1969,6 +2295,72 @@
             }
 
             switchTab('result');
+        }
+
+        function renderStudentLeaderboard() {
+            const lbEl = document.getElementById('studentLeaderboardList');
+            if (!lbEl) return;
+            const db = loadStudentsDB();
+            const allHistory = safeParseJSON(safeStorage.getItem(STORAGE_KEYS.EXAM_HISTORY), []);
+            const statsMap = {};
+
+            db.forEach(function (u) {
+                const safeU = sanitizeStudentRecord(u);
+                if (!safeU) return;
+                statsMap[safeU.username] = {
+                    username: safeU.username,
+                    fullName: getStudentDisplayName(safeU),
+                    grade: getStudentGradeNumber(safeU),
+                    totalScore: 0,
+                    examsCount: 0
+                };
+            });
+
+            allHistory.forEach(function (r) {
+                if (!r || !r.username || r.username === 'guest') return;
+                const uname = String(r.username).trim().toLowerCase();
+                if (!statsMap[uname]) {
+                    statsMap[uname] = {
+                        username: uname,
+                        fullName: getStudentDisplayName(r),
+                        grade: getStudentGradeNumber(r),
+                        totalScore: 0,
+                        examsCount: 0
+                    };
+                }
+                statsMap[uname].totalScore += Number(r.score10 || 0);
+                statsMap[uname].examsCount += 1;
+            });
+
+            const ranking = Object.keys(statsMap)
+                .map(function (k) { return statsMap[k]; })
+                .sort(function (a, b) {
+                    if (b.totalScore !== a.totalScore) return b.totalScore - a.totalScore;
+                    return b.examsCount - a.examsCount;
+                });
+
+            if (!ranking.length) {
+                lbEl.innerHTML = '<div class="p-4 rounded-2xl bg-[#FFF8EC] border border-[#EBD8BC] text-xs tc-muted text-center">Chưa có dữ liệu xếp hạng. Hãy đăng ký hoặc đăng nhập và hoàn thành bài luyện tập để ghi danh lên bảng vàng!</div>';
+                return;
+            }
+
+            const medals = ['🥇', '🥈', '🥉'];
+            let html = '';
+            ranking.slice(0, 15).forEach(function (item, idx) {
+                const rankBadge = idx < 3 ? medals[idx] : '#' + (idx + 1);
+                const avg = item.examsCount > 0 ? (item.totalScore / item.examsCount).toFixed(1) : '0.0';
+                const displayName = getStudentDisplayName(item);
+                const displayGrade = getStudentGradeNumber(item);
+                html += '<div class="p-3 rounded-2xl bg-[#FFFDF8] border border-[#EBD8BC] flex items-center justify-between gap-2 text-xs">';
+                html += '<div class="flex items-center gap-2.5 min-w-0">';
+                html += '<span class="w-7 h-7 rounded-full bg-[#FEF3C7] text-[#92400E] font-heading font-black flex items-center justify-center shrink-0">' + rankBadge + '</span>';
+                html += '<div class="min-w-0"><div class="font-heading font-black text-sm text-[#3B2414] truncate">' + escapeHtml(displayName) + ' <span class="text-xs text-[#8B5E34]">(L' + displayGrade + ')</span></div>';
+                html += '<div class="tc-muted">Đã hoàn thành: ' + item.examsCount + ' bài • TB: ' + avg + ' điểm</div></div>';
+                html += '</div>';
+                html += '<span class="px-2.5 py-1 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#065F46] font-heading font-black shrink-0">' + item.totalScore.toFixed(1) + ' đ</span>';
+                html += '</div>';
+            });
+            lbEl.innerHTML = html;
         }
 
         function renderStudentHistoryView() {
@@ -1981,11 +2373,14 @@
             if (sumEl) {
                 const count = records.length;
                 const avg = count ? (records.reduce(function (s, r) { return s + Number(r.score10 || 0); }, 0) / count).toFixed(1) : '0.0';
+                const meName = appState.currentUser ? getStudentDisplayName(appState.currentUser) + ' (L' + getStudentGradeNumber(appState.currentUser) + ')' : 'Khách trải nghiệm';
                 sumEl.innerHTML =
-                    '<div class="p-4 rounded-2xl bg-[#FFF8EC] border border-[#EBD8BC]"><div class="text-xs tc-muted font-bold">Tổng số bài đã hoàn thành</div><div class="font-heading font-black text-2xl text-[#3B2414]">' + count + ' bài</div></div>' +
+                    '<div class="p-4 rounded-2xl bg-[#FFF8EC] border border-[#EBD8BC]"><div class="text-xs tc-muted font-bold">Học sinh • Tổng bài hoàn thành</div><div class="font-heading font-black text-base text-[#3B2414]">' + escapeHtml(meName) + ' • ' + count + ' bài</div></div>' +
                     '<div class="p-4 rounded-2xl bg-[#ECFDF5] border border-[#A7F3D0]"><div class="text-xs text-[#065F46] font-bold">Điểm trung bình</div><div class="font-heading font-black text-2xl text-[#065F46]">' + avg + ' / 10</div></div>' +
                     '<div class="p-4 rounded-2xl bg-[#FEF3C7] border border-[#FDE68A]"><div class="text-xs text-[#92400E] font-bold">Trạng thái tài khoản</div><div class="font-heading font-black text-base text-[#92400E]">' + (isStudentVipActive() ? '👑 VIP Đang Kích Hoạt' : '📘 Gói Cơ Bản') + '</div></div>';
             }
+
+            renderStudentLeaderboard();
 
             if (listEl) {
                 if (!records.length) {
@@ -2011,11 +2406,12 @@
         }
 
         // =====================================================================
-        // TÀI KHOẢN HỌC SINH (ĐĂNG NHẬP / ĐĂNG KÝ +7 NGÀY VIP / BĂM SHA-256)
+        // TÀI KHOẢN HỌC SINH (ĐĂNG NHẬP / ĐĂNG KÝ +7 NGÀY VIP / QUÊN MẬT KHẨU)
         // =====================================================================
         function openStudentAuthModal(mode) {
             switchStudentAuthTab(mode || 'login');
             hideEl(document.getElementById('studentAuthErrorBox'));
+            hideEl(document.getElementById('studentAuthSuccessBox'));
             showEl(document.getElementById('studentAuthModal'));
         }
 
@@ -2026,67 +2422,196 @@
         function switchStudentAuthTab(mode) {
             const loginForm = document.getElementById('studentLoginForm');
             const regForm = document.getElementById('studentRegisterForm');
+            const forgotForm = document.getElementById('studentForgotForm');
             const loginBtn = document.getElementById('authTabLoginBtn');
             const regBtn = document.getElementById('authTabRegisterBtn');
+            const forgotBtn = document.getElementById('authTabForgotBtn');
             hideEl(document.getElementById('studentAuthErrorBox'));
+            hideEl(document.getElementById('studentAuthSuccessBox'));
+
+            const activeCls = 'py-2 rounded-lg font-heading font-black text-xs bg-[#3B2414] text-[#FBBF24]';
+            const idleCls = 'py-2 rounded-lg font-heading font-extrabold text-xs text-[#5E402B]';
+
+            hideEl(loginForm);
+            hideEl(regForm);
+            hideEl(forgotForm);
+            if (loginBtn) loginBtn.className = idleCls;
+            if (regBtn) regBtn.className = idleCls;
+            if (forgotBtn) forgotBtn.className = idleCls;
 
             if (mode === 'register') {
-                hideEl(loginForm);
                 showEl(regForm);
-                if (regBtn) regBtn.className = 'py-2 rounded-lg font-heading font-black text-xs bg-[#3B2414] text-[#FBBF24]';
-                if (loginBtn) loginBtn.className = 'py-2 rounded-lg font-heading font-extrabold text-xs text-[#5E402B]';
+                if (regBtn) regBtn.className = activeCls;
+            } else if (mode === 'forgot') {
+                showEl(forgotForm);
+                if (forgotBtn) forgotBtn.className = activeCls;
             } else {
                 showEl(loginForm);
-                hideEl(regForm);
-                if (loginBtn) loginBtn.className = 'py-2 rounded-lg font-heading font-black text-xs bg-[#3B2414] text-[#FBBF24]';
-                if (regBtn) regBtn.className = 'py-2 rounded-lg font-heading font-extrabold text-xs text-[#5E402B]';
+                if (loginBtn) loginBtn.className = activeCls;
             }
         }
 
         function showStudentAuthError(msg) {
             const box = document.getElementById('studentAuthErrorBox');
+            hideEl(document.getElementById('studentAuthSuccessBox'));
             if (!box) return;
             box.textContent = '❌ ' + msg;
             showEl(box);
         }
 
+        function showStudentAuthSuccess(msg) {
+            const box = document.getElementById('studentAuthSuccessBox');
+            hideEl(document.getElementById('studentAuthErrorBox'));
+            if (!box) return;
+            box.textContent = '✅ ' + msg;
+            showEl(box);
+        }
+
+        async function rawSha256HexNoSalt(plainText) {
+            const clean = String(plainText || '');
+            try {
+                if (window.crypto && window.crypto.subtle && typeof TextEncoder !== 'undefined') {
+                    const data = new TextEncoder().encode(clean);
+                    const hashBuffer = await window.crypto.subtle.digest('SHA-256', data);
+                    return Array.from(new Uint8Array(hashBuffer)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+                }
+            } catch (e) {}
+            return fallbackHashHex(clean);
+        }
+
+        async function verifyStudentPassword(user, inputPassword) {
+            if (!user || typeof user !== 'object') return false;
+            const cleanInput = String(inputPassword || '').trim();
+            if (!cleanInput) return false;
+
+            const storedCandidates = [user.passwordHash, user.passHash, user.legacyHash, user.password]
+                .filter(function (v) { return v !== null && v !== undefined && String(v).trim() !== ''; })
+                .map(function (v) { return String(v).trim(); });
+
+            const saltedHash = await hashPasswordSHA256(cleanInput);
+            const rawShaHash = await rawSha256HexNoSalt(cleanInput);
+            const fallbackIn = fallbackHashHex(cleanInput);
+
+            const defaultSaltedHash = await hashPasswordSHA256(DEFAULT_STUDENT_PASSWORD);
+            const defaultRawShaHash = await rawSha256HexNoSalt(DEFAULT_STUDENT_PASSWORD);
+            const defaultFallbackHash = fallbackHashHex(DEFAULT_STUDENT_PASSWORD);
+
+            if (cleanInput === DEFAULT_STUDENT_PASSWORD) {
+                if (storedCandidates.length === 0) return true;
+                for (let d = 0; d < storedCandidates.length; d++) {
+                    const sv = storedCandidates[d];
+                    const svLower = sv.toLowerCase();
+                    if (
+                        sv === DEFAULT_STUDENT_PASSWORD ||
+                        svLower === defaultSaltedHash.toLowerCase() ||
+                        svLower === defaultRawShaHash.toLowerCase() ||
+                        svLower === defaultFallbackHash.toLowerCase()
+                    ) {
+                        return true;
+                    }
+                }
+            }
+
+            for (let i = 0; i < storedCandidates.length; i++) {
+                const candidate = storedCandidates[i];
+                const candLower = candidate.toLowerCase();
+                if (
+                    candidate === cleanInput ||
+                    candLower === saltedHash.toLowerCase() ||
+                    candLower === rawShaHash.toLowerCase() ||
+                    candLower === fallbackIn.toLowerCase()
+                ) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        async function handleStudentForgotPasswordSubmit(event) {
+            if (event) event.preventDefault();
+            const rawId = (document.getElementById('forgotIdentifierInput').value || '').trim().toLowerCase();
+            if (!rawId) {
+                showStudentAuthError('Vui lòng nhập tên đăng nhập hoặc SĐT / Zalo đã đăng ký.');
+                return;
+            }
+
+            const db = loadStudentsDB();
+            const target = db.find(function (u) {
+                return u.username === rawId || (u.phone && String(u.phone).trim().toLowerCase() === rawId);
+            });
+
+            if (!target) {
+                showStudentAuthError('Không tìm thấy tài khoản khớp thông tin trên thiết bị này. Em có thể đăng ký mới hoặc nhắn Zalo Thầy 0912.680.289 để được cấp lại.');
+                return;
+            }
+
+            target.passwordHash = await hashPasswordSHA256(DEFAULT_STUDENT_PASSWORD);
+            target.passHash = target.passwordHash;
+            target.legacyHash = fallbackHashHex(DEFAULT_STUDENT_PASSWORD);
+            target.updatedAt = Date.now();
+            const cleanTarget = sanitizeStudentRecord(target) || target;
+            saveStudentsDB([cleanTarget]);
+            SyncService.enqueueEvent('STUDENT_FORGOT_RESET', {
+                username: cleanTarget.username,
+                passwordHash: cleanTarget.passwordHash,
+                updatedAt: cleanTarget.updatedAt
+            });
+
+            switchStudentAuthTab('login');
+            const loginUserInp = document.getElementById('loginUsernameInput');
+            const loginPassInp = document.getElementById('loginPasswordInput');
+            if (loginUserInp) loginUserInp.value = cleanTarget.username;
+            if (loginPassInp) loginPassInp.value = DEFAULT_STUDENT_PASSWORD;
+            showStudentAuthSuccess('Đã khôi phục mật khẩu cho "' + getStudentDisplayName(cleanTarget) + '" về mặc định "' + DEFAULT_STUDENT_PASSWORD + '". Em hãy bấm Đăng nhập ngay!');
+        }
+
         async function handleStudentLoginSubmit(event) {
             if (event) event.preventDefault();
             const rawId = (document.getElementById('loginUsernameInput').value || '').trim().toLowerCase();
-            const rawPass = document.getElementById('loginPasswordInput').value || '';
+            const rawPass = String(document.getElementById('loginPasswordInput').value || '').trim();
             if (!rawId || !rawPass) {
                 showStudentAuthError('Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.');
                 return;
             }
 
             const db = loadStudentsDB();
-            const user = db.find(function (u) {
-                return u.username === rawId || (u.phone && String(u.phone).trim() === rawId);
+            const foundUser = db.find(function (u) {
+                return u.username === rawId || (u.phone && String(u.phone).trim().toLowerCase() === rawId);
             });
-            if (!user) {
-                showStudentAuthError('Không tìm thấy tài khoản. Em hãy bấm tab "Đăng ký mới" để tạo tài khoản nhé!');
+            if (!foundUser) {
+                showStudentAuthError('Không tìm thấy tài khoản. Em hãy bấm tab "Đăng ký (+VIP)" để tạo tài khoản nhé!');
                 return;
             }
 
-            const inputHash = await hashPasswordSHA256(rawPass);
-            const fallbackIn = fallbackHashHex(rawPass);
-            const isValid = (user.passwordHash && (user.passwordHash === inputHash || user.passwordHash === fallbackIn)) ||
-                            (user.legacyHash && user.legacyHash === fallbackIn);
+            const user = sanitizeStudentRecord(foundUser) || foundUser;
+            const isValid = await verifyStudentPassword(user, rawPass);
 
             if (!isValid) {
-                showStudentAuthError('Mật khẩu chưa chính xác. Nếu quên mật khẩu, hãy liên hệ Thầy qua Zalo 0912.680.289 để cấp lại mật khẩu mặc định.');
+                showStudentAuthError('Mật khẩu chưa chính xác. Em có thể bấm "Quên MK" để đặt lại về mật khẩu mặc định TungChi@123.');
                 return;
             }
 
+            user.passwordHash = await hashPasswordSHA256(rawPass);
+            user.passHash = user.passwordHash;
+            user.legacyHash = fallbackHashHex(rawPass);
             user.lastLoginAt = Date.now();
+            user.updatedAt = Date.now();
             saveStudentsDB([user]);
             appState.currentUser = user;
+            appState.grade = getStudentGradeNumber(user);
             safeStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(user));
 
             logCrmActivity('LOGIN', user);
-            SyncService.enqueueEvent('STUDENT_LOGIN', { username: user.username, fullName: user.fullName, grade: user.grade, loginAt: Date.now() });
+            SyncService.enqueueEvent('STUDENT_LOGIN', {
+                username: user.username,
+                fullName: getStudentDisplayName(user),
+                grade: getStudentGradeNumber(user),
+                loginAt: Date.now()
+            });
 
             closeStudentAuthModal();
+            renderGradeSelectorBar();
             updateStudentHeaderUI();
             renderAllActiveViews();
 
@@ -2103,7 +2628,7 @@
             const username = (document.getElementById('regUsernameInput').value || '').trim().toLowerCase().replace(/\s+/g, '');
             const grade = Number(document.getElementById('regGradeSelect').value || 3);
             const phone = (document.getElementById('regPhoneInput').value || '').trim();
-            const password = document.getElementById('regPasswordInput').value || '';
+            const password = (document.getElementById('regPasswordInput').value || '').trim();
 
             if (!fullName || !username || !phone || password.length < 4) {
                 showStudentAuthError('Vui lòng điền đầy đủ họ tên, tên đăng nhập, SĐT/Zalo và mật khẩu tối thiểu 4 ký tự.');
@@ -2118,12 +2643,14 @@
 
             const passHash = await hashPasswordSHA256(password);
             const vip7Days = Date.now() + 7 * 24 * 60 * 60 * 1000;
-            const newUser = mergeProtectedUserRecord(null, {
+            const rawNewUser = mergeProtectedUserRecord(null, {
                 username: username,
                 fullName: fullName,
+                displayName: fullName,
                 grade: grade,
                 phone: phone,
                 passwordHash: passHash,
+                passHash: passHash,
                 legacyHash: fallbackHashHex(password),
                 vipUntil: vip7Days,
                 unlockedArenas: {},
@@ -2131,17 +2658,18 @@
                 createdAt: Date.now(),
                 updatedAt: Date.now()
             });
+            const newUser = sanitizeStudentRecord(rawNewUser) || rawNewUser;
 
             saveStudentsDB([newUser]);
             appState.currentUser = newUser;
-            appState.grade = grade;
+            appState.grade = getStudentGradeNumber(newUser);
             safeStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(newUser));
 
             logCrmActivity('REGISTER_VIP7', newUser);
             SyncService.enqueueEvent('STUDENT_REGISTER', {
                 username: newUser.username,
-                fullName: newUser.fullName,
-                grade: newUser.grade,
+                fullName: getStudentDisplayName(newUser),
+                grade: getStudentGradeNumber(newUser),
                 phone: newUser.phone,
                 passwordHash: newUser.passwordHash,
                 vipUntil: newUser.vipUntil,
@@ -2152,7 +2680,7 @@
             renderGradeSelectorBar();
             updateStudentHeaderUI();
             renderAllActiveViews();
-            showAlert('Đăng ký thành công!', 'Chào mừng ' + fullName + ' đến với TUNGCHI ENGLISH! Tài khoản của em đã được tặng ngay 7 ngày trải nghiệm VIP.', 'fas fa-crown');
+            showAlert('Đăng ký thành công!', 'Chào mừng ' + getStudentDisplayName(newUser) + ' đến với TUNGCHI ENGLISH! Tài khoản của em đã được tặng ngay 7 ngày trải nghiệm VIP.', 'fas fa-crown');
         }
 
         function logoutStudentAccount() {
@@ -2168,13 +2696,17 @@
             const nameEl = document.getElementById('headerStudentName');
             const badgeEl = document.getElementById('headerStudentBadge');
 
-            if (appState.currentUser && appState.currentUser.username) {
+            if (appState.currentUser && typeof appState.currentUser === 'object' && appState.currentUser.username) {
+                const safeUser = sanitizeStudentRecord(appState.currentUser);
+                if (safeUser) appState.currentUser = safeUser;
+                const displayName = getStudentDisplayName(appState.currentUser);
+                const displayGrade = getStudentGradeNumber(appState.currentUser);
                 hideEl(guestGrp);
                 if (loggedGrp) {
                     loggedGrp.classList.remove('hidden');
                     loggedGrp.classList.add('flex');
                 }
-                if (nameEl) nameEl.textContent = appState.currentUser.fullName + ' (L' + appState.currentUser.grade + ')';
+                if (nameEl) nameEl.textContent = displayName + ' (L' + displayGrade + ')';
                 if (badgeEl) {
                     badgeEl.textContent = isStudentVipActive(appState.currentUser) ? '👑 VIP Đang Kích Hoạt' : '📘 Gói Cơ bản';
                 }
@@ -2373,11 +2905,13 @@
             }
             let html = '';
             db.forEach(function (u) {
+                const displayName = getStudentDisplayName(u);
+                const displayGrade = getStudentGradeNumber(u);
                 const vipActive = isStudentVipActive(u);
                 const arenas = u.unlockedArenas || {};
                 html += '<div class="p-3.5 rounded-2xl bg-[#FFFDF8] border border-[#EBD8BC] space-y-2.5 text-xs">';
                 html += '<div class="flex flex-wrap items-center justify-between gap-2">';
-                html += '<div><span class="font-heading font-black text-sm text-[#3B2414]">' + escapeHtml(u.fullName) + '</span> <span class="px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E] font-bold">Lớp ' + u.grade + '</span> <span class="tc-muted">(@' + escapeHtml(u.username) + ' • ' + escapeHtml(u.phone || '') + ')</span></div>';
+                html += '<div><span class="font-heading font-black text-sm text-[#3B2414]">' + escapeHtml(displayName) + '</span> <span class="px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E] font-bold">Lớp ' + displayGrade + '</span> <span class="tc-muted">(@' + escapeHtml(u.username) + ' • ' + escapeHtml(u.phone || '') + ')</span></div>';
                 html += '<div class="flex items-center gap-2 flex-wrap">';
                 html += '<button type="button" onclick="toggleStudentVipStatus(\'' + escapeHtml(u.username) + '\')" class="btn-arcade px-2.5 py-1 rounded-lg font-heading font-black text-[11px] ' + (vipActive ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-slate-100 text-slate-700 border border-slate-300') + '">' + (vipActive ? '👑 VIP: Đang mở' : '🔒 VIP: Đang khóa') + '</button>';
                 html += '<button type="button" onclick="resetStudentPasswordToDefault(\'' + escapeHtml(u.username) + '\')" class="btn-arcade px-2.5 py-1 rounded-lg bg-[#FFF8EC] border border-[#EBD8BC] text-[#8B5E34] font-heading font-black text-[11px]">🔑 Cấp lại MK mặc định</button>';
@@ -2442,11 +2976,12 @@
             const target = db.find(function (u) { return u.username === username; });
             if (!target) return;
             target.passwordHash = await hashPasswordSHA256(DEFAULT_STUDENT_PASSWORD);
+            target.passHash = target.passwordHash;
             target.legacyHash = fallbackHashHex(DEFAULT_STUDENT_PASSWORD);
             target.updatedAt = Date.now();
             saveStudentsDB([target]);
             SyncService.enqueueEvent('ADMIN_RESET_PASSWORD', { username: target.username, passwordHash: target.passwordHash, updatedAt: target.updatedAt });
-            showAlert('Đã cấp lại mật khẩu mặc định', 'Tài khoản "' + target.fullName + '" (@' + target.username + ') đã được đặt lại mật khẩu về "' + DEFAULT_STUDENT_PASSWORD + '".', 'fas fa-key');
+            showAlert('Đã cấp lại mật khẩu mặc định', 'Tài khoản "' + getStudentDisplayName(target) + '" (@' + target.username + ') đã được đặt lại mật khẩu về "' + DEFAULT_STUDENT_PASSWORD + '".', 'fas fa-key');
         }
 
         function logCrmActivity(actionType, user) {
@@ -2455,8 +2990,8 @@
             logs.unshift({
                 action: actionType,
                 username: user.username,
-                fullName: user.fullName,
-                grade: user.grade,
+                fullName: getStudentDisplayName(user),
+                grade: getStudentGradeNumber(user),
                 phone: user.phone || '',
                 at: Date.now()
             });
@@ -2478,7 +3013,7 @@
                     ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-black text-[10px]">✨ Đăng ký +7 ngày VIP</span>'
                     : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-black text-[10px]">🔑 Đăng nhập</span>';
                 html += '<div class="p-3 rounded-xl bg-white border border-[#EBD8BC] flex flex-wrap items-center justify-between gap-2 text-xs">';
-                html += '<div><strong>' + escapeHtml(item.fullName) + '</strong> (Lớp ' + item.grade + ' • SĐT: ' + escapeHtml(item.phone) + ') ' + badge + '</div>';
+                html += '<div><strong>' + escapeHtml(getStudentDisplayName(item)) + '</strong> (Lớp ' + getStudentGradeNumber(item) + ' • SĐT: ' + escapeHtml(item.phone || '') + ') ' + badge + '</div>';
                 html += '<span class="tc-muted">' + escapeHtml(dt) + '</span>';
                 html += '</div>';
             });
@@ -2556,10 +3091,10 @@
             let html = '';
             roundsList.forEach(function (stage, idx) {
                 const rNum = stage.round;
-                const factor = Number(Math.pow(1.5, idx).toFixed(2));
+                const factor = Number(Math.pow(2, idx).toFixed(2));
                 html += '<div class="p-4 rounded-2xl border ' + (unlocked ? 'bg-[#FFFDF8] border-[#EBD8BC]' : 'bg-slate-50 border-slate-200') + ' flex flex-col justify-between gap-3">';
                 html += '<div class="space-y-1.5">';
-                html += '<div class="flex items-center justify-between gap-1 text-[11px] font-black"><span class="px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E]">' + escapeHtml(stage.levelTag) + '</span><span class="text-[#D95D24]">Độ khó ' + factor + 'x</span></div>';
+                html += '<div class="flex items-center justify-between gap-1 text-[11px] font-black"><span class="px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E]">' + escapeHtml(stage.levelTag) + '</span><span class="text-[#D95D24]">Cấp độ vòng ' + rNum + '</span></div>';
                 html += '<div class="font-heading font-black text-sm text-[#3B2414]">' + escapeHtml(stage.title) + '</div>';
                 html += '<div class="text-[11px] tc-muted leading-snug">' + escapeHtml(stage.formatDesc) + '</div>';
                 html += '</div>';
@@ -2593,10 +3128,10 @@
             let html = '';
             stages.forEach(function (stage, idx) {
                 const rNum = stage.round;
-                const factor = Number(Math.pow(1.5, idx).toFixed(2));
+                const factor = Number(Math.pow(2, idx).toFixed(2));
                 html += '<div class="p-4 rounded-2xl border ' + (unlocked ? 'bg-[#FFFDF8] border-[#EBD8BC]' : 'bg-slate-50 border-slate-200') + ' flex flex-col justify-between gap-3">';
                 html += '<div class="space-y-1.5">';
-                html += '<div class="flex items-center justify-between gap-1 text-[11px] font-black"><span class="px-2 py-0.5 rounded-full bg-[#EFF6FF] text-[#1D4ED8]">' + escapeHtml(stage.levelTag) + '</span><span class="text-[#D95D24]">Độ khó ' + factor + 'x</span></div>';
+                html += '<div class="flex items-center justify-between gap-1 text-[11px] font-black"><span class="px-2 py-0.5 rounded-full bg-[#EFF6FF] text-[#1D4ED8]">' + escapeHtml(stage.levelTag) + '</span><span class="text-[#D95D24]">Cấp độ vòng ' + rNum + '</span></div>';
                 html += '<div class="font-heading font-black text-sm text-[#3B2414]">' + escapeHtml(stage.title) + '</div>';
                 html += '<div class="text-[11px] tc-muted leading-snug">' + escapeHtml(stage.formatDesc) + '</div>';
                 html += '</div>';
@@ -2618,10 +3153,10 @@
             let html = '';
             rounds.forEach(function (stage, idx) {
                 const rNum = stage.round;
-                const factor = Number(Math.pow(1.5, idx).toFixed(2));
+                const factor = Number(Math.pow(2, idx).toFixed(2));
                 html += '<div class="p-4 rounded-2xl border ' + (unlocked ? 'bg-[#FFFDF8] border-[#EBD8BC]' : 'bg-slate-50 border-slate-200') + ' flex flex-col justify-between gap-3">';
                 html += '<div class="space-y-1.5">';
-                html += '<div class="flex items-center justify-between gap-1 text-[11px] font-black"><span class="px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#065F46]">' + escapeHtml(stage.levelTag) + '</span><span class="text-[#1D4ED8]">Độ khó ' + factor + 'x</span></div>';
+                html += '<div class="flex items-center justify-between gap-1 text-[11px] font-black"><span class="px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#065F46]">' + escapeHtml(stage.levelTag) + '</span><span class="text-[#1D4ED8]">Cấp độ vòng ' + rNum + '</span></div>';
                 html += '<div class="font-heading font-black text-sm text-[#3B2414]">' + escapeHtml(stage.title) + '</div>';
                 html += '<div class="text-[11px] tc-muted leading-snug">' + escapeHtml(stage.formatDesc) + '</div>';
                 html += '</div>';
@@ -2643,10 +3178,10 @@
             let html = '';
             stages.forEach(function (stage, idx) {
                 const rNum = stage.round;
-                const factor = Number(Math.pow(1.5, idx).toFixed(2));
+                const factor = Number(Math.pow(2, idx).toFixed(2));
                 html += '<div class="p-4 rounded-2xl border ' + (unlocked ? 'bg-[#FFFDF8] border-[#EBD8BC]' : 'bg-slate-50 border-slate-200') + ' flex flex-col justify-between gap-3">';
                 html += '<div class="space-y-1.5">';
-                html += '<div class="flex items-center justify-between gap-1 text-[11px] font-black"><span class="px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E]">' + escapeHtml(stage.levelTag) + '</span><span class="text-[#D95D24]">Độ khó ' + factor + 'x</span></div>';
+                html += '<div class="flex items-center justify-between gap-1 text-[11px] font-black"><span class="px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E]">' + escapeHtml(stage.levelTag) + '</span><span class="text-[#D95D24]">Cấp độ vòng ' + rNum + '</span></div>';
                 html += '<div class="font-heading font-black text-sm text-[#3B2414]">' + escapeHtml(stage.title) + '</div>';
                 html += '<div class="text-[11px] tc-muted leading-snug">' + escapeHtml(stage.formatDesc) + '</div>';
                 html += '</div>';
@@ -2755,7 +3290,7 @@
                 const realWeek = AcademicCalendarEngine.getCurrentRealWeek();
                 const stageInfo = getArenaStageInfo(arenaKey, roundNum);
                 const resolvedTitle = roundTitle || stageInfo.title;
-                const factor = Number(Math.pow(1.5, Math.max(0, roundNum - 1)).toFixed(2));
+                const factor = Number(Math.pow(2, Math.max(0, roundNum - 1)).toFixed(2));
                 const maxRounds = (ARENA_STAGE_CATALOG[arenaKey] || []).length || 4;
                 const arenaQuotaByOrg = {
                     violympic: appState.grade <= 2 ? 20 : 30,
@@ -2770,13 +3305,13 @@
                     maxWeek: realWeek,
                     totalCount: examQuestionCount,
                     difficultyFactor: factor,
-                    formatTag: stageInfo.levelTag + ' • ' + resolvedTitle + ' (' + factor + 'x)',
+                    formatTag: stageInfo.levelTag + ' • ' + resolvedTitle,
                     salt: roundNum * 43 + arenaKey.length * 7
                 });
                 startExamSession({
-                    modeTag: stageInfo.levelTag.toUpperCase() + ' • HỆ SỐ ĐỘ KHÓ ' + factor + 'x',
+                    modeTag: stageInfo.levelTag.toUpperCase() + ' • VÒNG ' + roundNum,
                     title: 'Lớp ' + appState.grade + ' • ' + resolvedTitle,
-                    coveredLabel: '📚 Bám sát đã học: Tuần 1–' + realWeek + ' • Độ khó ' + factor + 'x',
+                    coveredLabel: '📚 Bám sát đã học: Tuần 1–' + realWeek,
                     durationSeconds: 30 * 60,
                     questions: questions,
                     navMeta: {
@@ -2850,9 +3385,13 @@
             const ex = appState.activeExam;
             if (!ex || !ex.questions.length) return;
             const idx = ex.currentIndex;
+            const totalQ = ex.questions.length;
             const q = ex.questions[idx];
             const chosenAns = ex.answers[idx];
             const isAnswered = chosenAns !== undefined;
+            const answeredCount = Object.keys(ex.answers).length;
+            const isLastQuestion = idx >= totalQ - 1;
+            const allAnswered = answeredCount >= totalQ;
 
             const counterEl = document.getElementById('examQuestionCounter');
             const promptEl = document.getElementById('examQuestionPrompt');
@@ -2861,8 +3400,11 @@
             const expEl = document.getElementById('examExplanationBox');
             const prevBtn = document.getElementById('examPrevBtn');
             const nextBtn = document.getElementById('examNextBtn');
+            const navLabelEl = document.getElementById('examNavProgressLabel');
+            const submitSingleBtn = document.getElementById('examSubmitSingleBtn');
 
-            if (counterEl) counterEl.textContent = 'Câu ' + (idx + 1);
+            if (counterEl) counterEl.textContent = 'Câu ' + (idx + 1) + ' / ' + totalQ;
+            if (navLabelEl) navLabelEl.textContent = 'Câu ' + (idx + 1) + ' / ' + totalQ + ' (Đã làm ' + answeredCount + '/' + totalQ + ')';
             if (promptEl) promptEl.textContent = q.prompt;
             if (bannerEl) {
                 bannerEl.innerHTML = '<span>Tiêu chí: <strong class="text-[#D95D24]">' + escapeHtml(q.levelName) + '</strong></span><span>Chuyên đề Tuần ' + q.week + '</span>';
@@ -2894,7 +3436,21 @@
             }
 
             if (prevBtn) prevBtn.disabled = idx === 0;
-            if (nextBtn) nextBtn.disabled = idx >= ex.questions.length - 1;
+            if (nextBtn) {
+                if (isLastQuestion) {
+                    hideEl(nextBtn);
+                } else {
+                    showEl(nextBtn);
+                    nextBtn.disabled = false;
+                }
+            }
+            if (submitSingleBtn) {
+                if (isLastQuestion || allAnswered) {
+                    showEl(submitSingleBtn);
+                } else {
+                    hideEl(submitSingleBtn);
+                }
+            }
         }
 
         function selectExamAnswer(optIdx) {
@@ -2908,7 +3464,7 @@
                     if (appState.activeExam && !appState.activeExam.submitted) {
                         navigateExamQuestion(1);
                     }
-                }, 450);
+                }, 420);
             }
         }
 
@@ -2947,10 +3503,29 @@
                         ? 'bg-emerald-100 border border-emerald-400 text-emerald-900'
                         : 'bg-red-100 border border-red-400 text-red-900';
                 }
-                if (isCurrent) cls += ' ring-2 ring-[#D95D24]';
-                html += '<button type="button" onclick="jumpToExamQuestion(' + i + ')" class="btn-arcade py-1.5 rounded-lg font-heading font-black text-xs text-center ' + cls + '">' + (i + 1) + '</button>';
+                if (isCurrent) {
+                    cls += ' ring-2 ring-[#D95D24]';
+                }
+                html += '<button type="button" onclick="jumpToExamQuestion(' + i + ')" class="btn-arcade py-2 rounded-xl font-heading font-black text-xs text-center ' + cls + '">' + (i + 1) + '</button>';
             });
             grid.innerHTML = html;
+        }
+
+        function isExamSessionActive() {
+            return Boolean(appState.activeTab === 'exam' && appState.activeExam && !appState.activeExam.submitted);
+        }
+
+        function updateDictionaryLockState() {
+            const btn = document.getElementById('headerDictionaryBtn');
+            if (!btn) return;
+            if (isExamSessionActive()) {
+                btn.className = 'btn-arcade px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-300 text-slate-400 font-heading font-extrabold text-xs whitespace-nowrap shrink-0';
+                btn.textContent = '🔒 Từ điển (Khóa khi thi)';
+                hideEl(document.getElementById('dictionaryModal'));
+            } else {
+                btn.className = 'btn-arcade px-3 py-1.5 rounded-xl bg-white hover:bg-[#FFF3DC] border border-[#E6D5B8] text-[#4A2C1A] font-heading font-extrabold text-xs whitespace-nowrap shrink-0 shadow-2xs';
+                btn.textContent = '📖 Từ điển nhanh';
+            }
         }
 
         function exitExamRoom() {
@@ -2962,81 +3537,80 @@
             switchTab('classroom');
         }
 
-        function isExamSessionActive() {
-            return Boolean(appState.activeTab === 'exam' && appState.activeExam && !appState.activeExam.submitted);
-        }
-
-        function updateDictionaryLockState() {
-            const btn = document.getElementById('headerDictionaryBtn');
-            if (!btn) return;
-            if (isExamSessionActive()) {
-                btn.textContent = '🔒 Từ điển (Khóa khi thi)';
-                btn.classList.add('opacity-60');
-            } else {
-                btn.textContent = '📖 Từ điển nhanh';
-                btn.classList.remove('opacity-60');
-            }
-        }
-
-        function finishCurrentExam(isManual) {
+        function finishCurrentExam(isManualSubmit) {
             const ex = appState.activeExam;
-            if (!ex) return;
-            ex.submitted = true;
+            if (!ex || ex.submitted) return;
             if (appState.examTimerId) {
                 clearInterval(appState.examTimerId);
                 appState.examTimerId = null;
             }
-            updateDictionaryLockState();
+            ex.submitted = true;
 
-            let totalCorrect = 0;
+            let correct = 0;
             const levelStats = {
-                1: { total: 0, correct: 0 },
-                2: { total: 0, correct: 0 },
-                3: { total: 0, correct: 0 },
-                4: { total: 0, correct: 0 }
+                1: { label: 'Mức 1: Nhận biết', correct: 0, total: 0 },
+                2: { label: 'Mức 2: Thông hiểu', correct: 0, total: 0 },
+                3: { label: 'Mức 3: Vận dụng', correct: 0, total: 0 },
+                4: { label: 'Mức 4: Vận dụng cao', correct: 0, total: 0 }
             };
 
             ex.questions.forEach(function (q, i) {
                 const lv = Number(q.level || 1);
                 if (levelStats[lv]) levelStats[lv].total++;
                 if (ex.answers[i] === q.correctIndex) {
-                    totalCorrect++;
+                    correct++;
                     if (levelStats[lv]) levelStats[lv].correct++;
                 }
             });
 
-            const score10 = Number(((totalCorrect / Math.max(1, ex.questions.length)) * 10).toFixed(1));
+            const total = ex.questions.length;
+            const score10 = Number(((correct / Math.max(1, total)) * 10).toFixed(1));
+            const me = sanitizeStudentRecord(appState.currentUser);
             const records = safeParseJSON(safeStorage.getItem(STORAGE_KEYS.EXAM_HISTORY), []);
             records.unshift({
-                username: appState.currentUser ? appState.currentUser.username : 'guest',
+                username: me ? me.username : 'guest',
+                fullName: me ? getStudentDisplayName(me) : 'Học sinh',
+                grade: me ? getStudentGradeNumber(me) : appState.grade,
                 title: ex.title,
-                correct: totalCorrect,
-                total: ex.questions.length,
+                correct: correct,
+                total: total,
                 score10: score10,
                 createdAt: Date.now()
             });
-            safeStorage.setItem(STORAGE_KEYS.EXAM_HISTORY, JSON.stringify(records.slice(0, 100)));
+            safeStorage.setItem(STORAGE_KEYS.EXAM_HISTORY, JSON.stringify(records.slice(0, 120)));
+
+            const nav = ex.navMeta || {};
+            let hasPrev = false;
+            let hasNext = false;
+            if (nav.type === 'weekly' || nav.type === 'theory_week') {
+                hasPrev = Number(nav.week) > 1;
+                hasNext = Number(nav.week) < 35;
+            } else if (nav.type === 'periodic') {
+                hasPrev = Number(nav.examIndex) > 1;
+                hasNext = Number(nav.examIndex) < 10;
+            } else if (nav.type === 'arena') {
+                hasPrev = Number(nav.roundNum) > 1;
+                hasNext = Number(nav.roundNum) < Number(nav.maxRounds || 4);
+            }
+
+            let levelBreakdownHtml = '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-left pt-2">';
+            [1, 2, 3, 4].forEach(function (lv) {
+                const st = levelStats[lv];
+                levelBreakdownHtml += '<div class="p-2.5 rounded-xl bg-[#FFF8EC] border border-[#EBD8BC] text-xs"><div class="font-bold text-[#8B5E34]">' + escapeHtml(st.label) + '</div><div class="font-heading font-black text-sm text-[#3B2414]">' + st.correct + ' / ' + st.total + ' câu</div></div>';
+            });
+            levelBreakdownHtml += '</div>';
 
             const sumCard = document.getElementById('examResultSummaryCard');
             if (sumCard) {
-                let lvHtml = '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-left">';
-                [1, 2, 3, 4].forEach(function (lv) {
-                    lvHtml += '<div class="p-3 rounded-xl bg-[#FFF8EC] border border-[#EBD8BC]"><div class="text-[11px] font-black text-[#8B5E34]">' + LEVEL_META[lv].name + '</div><div class="font-heading font-black text-sm text-[#3B2414]">Đúng ' + levelStats[lv].correct + ' / ' + levelStats[lv].total + '</div></div>';
-                });
-                lvHtml += '</div>';
-
-                const flowState = getPracticeFlowAvailability(ex.navMeta);
-
                 sumCard.innerHTML =
-                    '<div class="text-4xl">🏆</div>' +
-                    '<h2 class="font-heading font-black text-xl sm:text-2xl text-[#3B2414]">Kết Quả: ' + score10 + ' / 10 điểm</h2>' +
-                    '<p class="text-xs sm:text-sm tc-muted">' + escapeHtml(ex.title) + ' • Đúng ' + totalCorrect + ' / ' + ex.questions.length + ' câu</p>' +
-                    lvHtml +
+                    '<div class="text-4xl">' + (score10 >= 8 ? '🏆' : (score10 >= 5 ? '🌟' : '📘')) + '</div>' +
+                    '<h2 class="font-heading font-black text-xl sm:text-2xl text-[#3B2414]">Kết Quả Bài Làm: ' + score10 + ' / 10 điểm</h2>' +
+                    '<p class="text-xs sm:text-sm tc-muted">' + escapeHtml(ex.title) + ' • Đúng ' + correct + ' / ' + total + ' câu' + (isManualSubmit ? '' : ' (Hết thời gian)') + '</p>' +
+                    levelBreakdownHtml +
                     '<div class="flex items-center justify-center gap-2.5 flex-wrap pt-2">' +
-                    '<button type="button" ' + (flowState.hasPrev ? '' : 'disabled') + ' onclick="navigatePracticeFlow(-1)" class="btn-arcade px-4 py-2.5 rounded-xl bg-[#FFF8EC] border border-[#EBD8BC] text-[#3B2414] font-heading font-black text-xs">⬅️ Bài trước</button>' +
-                    '<button type="button" ' + (flowState.hasNext ? '' : 'disabled') + ' onclick="navigatePracticeFlow(1)" class="btn-arcade btn-3d-orange px-4 py-2.5 font-heading font-black text-xs">Bài tiếp theo ➡️</button>' +
+                    '<button type="button" ' + (hasPrev ? '' : 'disabled') + ' onclick="navigatePracticeFlow(-1)" class="btn-arcade px-4 py-2.5 rounded-xl bg-[#FFF8EC] border border-[#EBD8BC] text-[#3B2414] font-heading font-black text-xs">⬅️ Bài trước</button>' +
+                    '<button type="button" ' + (hasNext ? '' : 'disabled') + ' onclick="navigatePracticeFlow(1)" class="btn-arcade btn-3d-orange px-4 py-2.5 font-heading font-black text-xs">Bài tiếp theo ➡️</button>' +
                     '<button type="button" onclick="goHomeChooseAnotherSubject()" class="btn-arcade btn-3d-green px-4 py-2.5 font-heading font-black text-xs">🏠 Về trang chủ chọn môn khác</button>' +
-                    '<button type="button" onclick="switchTab(\'history\')" class="btn-arcade btn-3d-blue px-4 py-2.5 font-heading font-black text-xs">📊 Xem Học bạ</button>' +
                     '</div>';
             }
 
@@ -3048,7 +3622,7 @@
                     const userAns = ex.answers[i];
                     const ok = userAns === q.correctIndex;
                     rHtml += '<div class="game-card p-4 space-y-1.5 text-xs sm:text-sm border-l-4 ' + (ok ? 'border-l-emerald-500' : 'border-l-red-500') + '">';
-                    rHtml += '<div class="font-heading font-black text-[#3B2414]">Câu ' + (i + 1) + ' (' + escapeHtml(q.levelName) + '): ' + escapeHtml(q.prompt) + '</div>';
+                    rHtml += '<div class="font-heading font-black text-[#3B2414]">Câu ' + (i + 1) + ': ' + escapeHtml(q.prompt) + '</div>';
                     rHtml += '<div>Lựa chọn của em: <strong>' + (userAns !== undefined ? letters[userAns] + '. ' + escapeHtml(q.options[userAns]) : 'Chưa chọn') + '</strong> • Đáp án đúng: <strong class="text-emerald-700">' + letters[q.correctIndex] + '. ' + escapeHtml(q.options[q.correctIndex]) + '</strong></div>';
                     rHtml += '<div class="tc-muted">💡 ' + escapeHtml(q.explanation) + '</div>';
                     rHtml += '</div>';
@@ -3059,65 +3633,27 @@
             switchTab('result');
         }
 
-        function getPracticeFlowAvailability(meta) {
-            if (!meta) return { hasPrev: false, hasNext: false };
-            if (meta.type === 'weekly' || meta.type === 'theory_week') {
-                const w = Number(meta.week || 1);
-                return { hasPrev: w > 1, hasNext: w < 35 };
-            }
-            if (meta.type === 'periodic') {
-                const idx = Number(meta.examIndex || 1);
-                return { hasPrev: idx > 1, hasNext: idx < 10 };
-            }
-            if (meta.type === 'arena') {
-                const r = Number(meta.roundNum || 1);
-                const maxR = Number(meta.maxRounds || 4);
-                return { hasPrev: r > 1, hasNext: r < maxR };
-            }
-            return { hasPrev: false, hasNext: false };
-        }
-
         function navigatePracticeFlow(delta) {
             const ex = appState.activeExam;
-            const meta = ex && ex.navMeta ? ex.navMeta : null;
-            if (!meta) {
+            const nav = ex && ex.navMeta ? ex.navMeta : null;
+            if (!nav) {
                 goHomeChooseAnotherSubject();
                 return;
             }
-            if (meta.type === 'weekly') {
-                const targetW = Number(meta.week || 1) + delta;
-                if (targetW >= 1 && targetW <= 35) {
-                    startWeeklyPractice(meta.grade, meta.subjectKey, targetW);
-                }
-                return;
-            }
-            if (meta.type === 'theory_week') {
-                const targetW = Number(meta.week || 1) + delta;
-                if (targetW >= 1 && targetW <= 35) {
-                    appState.grade = Number(meta.grade);
-                    appState.classroomSubject = meta.subjectKey;
-                    appState.classroomWeek = targetW;
-                    renderGradeSelectorBar();
-                    openTheoryStudyPage(meta.grade, meta.subjectKey, targetW);
-                }
-                return;
-            }
-            if (meta.type === 'periodic') {
-                const targetIdx = Number(meta.examIndex || 1) + delta;
-                if (targetIdx >= 1 && targetIdx <= 10) {
-                    appState.grade = Number(meta.grade);
-                    appState.classroomSubject = meta.subjectKey;
-                    startPeriodicOpenExam(meta.termKey, targetIdx);
-                }
-                return;
-            }
-            if (meta.type === 'arena') {
-                const targetR = Number(meta.roundNum || 1) + delta;
-                const maxR = Number(meta.maxRounds || 4);
-                if (targetR >= 1 && targetR <= maxR) {
-                    const nextStage = getArenaStageInfo(meta.arenaKey, targetR);
-                    launchArenaRound(meta.arenaKey, meta.subjectKey, targetR, nextStage.title);
-                }
+            if (nav.type === 'weekly') {
+                const targetW = Math.max(1, Math.min(35, Number(nav.week) + delta));
+                startWeeklyPractice(nav.grade, nav.subjectKey, targetW);
+            } else if (nav.type === 'theory_week') {
+                const targetW = Math.max(1, Math.min(35, Number(nav.week) + delta));
+                openTheoryStudyPage(nav.grade, nav.subjectKey, targetW);
+            } else if (nav.type === 'periodic') {
+                const targetIdx = Math.max(1, Math.min(10, Number(nav.examIndex) + delta));
+                startPeriodicOpenExam(nav.termKey, targetIdx);
+            } else if (nav.type === 'arena') {
+                const targetRound = Math.max(1, Math.min(Number(nav.maxRounds || 4), Number(nav.roundNum) + delta));
+                launchArenaRound(nav.arenaKey, nav.subjectKey, targetRound);
+            } else {
+                goHomeChooseAnotherSubject();
             }
         }
 
@@ -3175,8 +3711,8 @@
                             studentsSnapshot: loadStudentsDB().map(function (u) {
                                 return {
                                     username: u.username,
-                                    fullName: u.fullName,
-                                    grade: u.grade,
+                                    fullName: getStudentDisplayName(u),
+                                    grade: getStudentGradeNumber(u),
                                     phone: u.phone,
                                     passwordHash: u.passwordHash,
                                     vipUntil: u.vipUntil || 0,
@@ -3261,7 +3797,8 @@
                 '<div class="p-3 rounded-xl bg-white border border-[#EBD8BC] space-y-1">' +
                 '<div>• <strong>Khối Lớp 1 – Lớp 2 (Học trên lớp):</strong> Mọi bài tập, luyện tập tuần, củng cố lý thuyết và bài kiểm tra định kỳ đều chốt cố định <strong>20 câu không trùng lặp 100%</strong> (6 Nhận biết • 6 Thông hiểu • 5 Vận dụng • 3 Vận dụng cao).</div>' +
                 '<div>• <strong>Khối Lớp 3 – Lớp 5 (Học trên lớp):</strong> Mọi bài tập, luyện tập tuần, củng cố lý thuyết và bài kiểm tra định kỳ đều chốt cố định <strong>30 câu không trùng lặp 100%</strong> (9 Nhận biết • 9 Thông hiểu • 7 Vận dụng • 5 Vận dụng cao), mở sớm trước 2 tuần.</div>' +
-                '<div>• <strong>Các đấu trường (Violympic, VioEdu, IOE, Trạng Nguyên TV):</strong> Độ khó vòng sau = 1,5x vòng trước, đủ 4 mức độ tiêu chí và bám sát chương trình đã học qua.</div>' +
+                '<div>• <strong>Các đấu trường (Violympic, VioEdu, IOE, Trạng Nguyên TV):</strong> Độ khó vòng sau tăng gấp 2 lần vòng trước (1x, 2x, 4x, 8x...), đủ 4 mức độ tiêu chí và bám sát chương trình đã học qua.</div>' +
+                '<div>• <strong>Chống trùng lặp liên bài (tc_used_questions_v1):</strong> Hệ thống tự động loại trừ câu đã giao ở các bài luyện tập và bài thi trước đó. <button type="button" onclick="resetUsedQuestionHistory()" class="btn-arcade ml-2 px-2.5 py-1 rounded-lg bg-[#FEF3C7] border border-[#F59E0B] text-[#92400E] font-heading font-black text-[11px]">🔄 Làm mới lịch sử câu hỏi đã dùng</button></div>' +
                 '<div>• <strong>Khối 6 – Khối 12:</strong> Hiển thị trạng thái "Đang cập nhật nội dung".</div>' +
                 '</div>';
         }
@@ -3360,43 +3897,62 @@
         // =====================================================================
         function initApp() {
             try {
-                clearAdminLockFlags();
-                const savedUser = safeParseJSON(safeStorage.getItem(STORAGE_KEYS.CURRENT_USER), null);
-                if (savedUser && savedUser.username) {
-                    const db = loadStudentsDB();
-                    const fresh = db.find(function (u) { return u.username === savedUser.username; });
-                    appState.currentUser = fresh || savedUser;
-                    if (appState.currentUser.grade >= 1 && appState.currentUser.grade <= 12) {
-                        appState.grade = Number(appState.currentUser.grade);
+                try { clearAdminLockFlags(); } catch (e0) {}
+                try {
+                    const savedUser = safeParseJSON(safeStorage.getItem(STORAGE_KEYS.CURRENT_USER), null);
+                    if (savedUser && typeof savedUser === 'object' && savedUser.username) {
+                        const db = loadStudentsDB();
+                        const fresh = db.find(function (u) { return u.username === String(savedUser.username).trim().toLowerCase(); });
+                        const normalizedMe = sanitizeStudentRecord(fresh || savedUser);
+                        if (normalizedMe) {
+                            appState.currentUser = normalizedMe;
+                            safeStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(normalizedMe));
+                            appState.grade = getStudentGradeNumber(normalizedMe);
+                        }
                     }
+                } catch (e1) {}
+
+                try { renderGradeSelectorBar(); } catch (e2) {}
+                try { updateStudentHeaderUI(); } catch (e3) {}
+                try { refreshAdminOnlyUI(); } catch (e4) {}
+                try { selectClassroomSubject('math_vn'); } catch (e5) {
+                    try { renderClassroomLobby(); } catch (e6) {}
                 }
+                try { SyncService.flushQueueSilent(); } catch (e7) {}
 
-                renderGradeSelectorBar();
-                updateStudentHeaderUI();
-                refreshAdminOnlyUI();
-                selectClassroomSubject('math_vn');
-                SyncService.flushQueueSilent();
-
-                document.addEventListener('keydown', function (e) {
-                    if (e.key === 'Escape') {
-                        closeStudentAuthModal();
-                        closeTeacherPinModal();
-                        closeTeacherAdminModal();
-                        closeAlertModal();
-                        hideEl(document.getElementById('syllabusModal'));
-                        hideEl(document.getElementById('dictionaryModal'));
-                        hideEl(document.getElementById('vipUpgradeModal'));
-                    }
-                });
+                if (!window.__tcEscBound) {
+                    window.__tcEscBound = true;
+                    document.addEventListener('keydown', function (e) {
+                        if (e.key === 'Escape') {
+                            closeStudentAuthModal();
+                            closeTeacherPinModal();
+                            closeTeacherAdminModal();
+                            closeAlertModal();
+                            hideEl(document.getElementById('syllabusModal'));
+                            hideEl(document.getElementById('dictionaryModal'));
+                            hideEl(document.getElementById('vipUpgradeModal'));
+                        }
+                    });
+                }
             } catch (err) {
                 console.error('Init error:', err);
             }
         }
 
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', initApp);
-        } else {
-            initApp();
+        try {
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initApp);
+            } else {
+                initApp();
+            }
+            window.addEventListener('load', function () {
+                const bar = document.getElementById('gradeSelectorBar');
+                if (bar && !bar.innerHTML.trim()) {
+                    initApp();
+                }
+            });
+        } catch (bootErr) {
+            console.error('Boot error:', bootErr);
         }
     </script>
 </body>
