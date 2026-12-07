@@ -717,6 +717,7 @@
             SYNC_QUEUE: 'tc_pending_sync_queue_v1',
             GLOBAL_SWITCHES: 'tc_global_switches_v1',
             EXAM_HISTORY: 'tc_exam_history_v1',
+            EXAM_HISTORY_BACKUP: 'tc_exam_history_backup_v1',
             ADMIN_AUTH_STATE: 'tc_admin_auth_session_v1',
             USED_QUESTIONS: 'tc_used_questions_v1'
         };
@@ -955,13 +956,20 @@
 
             if (inc.passwordHash && String(inc.passwordHash).trim().length >= 8) {
                 merged.passwordHash = String(inc.passwordHash).trim();
+            } else if (base.passwordHash && String(base.passwordHash).trim().length >= 8) {
+                merged.passwordHash = String(base.passwordHash).trim();
             }
             if (inc.passHash && String(inc.passHash).trim().length >= 8) {
                 merged.passHash = String(inc.passHash).trim();
                 if (!merged.passwordHash) merged.passwordHash = merged.passHash;
+            } else if (base.passHash && String(base.passHash).trim().length >= 8) {
+                merged.passHash = String(base.passHash).trim();
+                if (!merged.passwordHash) merged.passwordHash = merged.passHash;
             }
             if (inc.legacyHash && String(inc.legacyHash).trim().length >= 8) {
                 merged.legacyHash = String(inc.legacyHash).trim();
+            } else if (base.legacyHash && String(base.legacyHash).trim().length >= 8) {
+                merged.legacyHash = String(base.legacyHash).trim();
             }
             delete merged.plainPassword;
             delete merged.password;
@@ -987,18 +995,106 @@
             return sanitizeStudentRecord(merged) || merged;
         }
 
+        function sanitizeExamHistoryRecord(rec) {
+            if (!rec || typeof rec !== 'object') return null;
+            const cleanUsername = String(rec.username || 'guest').trim().toLowerCase() || 'guest';
+            const cleanTitle = String(rec.title || '').trim();
+            if (!cleanTitle) return null;
+            const createdAt = Number(rec.createdAt || rec.timestamp || Date.now());
+            const total = Math.max(1, Number(rec.total || 1));
+            const correct = Math.max(0, Math.min(total, Number(rec.correct || 0)));
+            const score10 = rec.score10 !== undefined && !Number.isNaN(Number(rec.score10))
+                ? Number(Number(rec.score10).toFixed(1))
+                : Number(((correct / total) * 10).toFixed(1));
+            const safeName = getStudentDisplayName(rec);
+            const safeGrade = getStudentGradeNumber(rec);
+            const recordId = String(rec.recordId || rec.id || (cleanUsername + '_' + createdAt + '_' + normalizeSearchText(cleanTitle).slice(0, 32)));
+            return {
+                recordId: recordId,
+                username: cleanUsername,
+                fullName: safeName,
+                grade: safeGrade,
+                title: cleanTitle,
+                correct: correct,
+                total: total,
+                score10: score10,
+                createdAt: createdAt
+            };
+        }
+
+        function mergeProtectedExamHistory(existingList, incomingList) {
+            const map = {};
+            const combined = (Array.isArray(existingList) ? existingList : []).concat(Array.isArray(incomingList) ? incomingList : []);
+            combined.forEach(function (rawItem) {
+                const clean = sanitizeExamHistoryRecord(rawItem);
+                if (!clean) return;
+                const prev = map[clean.recordId];
+                if (!prev) {
+                    map[clean.recordId] = clean;
+                } else {
+                    map[clean.recordId] = {
+                        recordId: clean.recordId,
+                        username: clean.username !== 'guest' ? clean.username : prev.username,
+                        fullName: clean.fullName !== 'Học sinh' ? clean.fullName : prev.fullName,
+                        grade: clean.grade || prev.grade,
+                        title: clean.title || prev.title,
+                        correct: Math.max(prev.correct, clean.correct),
+                        total: Math.max(prev.total, clean.total),
+                        score10: Math.max(prev.score10, clean.score10),
+                        createdAt: Math.min(prev.createdAt, clean.createdAt)
+                    };
+                }
+            });
+            return Object.keys(map)
+                .map(function (k) { return map[k]; })
+                .sort(function (a, b) { return Number(b.createdAt || 0) - Number(a.createdAt || 0); })
+                .slice(0, 500);
+        }
+
+        function loadExamHistoryDB() {
+            let list = safeParseJSON(safeStorage.getItem(STORAGE_KEYS.EXAM_HISTORY), null);
+            const backup = safeParseJSON(safeStorage.getItem(STORAGE_KEYS.EXAM_HISTORY_BACKUP), []);
+            if (!Array.isArray(list) || list.length === 0) {
+                list = Array.isArray(backup) ? backup : [];
+            } else if (Array.isArray(backup) && backup.length > 0) {
+                list = mergeProtectedExamHistory(list, backup);
+            }
+            const normalized = mergeProtectedExamHistory(list, []);
+            if (normalized.length > 0) {
+                const serialized = JSON.stringify(normalized);
+                safeStorage.setItem(STORAGE_KEYS.EXAM_HISTORY, serialized);
+                safeStorage.setItem(STORAGE_KEYS.EXAM_HISTORY_BACKUP, serialized);
+            }
+            return normalized;
+        }
+
+        function appendProtectedExamHistory(newRecords) {
+            const current = loadExamHistoryDB();
+            const incoming = Array.isArray(newRecords) ? newRecords : [newRecords];
+            const merged = mergeProtectedExamHistory(current, incoming);
+            const serialized = JSON.stringify(merged);
+            safeStorage.setItem(STORAGE_KEYS.EXAM_HISTORY, serialized);
+            if (merged.length > 0) {
+                safeStorage.setItem(STORAGE_KEYS.EXAM_HISTORY_BACKUP, serialized);
+            }
+            return merged;
+        }
+
         function loadStudentsDB() {
             let list = safeParseJSON(safeStorage.getItem(STORAGE_KEYS.STUDENTS_DB), null);
+            const backup = safeParseJSON(safeStorage.getItem(STORAGE_KEYS.STUDENTS_BACKUP), []);
             if (!Array.isArray(list) || list.length === 0) {
-                const backup = safeParseJSON(safeStorage.getItem(STORAGE_KEYS.STUDENTS_BACKUP), []);
-                if (Array.isArray(backup) && backup.length > 0) {
-                    list = backup;
-                    safeStorage.setItem(STORAGE_KEYS.STUDENTS_DB, JSON.stringify(list));
-                } else {
-                    list = [];
-                }
+                list = Array.isArray(backup) ? backup : [];
+            } else if (Array.isArray(backup) && backup.length > 0) {
+                list = mergeProtectedStudentsDB(backup, list);
             }
-            return list.map(sanitizeStudentRecord).filter(Boolean);
+            const normalized = list.map(sanitizeStudentRecord).filter(Boolean);
+            if (normalized.length > 0) {
+                const serialized = JSON.stringify(normalized);
+                safeStorage.setItem(STORAGE_KEYS.STUDENTS_DB, serialized);
+                safeStorage.setItem(STORAGE_KEYS.STUDENTS_BACKUP, serialized);
+            }
+            return normalized;
         }
 
         function saveStudentsDB(newList) {
@@ -2280,18 +2376,19 @@
             const lesson = getClassroomWeekLesson(g, sub, w);
 
             const me = sanitizeStudentRecord(appState.currentUser);
-            const records = safeParseJSON(safeStorage.getItem(STORAGE_KEYS.EXAM_HISTORY), []);
-            records.unshift({
+            const newHistoryItem = {
+                recordId: (me ? me.username : 'guest') + '_' + Date.now() + '_theory_' + w,
                 username: me ? me.username : 'guest',
-                fullName: me ? me.fullName : 'Học sinh',
-                grade: me ? me.grade : g,
+                fullName: me ? getStudentDisplayName(me) : 'Học sinh',
+                grade: me ? getStudentGradeNumber(me) : g,
                 title: 'Củng cố lý thuyết • ' + lesson.title,
                 correct: correct,
                 total: total,
                 score10: score10,
                 createdAt: Date.now()
-            });
-            safeStorage.setItem(STORAGE_KEYS.EXAM_HISTORY, JSON.stringify(records.slice(0, 120)));
+            };
+            appendProtectedExamHistory(newHistoryItem);
+            SyncService.enqueueEvent('EXAM_RESULT_SAVED', newHistoryItem);
 
             appState.activeExam = {
                 modeTag: 'CỦNG CỐ LÝ THUYẾT',
@@ -2348,7 +2445,7 @@
             const lbEl = document.getElementById('studentLeaderboardList');
             if (!lbEl) return;
             const db = loadStudentsDB();
-            const allHistory = safeParseJSON(safeStorage.getItem(STORAGE_KEYS.EXAM_HISTORY), []);
+            const allHistory = loadExamHistoryDB();
             const statsMap = {};
 
             db.forEach(function (u) {
@@ -2413,7 +2510,7 @@
         function renderStudentHistoryView() {
             const sumEl = document.getElementById('historySummaryCards');
             const listEl = document.getElementById('historyRecordsList');
-            const allHistory = safeParseJSON(safeStorage.getItem(STORAGE_KEYS.EXAM_HISTORY), []);
+            const allHistory = loadExamHistoryDB();
             const myUsername = appState.currentUser ? appState.currentUser.username : null;
             const records = myUsername ? allHistory.filter(function (r) { return r.username === myUsername; }) : allHistory;
 
@@ -2448,6 +2545,7 @@
 
         function clearStudentExamHistory() {
             safeStorage.removeItem(STORAGE_KEYS.EXAM_HISTORY);
+            safeStorage.removeItem(STORAGE_KEYS.EXAM_HISTORY_BACKUP);
             renderStudentHistoryView();
             showAlert('Đã xóa lịch sử cục bộ', 'Lịch sử làm bài trên trình duyệt này đã được làm sạch.', 'fas fa-check-circle');
         }
@@ -3690,8 +3788,8 @@
             const total = ex.questions.length;
             const score10 = Number(((correct / Math.max(1, total)) * 10).toFixed(1));
             const me = sanitizeStudentRecord(appState.currentUser);
-            const records = safeParseJSON(safeStorage.getItem(STORAGE_KEYS.EXAM_HISTORY), []);
-            records.unshift({
+            const newExamRecord = {
+                recordId: (me ? me.username : 'guest') + '_' + Date.now() + '_' + normalizeSearchText(ex.title).slice(0, 24),
                 username: me ? me.username : 'guest',
                 fullName: me ? getStudentDisplayName(me) : 'Học sinh',
                 grade: me ? getStudentGradeNumber(me) : appState.grade,
@@ -3700,8 +3798,9 @@
                 total: total,
                 score10: score10,
                 createdAt: Date.now()
-            });
-            safeStorage.setItem(STORAGE_KEYS.EXAM_HISTORY, JSON.stringify(records.slice(0, 120)));
+            };
+            appendProtectedExamHistory(newExamRecord);
+            SyncService.enqueueEvent('EXAM_RESULT_SAVED', newExamRecord);
 
             const nav = ex.navMeta || {};
             let hasPrev = false;
@@ -3831,6 +3930,7 @@
                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                         body: JSON.stringify({
                             source: 'TUNGCHI_ENGLISH_V1',
+                            preserveExistingData: true,
                             events: queue,
                             studentsSnapshot: loadStudentsDB().map(function (u) {
                                 return {
@@ -3839,12 +3939,14 @@
                                     grade: getStudentGradeNumber(u),
                                     phone: u.phone,
                                     passwordHash: u.passwordHash,
+                                    passHash: u.passHash || u.passwordHash,
                                     vipUntil: u.vipUntil || 0,
                                     unlockedArenas: u.unlockedArenas || {},
                                     unlockedExams: u.unlockedExams || {},
                                     updatedAt: u.updatedAt || Date.now()
                                 };
-                            })
+                            }),
+                            examHistorySnapshot: loadExamHistoryDB().slice(0, 300)
                         }),
                         signal: controller ? controller.signal : undefined
                     });
@@ -3854,6 +3956,9 @@
                             const data = await resp.json();
                             if (data && Array.isArray(data.students) && data.students.length > 0) {
                                 saveStudentsDB(data.students);
+                            }
+                            if (data && Array.isArray(data.examHistory) && data.examHistory.length > 0) {
+                                appendProtectedExamHistory(data.examHistory);
                             }
                         } catch (parseErr) {}
                         safeStorage.setItem(STORAGE_KEYS.SYNC_QUEUE, JSON.stringify([]));
