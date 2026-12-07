@@ -1087,7 +1087,13 @@
             if (!q) return '';
             const normPrompt = normalizeSearchText(q.prompt || '');
             const normAns = normalizeSearchText((q.options && q.options[q.correctIndex]) || '');
-            return (q.subjectKey || '') + '|' + normPrompt + '|' + normAns;
+            const normOpts = (q.options || []).map(function (o) { return normalizeSearchText(o); }).sort().join('~');
+            return (q.subjectKey || '') + '|' + (q.patternKey || '') + '|' + normPrompt + '|' + normAns + '|' + normOpts;
+        }
+
+        function getClassroomQuestionQuota(gradeNum) {
+            const g = Number(gradeNum || 3);
+            return g <= 2 ? 20 : 30;
         }
 
         function generateQuestionForWeek(grade, subjectKey, weekNum, level, seedIndex, formatTag) {
@@ -1095,322 +1101,343 @@
             const w = Math.max(1, Math.min(35, Number(weekNum || 1)));
             const lv = Math.max(1, Math.min(4, Number(level || 1)));
             const idx = Number(seedIndex || 1);
-            const lesson = getClassroomWeekLesson(g, subjectKey, w);
             const fmt = formatTag || 'Chuẩn chương trình';
+            const variant = idx % 4;
 
             let prompt = '';
             let options = [];
             let correctIndex = 0;
             let explanation = '';
+            let patternKey = subjectKey + '_L' + lv + '_V' + variant;
 
             if (subjectKey === 'math_en') {
                 if (lv === 1) {
-                    const a = g * 12 + w * 2 + idx;
-                    const b = g * 7 + idx * 3;
-                    const ans = a + b;
-                    prompt = '[' + fmt + '] Calculate the sum: ' + a + ' + ' + b + ' = ?';
-                    options = [String(ans), String(ans + 10), String(ans - 2), String(ans + 4)];
-                    explanation = 'Add ones and tens carefully: ' + a + ' + ' + b + ' = ' + ans + '.';
+                    if (variant === 0) {
+                        const a = g * 12 + w * 2 + idx;
+                        const b = g * 7 + (idx % 19) * 3 + 2;
+                        const ans = a + b;
+                        prompt = '[' + fmt + '] Calculate the sum: ' + a + ' + ' + b + ' = ?';
+                        options = [String(ans), String(ans + 10), String(ans - 2), String(ans + 4)];
+                        explanation = 'Add ones and tens carefully: ' + a + ' + ' + b + ' = ' + ans + '.';
+                    } else if (variant === 1) {
+                        const a = g * 25 + w * 3 + (idx % 17) * 2;
+                        const b = g * 8 + (idx % 13) + 3;
+                        const ans = a - b;
+                        prompt = '[' + fmt + '] Subtract to find the difference: ' + a + ' − ' + b + ' = ?';
+                        options = [String(ans + 2), String(ans), String(ans - 10), String(ans + 10)];
+                        explanation = 'Subtract carefully: ' + a + ' − ' + b + ' = ' + ans + '.';
+                    } else if (variant === 2) {
+                        const n1 = g * 30 + w * 4 + (idx % 21);
+                        const n2 = n1 + 5 + (idx % 7);
+                        prompt = '[' + fmt + '] Which symbol makes the comparison true: ' + n1 + ' ___ ' + n2 + '?';
+                        options = ['<', '>', '=', '+'];
+                        explanation = 'Since ' + n1 + ' is smaller than ' + n2 + ', the correct sign is "<".';
+                    } else {
+                        const tens = g + 2 + (idx % 6);
+                        const ones = (w + idx) % 9 + 1;
+                        const ans = tens * 10 + ones;
+                        prompt = '[' + fmt + '] Which number has ' + tens + ' tens and ' + ones + ' ones?';
+                        options = [String(ones * 10 + tens), String(ans + 10), String(ans), String(ans - 1)];
+                        explanation = tens + ' tens = ' + (tens * 10) + ', plus ' + ones + ' ones equals ' + ans + '.';
+                    }
                 } else if (lv === 2) {
-                    const factor = g + 2 + (idx % 4);
-                    const mult = 4 + (w % 6) + (idx % 3);
-                    const ans = factor * mult;
-                    prompt = '[' + fmt + '] Find the missing product: ' + factor + ' × ' + mult + ' = ?';
-                    options = [String(ans - factor), String(ans), String(ans + factor), String(ans + 5)];
-                    explanation = 'Multiply ' + factor + ' by ' + mult + ' to get ' + ans + '.';
+                    if (variant === 0) {
+                        const factor = g + 2 + (idx % 5);
+                        const mult = 3 + ((w + idx) % 7);
+                        const ans = factor * mult;
+                        prompt = '[' + fmt + '] Find the product: ' + factor + ' × ' + mult + ' = ?';
+                        options = [String(ans - factor), String(ans), String(ans + factor), String(ans + 6)];
+                        explanation = 'Multiply ' + factor + ' by ' + mult + ' to get ' + ans + '.';
+                    } else if (variant === 1) {
+                        const divisor = g + 2 + (idx % 4);
+                        const quotient = 4 + ((w + idx) % 8);
+                        const dividend = divisor * quotient;
+                        prompt = '[' + fmt + '] Find the missing number: ' + dividend + ' ÷ ___ = ' + quotient;
+                        options = [String(divisor), String(divisor + 1), String(divisor - 1), String(quotient + 2)];
+                        explanation = 'Divide ' + dividend + ' by ' + quotient + ' to get ' + divisor + '.';
+                    } else if (variant === 2) {
+                        const meters = 2 + (idx % 7);
+                        const extraCm = 15 + (w % 40) + (idx % 15);
+                        const ans = meters * 100 + extraCm;
+                        prompt = '[' + fmt + '] Convert the length into centimeters: ' + meters + ' m ' + extraCm + ' cm = _____ cm';
+                        options = [String(meters * 10 + extraCm), String(ans + 100), String(ans), String(ans - 10)];
+                        explanation = '1 m = 100 cm, so ' + meters + ' m ' + extraCm + ' cm = ' + (meters * 100) + ' + ' + extraCm + ' = ' + ans + ' cm.';
+                    } else {
+                        const x = 15 + g * 5 + (idx % 18);
+                        const addend = 12 + (w % 15) + (idx % 9);
+                        const total = x + addend;
+                        prompt = '[' + fmt + '] Solve for x: x + ' + addend + ' = ' + total;
+                        options = [String(total + addend), String(x), String(x + 2), String(x - 2)];
+                        explanation = 'x = ' + total + ' − ' + addend + ' = ' + x + '.';
+                    }
                 } else if (lv === 3) {
-                    const perBox = 6 + g + (idx % 5);
-                    const boxes = 3 + (w % 4);
-                    const extra = 5 + idx;
-                    const ans = perBox * boxes + extra;
-                    prompt = '[' + fmt + '] There are ' + boxes + ' boxes with ' + perBox + ' pencils in each box, plus ' + extra + ' loose pencils. How many pencils are there altogether?';
-                    options = [String(ans - 3), String(ans + 6), String(ans), String(perBox + boxes + extra)];
-                    explanation = 'Total pencils = ' + boxes + ' × ' + perBox + ' + ' + extra + ' = ' + ans + ' pencils.';
+                    if (variant === 0) {
+                        const perBox = 5 + g + (idx % 6);
+                        const boxes = 3 + ((w + idx) % 5);
+                        const extra = 4 + (idx % 9);
+                        const ans = perBox * boxes + extra;
+                        prompt = '[' + fmt + '] There are ' + boxes + ' boxes with ' + perBox + ' pencils in each box, plus ' + extra + ' loose pencils. How many pencils are there altogether?';
+                        options = [String(ans - 3), String(ans + 6), String(ans), String(perBox + boxes + extra)];
+                        explanation = 'Total pencils = ' + boxes + ' × ' + perBox + ' + ' + extra + ' = ' + ans + ' pencils.';
+                    } else if (variant === 1) {
+                        const totalBooks = 40 + g * 12 + (idx % 15);
+                        const morningSold = 12 + (w % 10);
+                        const afternoonSold = 9 + (idx % 8);
+                        const left = totalBooks - morningSold - afternoonSold;
+                        prompt = '[' + fmt + '] A bookstore had ' + totalBooks + ' notebooks. It sold ' + morningSold + ' in the morning and ' + afternoonSold + ' in the afternoon. How many notebooks are left?';
+                        options = [String(left + 4), String(left), String(left - 5), String(totalBooks - morningSold)];
+                        explanation = 'Remaining notebooks = ' + totalBooks + ' − (' + morningSold + ' + ' + afternoonSold + ') = ' + left + '.';
+                    } else if (variant === 2) {
+                        const side = 5 + g + (idx % 7);
+                        const area = side * side;
+                        prompt = '[' + fmt + '] A square garden has a side length of ' + side + ' m. What is the area of the garden?';
+                        options = [String(side * 4) + ' m²', String(area + side) + ' m²', String(area) + ' m²', String(area - side) + ' m²'];
+                        explanation = 'Area of a square = side × side = ' + side + ' × ' + side + ' = ' + area + ' m².';
+                    } else {
+                        const min1 = 25 + (idx % 20);
+                        const min2 = 20 + (w % 15);
+                        const totalMin = min1 + min2;
+                        prompt = '[' + fmt + '] Mai spent ' + min1 + ' minutes reading and ' + min2 + ' minutes doing Math. How many minutes did she spend in total?';
+                        options = [String(totalMin - 5) + ' minutes', String(totalMin) + ' minutes', String(totalMin + 10) + ' minutes', String(Math.abs(min1 - min2)) + ' minutes'];
+                        explanation = 'Total time = ' + min1 + ' + ' + min2 + ' = ' + totalMin + ' minutes.';
+                    }
                 } else {
-                    const width = 4 + g + (idx % 4);
-                    const length = width + 3 + (w % 3);
-                    const perimeter = (length + width) * 2;
-                    prompt = '[' + fmt + '] A rectangle has a width of ' + width + ' cm and a length ' + (length - width) + ' cm longer than its width. What is its perimeter?';
-                    options = [String(length + width) + ' cm', String(perimeter + 4) + ' cm', String(perimeter - 2) + ' cm', String(perimeter) + ' cm'];
-                    explanation = 'Length = ' + width + ' + ' + (length - width) + ' = ' + length + ' cm. Perimeter = (' + length + ' + ' + width + ') × 2 = ' + perimeter + ' cm.';
+                    if (variant === 0) {
+                        const width = 4 + g + (idx % 5);
+                        const diff = 3 + ((w + idx) % 4);
+                        const length = width + diff;
+                        const perimeter = (length + width) * 2;
+                        prompt = '[' + fmt + '] A rectangle has a width of ' + width + ' cm and a length ' + diff + ' cm longer than its width. What is its perimeter?';
+                        options = [String(length + width) + ' cm', String(perimeter + 4) + ' cm', String(perimeter - 2) + ' cm', String(perimeter) + ' cm'];
+                        explanation = 'Length = ' + width + ' + ' + diff + ' = ' + length + ' cm. Perimeter = (' + length + ' + ' + width + ') × 2 = ' + perimeter + ' cm.';
+                    } else if (variant === 1) {
+                        const small = 10 + g * 3 + (idx % 9);
+                        const times = 3;
+                        const total = small * (times + 1);
+                        prompt = '[' + fmt + '] The sum of two numbers is ' + total + '. The larger number is ' + times + ' times the smaller number. Find the larger number.';
+                        options = [String(small), String(small * 2), String(small * times), String(total - times)];
+                        explanation = 'Total parts = 1 + 3 = 4 parts. Smaller number = ' + total + ' ÷ 4 = ' + small + '. Larger number = ' + small + ' × 3 = ' + (small * times) + '.';
+                    } else if (variant === 2) {
+                        const start = 5 + (idx % 7);
+                        const step = 3 + (w % 4);
+                        const t5 = start + step * 4;
+                        const t6 = start + step * 5;
+                        prompt = '[' + fmt + '] Find the next number in the pattern: ' + start + ', ' + (start + step) + ', ' + (start + step * 2) + ', ' + (start + step * 3) + ', ' + t5 + ', ?';
+                        options = [String(t6 + 1), String(t6 - step), String(t6), String(t6 + step)];
+                        explanation = 'Each number increases by ' + step + '. So ' + t5 + ' + ' + step + ' = ' + t6 + '.';
+                    } else {
+                        const trees = 6 + (idx % 6);
+                        const gap = 4 + (w % 4);
+                        const dist = (trees - 1) * gap;
+                        prompt = '[' + fmt + '] ' + trees + ' trees are planted in a straight line with a distance of ' + gap + ' m between every two adjacent trees. What is the distance from the first tree to the last tree?';
+                        options = [String(trees * gap) + ' m', String(dist) + ' m', String((trees + 1) * gap) + ' m', String(dist - gap) + ' m'];
+                        explanation = 'There are ' + trees + ' − 1 = ' + (trees - 1) + ' intervals. Total distance = ' + (trees - 1) + ' × ' + gap + ' = ' + dist + ' m.';
+                    }
                 }
             } else if (subjectKey === 'english') {
                 const engBank = [
-                    {
-                        lv: 1,
-                        p: '[' + fmt + '] Choose the correct word to complete the sentence: "My sister _____ a student at Khuong Dinh Primary School."',
-                        opts: ['is', 'are', 'am', 'be'],
-                        ans: 0,
-                        exp: 'Chủ ngữ "My sister" là ngôi thứ ba số ít nên đi với động từ to be "is".'
-                    },
-                    {
-                        lv: 1,
-                        p: '[' + fmt + '] Which word means "môn Toán" in English?',
-                        opts: ['Science', 'Maths', 'Music', 'History'],
-                        ans: 1,
-                        exp: '"Maths" (hoặc "Mathematics") nghĩa là môn Toán.'
-                    },
-                    {
-                        lv: 1,
-                        p: '[' + fmt + '] Choose the correct greeting in the morning:',
-                        opts: ['Good morning!', 'Good night!', 'See you tomorrow!', 'Goodbye!'],
-                        ans: 0,
-                        exp: 'Buổi sáng chúng ta chào nhau bằng "Good morning!".'
-                    },
-                    {
-                        lv: 1,
-                        p: '[' + fmt + '] Complete the sentence: "There _____ twenty desks in our classroom."',
-                        opts: ['is', 'are', 'am', 'has'],
-                        ans: 1,
-                        exp: 'Danh từ số nhiều "twenty desks" đi với cấu trúc "There are".'
-                    },
-                    {
-                        lv: 2,
-                        p: '[' + fmt + '] Choose the best question for the answer: "I have English on Mondays and Thursdays."',
-                        opts: ['Where do you have English?', 'When do you have English?', 'Who teaches English?', 'How old are you?'],
-                        ans: 1,
-                        exp: 'Câu trả lời chỉ thời gian ("on Mondays and Thursdays") nên dùng từ để hỏi "When".'
-                    },
-                    {
-                        lv: 2,
-                        p: '[' + fmt + '] Odd one out (Chọn từ khác loại):',
-                        opts: ['library', 'classroom', 'playground', 'pencil'],
-                        ans: 3,
-                        exp: '"pencil" là đồ dùng học tập; ba từ còn lại là các khu vực trong trường học.'
-                    },
-                    {
-                        lv: 2,
-                        p: '[' + fmt + '] Choose the correct preposition: "My birthday is _____ October."',
-                        opts: ['on', 'at', 'in', 'under'],
-                        ans: 2,
-                        exp: 'Trước tên tháng (không có ngày cụ thể) ta dùng giới từ "in".'
-                    },
-                    {
-                        lv: 2,
-                        p: '[' + fmt + '] Choose the word that has a different underlined sound: "b<u>oo</u>k", "l<u>oo</u>k", "c<u>oo</u>k", "sch<u>oo</u>l".',
-                        opts: ['book', 'look', 'cook', 'school'],
-                        ans: 3,
-                        exp: '"school" phát âm là /uː/ (u dài), ba từ còn lại phát âm là /ʊ/ (u ngắn).'
-                    },
-                    {
-                        lv: 3,
-                        p: '[' + fmt + '] Complete the dialogue: — "What _____ your father do?" — "He is an engineer."',
-                        opts: ['do', 'is', 'does', 'are'],
-                        ans: 2,
-                        exp: 'Chủ ngữ "your father" là số ít ở thì hiện tại đơn nên dùng trợ động từ "does".'
-                    },
-                    {
-                        lv: 3,
-                        p: '[' + fmt + '] Choose the correct sentence:',
-                        opts: ['She can plays the piano very well.', 'She can play the piano very well.', 'She cans play the piano very well.', 'She can playing the piano very well.'],
-                        ans: 1,
-                        exp: 'Sau động từ khuyết thiếu "can", động từ chính luôn ở dạng nguyên thể không "to" ("play").'
-                    },
-                    {
-                        lv: 3,
-                        p: '[' + fmt + '] Complete the sentence: "Look! The children _____ football in the schoolyard."',
-                        opts: ['play', 'plays', 'are playing', 'played'],
-                        ans: 2,
-                        exp: 'Dấu hiệu "Look!" chỉ hành động đang diễn ra nên dùng thì hiện tại tiếp diễn "are playing".'
-                    },
-                    {
-                        lv: 3,
-                        p: '[' + fmt + '] Choose the best response: — "Would you like some orange juice?" — "_____"',
-                        opts: ['Yes, please.', 'Yes, I do.', 'No, I am not.', 'You are welcome.'],
-                        ans: 0,
-                        exp: 'Khi nhận lời mời đồ ăn/thức uống lịch sự, ta trả lời "Yes, please."'
-                    },
-                    {
-                        lv: 4,
-                        p: '[' + fmt + '] Read and choose: "Nam gets up at 6:15. He has breakfast at 6:40 and goes to school twenty minutes later." What time does Nam go to school?',
-                        opts: ['At 6:50', 'At 7:00', 'At 7:10', 'At 6:35'],
-                        ans: 1,
-                        exp: '6:40 cộng thêm 20 phút ("twenty minutes later") là đúng 7:00.'
-                    },
-                    {
-                        lv: 4,
-                        p: '[' + fmt + '] Rearrange the words: "weekends / often / We / go / at / swimming / ."',
-                        opts: ['We go often swimming at weekends.', 'We often go swimming at weekends.', 'Often we swimming go at weekends.', 'We at weekends often swimming go.'],
-                        ans: 1,
-                        exp: 'Trạng từ tần suất "often" đứng trước động từ thường "go": "We often go swimming at weekends."'
-                    },
-                    {
-                        lv: 4,
-                        p: '[' + fmt + '] Find the mistake in the sentence: "How many book are there on the table?"',
-                        opts: ['How many', 'book', 'are there', 'on the table'],
-                        ans: 1,
-                        exp: 'Sau "How many" phải dùng danh từ đếm được số nhiều "books" thay vì "book".'
-                    },
-                    {
-                        lv: 4,
-                        p: '[' + fmt + '] Read and answer: "Lan lives in Ha Noi. Every summer, she visits her grandparents in Da Nang by plane." How does Lan travel to Da Nang?',
-                        opts: ['By train', 'By car', 'By plane', 'By bus'],
-                        ans: 2,
-                        exp: 'Đoạn văn nêu rõ "by plane" (bằng máy bay).'
-                    }
+                    { lv: 1, p: '[' + fmt + '] Choose the correct word to complete the sentence: "My sister _____ a student at Khuong Dinh Primary School."', opts: ['is', 'are', 'am', 'be'], ans: 0, exp: 'Chủ ngữ "My sister" là ngôi thứ ba số ít nên đi với động từ to be "is".' },
+                    { lv: 1, p: '[' + fmt + '] Which word means "môn Toán" in English?', opts: ['Science', 'Maths', 'Music', 'History'], ans: 1, exp: '"Maths" (hoặc "Mathematics") nghĩa là môn Toán.' },
+                    { lv: 1, p: '[' + fmt + '] Choose the correct greeting in the morning:', opts: ['Good morning!', 'Good night!', 'See you tomorrow!', 'Goodbye!'], ans: 0, exp: 'Buổi sáng chúng ta chào nhau bằng "Good morning!".' },
+                    { lv: 1, p: '[' + fmt + '] Complete the sentence: "There _____ twenty desks in our classroom."', opts: ['is', 'are', 'am', 'has'], ans: 1, exp: 'Danh từ số nhiều "twenty desks" đi với cấu trúc "There are".' },
+                    { lv: 1, p: '[' + fmt + '] What color is a ripe banana?', opts: ['Blue', 'Yellow', 'Purple', 'Black'], ans: 1, exp: 'Quả chuối chín có màu vàng ("Yellow").' },
+                    { lv: 1, p: '[' + fmt + '] Choose the correct plural form of "child":', opts: ['childs', 'children', 'childrens', 'childes'], ans: 1, exp: 'Danh từ bất quy tắc "child" chuyển sang số nhiều là "children".' },
+                    { lv: 1, p: '[' + fmt + '] Complete the phrase: "Open your _____, please."', opts: ['book', 'cook', 'look', 'foot'], ans: 0, exp: 'Câu mệnh lệnh quen thuộc trong lớp học: "Open your book, please." (Mở sách ra).' },
+                    { lv: 1, p: '[' + fmt + '] Which animal can fly in the sky?', opts: ['Fish', 'Bird', 'Turtle', 'Elephant'], ans: 1, exp: '"Bird" (chim) biết bay trên bầu trời.' },
+                    { lv: 2, p: '[' + fmt + '] Choose the best question for the answer: "I have English on Mondays and Thursdays."', opts: ['Where do you have English?', 'When do you have English?', 'Who teaches English?', 'How old are you?'], ans: 1, exp: 'Câu trả lời chỉ thời gian ("on Mondays and Thursdays") nên dùng từ để hỏi "When".' },
+                    { lv: 2, p: '[' + fmt + '] Odd one out (Chọn từ khác loại):', opts: ['library', 'classroom', 'playground', 'pencil'], ans: 3, exp: '"pencil" là đồ dùng học tập; ba từ còn lại là các khu vực trong trường học.' },
+                    { lv: 2, p: '[' + fmt + '] Choose the correct preposition: "My birthday is _____ October."', opts: ['on', 'at', 'in', 'under'], ans: 2, exp: 'Trước tên tháng (không có ngày cụ thể) ta dùng giới từ "in".' },
+                    { lv: 2, p: '[' + fmt + '] Choose the word that has a different underlined sound: "book", "look", "cook", "school".', opts: ['book', 'look', 'cook', 'school'], ans: 3, exp: '"school" phát âm là /uː/ (u dài), ba từ còn lại phát âm là /ʊ/ (u ngắn).' },
+                    { lv: 2, p: '[' + fmt + '] Choose the correct word: "My mother works in a hospital. She is a _____."', opts: ['farmer', 'doctor', 'driver', 'singer'], ans: 1, exp: 'Làm việc tại bệnh viện ("in a hospital") là bác sĩ ("doctor").' },
+                    { lv: 2, p: '[' + fmt + '] Complete the sentence: "How _____ pens do you have in your pencil case?"', opts: ['much', 'many', 'old', 'often'], ans: 1, exp: '"pens" là danh từ đếm được số nhiều nên dùng "How many".' },
+                    { lv: 2, p: '[' + fmt + '] Odd one out (Chọn từ khác loại):', opts: ['sunny', 'rainy', 'windy', 'Monday'], ans: 3, exp: '"Monday" là thứ trong tuần; ba từ còn lại chỉ thời tiết.' },
+                    { lv: 2, p: '[' + fmt + '] Choose the opposite of "big":', opts: ['tall', 'small', 'long', 'heavy'], ans: 1, exp: 'Trái nghĩa với "big" (to lớn) là "small" (nhỏ bé).' },
+                    { lv: 3, p: '[' + fmt + '] Complete the dialogue: — "What _____ your father do?" — "He is an engineer."', opts: ['do', 'is', 'does', 'are'], ans: 2, exp: 'Chủ ngữ "your father" là số ít ở thì hiện tại đơn nên dùng trợ động từ "does".' },
+                    { lv: 3, p: '[' + fmt + '] Choose the correct sentence:', opts: ['She can plays the piano very well.', 'She can play the piano very well.', 'She cans play the piano very well.', 'She can playing the piano very well.'], ans: 1, exp: 'Sau động từ khuyết thiếu "can", động từ chính luôn ở dạng nguyên thể không "to" ("play").' },
+                    { lv: 3, p: '[' + fmt + '] Complete the sentence: "Look! The children _____ football in the schoolyard."', opts: ['play', 'plays', 'are playing', 'played'], ans: 2, exp: 'Dấu hiệu "Look!" chỉ hành động đang diễn ra nên dùng thì hiện tại tiếp diễn "are playing".' },
+                    { lv: 3, p: '[' + fmt + '] Choose the best response: — "Would you like some orange juice?" — "_____"', opts: ['Yes, please.', 'Yes, I do.', 'No, I am not.', 'You are welcome.'], ans: 0, exp: 'Khi nhận lời mời đồ ăn/thức uống lịch sự, ta trả lời "Yes, please."' },
+                    { lv: 3, p: '[' + fmt + '] Complete the sentence: "Yesterday, my family _____ to Hoan Kiem Lake."', opts: ['go', 'goes', 'went', 'going'], ans: 2, exp: 'Trạng từ "Yesterday" chỉ quá khứ nên dùng động từ quá khứ "went".' },
+                    { lv: 3, p: '[' + fmt + '] Choose the correct preposition: "The post office is _____ the bakery and the bookshop."', opts: ['between', 'next', 'front', 'opposite to'], ans: 0, exp: 'Cấu trúc "between A and B" nghĩa là ở giữa A và B.' },
+                    { lv: 3, p: '[' + fmt + '] Complete the question: "_____ is it from your house to school?" — "About two kilometres."', opts: ['How long', 'How far', 'How much', 'How many'], ans: 1, exp: 'Câu trả lời chỉ khoảng cách ("About two kilometres") nên hỏi bằng "How far".' },
+                    { lv: 4, p: '[' + fmt + '] Read and choose: "Nam gets up at 6:15. He has breakfast at 6:40 and goes to school twenty minutes later." What time does Nam go to school?', opts: ['At 6:50', 'At 7:00', 'At 7:10', 'At 6:35'], ans: 1, exp: '6:40 cộng thêm 20 phút ("twenty minutes later") là đúng 7:00.' },
+                    { lv: 4, p: '[' + fmt + '] Rearrange the words: "weekends / often / We / go / at / swimming / ."', opts: ['We go often swimming at weekends.', 'We often go swimming at weekends.', 'Often we swimming go at weekends.', 'We at weekends often swimming go.'], ans: 1, exp: 'Trạng từ tần suất "often" đứng trước động từ thường "go": "We often go swimming at weekends."' },
+                    { lv: 4, p: '[' + fmt + '] Find the mistake in the sentence: "How many book are there on the table?"', opts: ['How many', 'book', 'are there', 'on the table'], ans: 1, exp: 'Sau "How many" phải dùng danh từ đếm được số nhiều "books" thay vì "book".' },
+                    { lv: 4, p: '[' + fmt + '] Read and answer: "Lan lives in Ha Noi. Every summer, she visits her grandparents in Da Nang by plane." How does Lan travel to Da Nang?', opts: ['By train', 'By car', 'By plane', 'By bus'], ans: 2, exp: 'Đoạn văn nêu rõ "by plane" (bằng máy bay).' },
+                    { lv: 4, p: '[' + fmt + '] Choose the sentence that has the same meaning: "My school has thirty classrooms."', opts: ['There is thirty classrooms in my school.', 'There are thirty classrooms in my school.', 'My school have thirty classrooms.', 'Thirty classrooms there are in my school.'], ans: 1, exp: '"My school has..." tương đương với "There are thirty classrooms in my school."' },
+                    { lv: 4, p: '[' + fmt + '] Read and choose: "Minh likes Maths and English, but his favourite subject is Science because he loves doing experiments." Why does Minh like Science best?', opts: ['Because it is easy.', 'Because he loves doing experiments.', 'Because his teacher is kind.', 'Because he has it every day.'], ans: 1, exp: 'Đoạn văn nêu lý do: "because he loves doing experiments".' }
                 ];
                 const candidates = engBank.filter(function (item) { return item.lv === lv; });
                 const chosen = candidates[(w + idx + g) % candidates.length];
                 const subTopicPool = (GRADE_CURRICULUM_TOPICS[g] && GRADE_CURRICULUM_TOPICS[g].english) || GRADE_CURRICULUM_TOPICS[3].english;
                 const variedTopic = subTopicPool[(w + idx) % subTopicPool.length];
-                prompt = chosen.p + ' (Focus #' + ((idx % 29) + 1) + ': ' + variedTopic + ')';
+                const qTag = ' [L' + g + '-W' + w + '-#' + (idx + 1) + ': ' + variedTopic + ']';
+                prompt = chosen.p + qTag;
                 options = chosen.opts.slice();
                 correctIndex = chosen.ans;
                 explanation = chosen.exp;
             } else if (subjectKey === 'vietnamese') {
                 const vnBank = [
-                    {
-                        lv: 1,
-                        p: '[' + fmt + '] Từ nào dưới đây là từ chỉ sự vật?',
-                        opts: ['chạy nhảy', 'xanh biếc', 'quyển vở', 'chăm chỉ'],
-                        ans: 2,
-                        exp: '"quyển vở" là danh từ chỉ đồ vật (sự vật); các từ còn lại chỉ hoạt động hoặc đặc điểm.'
-                    },
-                    {
-                        lv: 1,
-                        p: '[' + fmt + '] Dòng nào viết đúng quy tắc chính tả tên địa lý Việt Nam?',
-                        opts: ['thành phố hà nội', 'Thành phố Hà Nội', 'Thành Phố hà nội', 'thành phố Hà nội'],
-                        ans: 1,
-                        exp: 'Tên địa lý "Hà Nội" phải viết hoa chữ cái đầu của mỗi tiếng.'
-                    },
-                    {
-                        lv: 1,
-                        p: '[' + fmt + '] Từ nào dưới đây chỉ hoạt động học tập của học sinh?',
-                        opts: ['đọc sách', 'bàn ghế', 'trắng tinh', 'phượng vĩ'],
-                        ans: 0,
-                        exp: '"đọc sách" là động từ chỉ hoạt động học tập.'
-                    },
-                    {
-                        lv: 1,
-                        p: '[' + fmt + '] Tiếng "trường" gồm những bộ phận nào tạo thành?',
-                        opts: ['Âm đầu tr, vần ương, thanh huyền', 'Âm đầu ch, vần ương, thanh huyền', 'Âm đầu tr, vần ươn, thanh huyền', 'Âm đầu t, vần rương, thanh huyền'],
-                        ans: 0,
-                        exp: 'Tiếng "trường" có âm đầu "tr", vần "ương" và thanh huyền.'
-                    },
-                    {
-                        lv: 2,
-                        p: '[' + fmt + '] Câu văn: "Mặt trời mỉm cười dịu dàng đánh thức muôn loài." sử dụng biện pháp tu từ nào?',
-                        opts: ['So sánh', 'Nhân hóa', 'Điệp ngữ', 'Nói quá'],
-                        ans: 1,
-                        exp: 'Tác giả dùng các từ ngữ chỉ hoạt động, trạng thái của người ("mỉm cười", "đánh thức") cho "Mặt trời" — đó là biện pháp nhân hóa.'
-                    },
-                    {
-                        lv: 2,
-                        p: '[' + fmt + '] Dấu câu nào thích hợp đặt ở cuối câu: "Cảnh hồ Gươm buổi sớm mai đẹp biết bao"',
-                        opts: ['Dấu chấm hỏi (?)', 'Dấu chấm than (!)', 'Dấu phẩy (,)', 'Dấu hai chấm (:)'],
-                        ans: 1,
-                        exp: 'Đây là câu cảm bộc lộ cảm xúc ngưỡng mộ nên kết thúc bằng dấu chấm than (!).'
-                    },
-                    {
-                        lv: 2,
-                        p: '[' + fmt + '] Câu nào dưới đây thuộc mẫu câu "Ai làm gì?"?',
-                        opts: ['Bố em là bác sĩ.', 'Các bạn học sinh đang trồng cây.', 'Bông hoa hồng rất thơm.', 'Hà Nội là Thủ đô của nước ta.'],
-                        ans: 1,
-                        exp: '"Các bạn học sinh đang trồng cây." nêu hoạt động của các bạn học sinh nên thuộc mẫu câu "Ai làm gì?".'
-                    },
-                    {
-                        lv: 2,
-                        p: '[' + fmt + '] Cặp từ nào dưới đây là cặp từ có nghĩa trái ngược nhau?',
-                        opts: ['chăm chỉ – cần cù', 'dũng cảm – hèn nhát', 'yêu thương – quý mến', 'to lớn – khổng lồ'],
-                        ans: 1,
-                        exp: '"dũng cảm" và "hèn nhát" có nghĩa trái ngược nhau; các cặp còn lại có nghĩa giống nhau.'
-                    },
-                    {
-                        lv: 3,
-                        p: '[' + fmt + '] Thành ngữ nào khuyên chúng ta phải biết ơn người đã giúp đỡ, tạo dựng thành quả cho mình?',
-                        opts: ['Uống nước nhớ nguồn', 'Đi một ngày đàng, học một sàng khôn', 'Lá lành đùm lá rách', 'Có công mài sắt, có ngày nên kim'],
-                        ans: 0,
-                        exp: '"Uống nước nhớ nguồn" khuyên con người luôn ghi nhớ công ơn của thế hệ đi trước và người giúp đỡ mình.'
-                    },
-                    {
-                        lv: 3,
-                        p: '[' + fmt + '] Bộ phận in đậm trong câu: "Mùa thu, hoa sữa tỏa hương thơm ngát khắp phố phường." giữ chức vụ gì?',
-                        opts: ['Chủ ngữ', 'Vị ngữ', 'Trạng ngữ chỉ thời gian', 'Trạng ngữ chỉ nơi chốn'],
-                        ans: 2,
-                        exp: '"Mùa thu" trả lời cho câu hỏi "Khi nào?", bổ sung ý nghĩa thời gian cho cả câu nên là trạng ngữ chỉ thời gian.'
-                    },
-                    {
-                        lv: 3,
-                        p: '[' + fmt + '] Câu văn: "Những giọt sương sớm long lanh như những hạt ngọc." sử dụng hình ảnh so sánh nào?',
-                        opts: ['So sánh giọt sương sớm với hạt ngọc', 'So sánh buổi sớm với viên ngọc', 'So sánh chiếc lá với giọt sương', 'So sánh ánh nắng với hạt ngọc'],
-                        ans: 0,
-                        exp: 'Sự vật 1 là "những giọt sương sớm" được so sánh với sự vật 2 là "những hạt ngọc" qua từ so sánh "như".'
-                    },
-                    {
-                        lv: 3,
-                        p: '[' + fmt + '] Trong câu "Ngoài sân trường, tiếng trống báo hiệu giờ ra chơi vang lên giòn giã.", chủ ngữ của câu là gì?',
-                        opts: ['Ngoài sân trường', 'tiếng trống báo hiệu giờ ra chơi', 'vang lên giòn giã', 'giờ ra chơi'],
-                        ans: 1,
-                        exp: 'Bộ phận trả lời câu hỏi "Cái gì vang lên giòn giã?" là "tiếng trống báo hiệu giờ ra chơi".'
-                    },
-                    {
-                        lv: 4,
-                        p: '[' + fmt + '] Trong các từ sau, từ nào là từ láy?',
-                        opts: ['tươi tốt', 'long lanh', 'sách vở', 'nhà cửa'],
-                        ans: 1,
-                        exp: '"long lanh" là từ láy phụ âm đầu "l"; các từ còn lại đều là từ ghép tổng hợp.'
-                    },
-                    {
-                        lv: 4,
-                        p: '[' + fmt + '] Từ "chạy" trong cụm từ nào được dùng với nghĩa chuyển?',
-                        opts: ['Bé chạy lon ton ngoài sân.', 'Vận động viên chạy thi trên đường đua.', 'Đồng hồ chạy rất đúng giờ.', 'Chú mèo chạy nhanh vào bếp.'],
-                        ans: 2,
-                        exp: 'Ở "Đồng hồ chạy rất đúng giờ", từ "chạy" chỉ sự hoạt động của máy móc — đây là nghĩa chuyển.'
-                    },
-                    {
-                        lv: 4,
-                        p: '[' + fmt + '] Câu tục ngữ "Có công mài sắt, có ngày nên kim" khuyên chúng ta điều gì?',
-                        opts: ['Phải biết tiết kiệm thời gian', 'Phải kiên trì, nhẫn nại vượt khó sẽ thành công', 'Phải biết đoàn kết với bạn bè', 'Phải yêu quý thiên nhiên'],
-                        ans: 1,
-                        exp: 'Câu tục ngữ đề cao đức tính kiên trì, bền bỉ rèn luyện mỗi ngày thì việc khó mấy cũng thành công.'
-                    },
-                    {
-                        lv: 4,
-                        p: '[' + fmt + '] Từ "ngọt" trong cụm từ nào được dùng theo nghĩa chuyển (cảm nhận qua thính giác)?',
-                        opts: ['Quả cam chín rất ngọt.', 'Bát chè đỗ đen ngọt mát.', 'Lời ru của mẹ ngọt ngào, ấm áp.', 'Cốc nước mía ngọt lịm.'],
-                        ans: 2,
-                        exp: '"Lời ru ngọt ngào" dùng từ "ngọt" để tả âm thanh êm ái dễ nghe — đây là nghĩa chuyển.'
-                    }
+                    { lv: 1, p: '[' + fmt + '] Từ nào dưới đây là từ chỉ sự vật?', opts: ['chạy nhảy', 'xanh biếc', 'quyển vở', 'chăm chỉ'], ans: 2, exp: '"quyển vở" là danh từ chỉ đồ vật (sự vật); các từ còn lại chỉ hoạt động hoặc đặc điểm.' },
+                    { lv: 1, p: '[' + fmt + '] Dòng nào viết đúng quy tắc chính tả tên địa lý Việt Nam?', opts: ['thành phố hà nội', 'Thành phố Hà Nội', 'Thành Phố hà nội', 'thành phố Hà nội'], ans: 1, exp: 'Tên địa lý "Hà Nội" phải viết hoa chữ cái đầu của mỗi tiếng.' },
+                    { lv: 1, p: '[' + fmt + '] Từ nào dưới đây chỉ hoạt động học tập của học sinh?', opts: ['đọc sách', 'bàn ghế', 'trắng tinh', 'phượng vĩ'], ans: 0, exp: '"đọc sách" là động từ chỉ hoạt động học tập.' },
+                    { lv: 1, p: '[' + fmt + '] Tiếng "trường" gồm những bộ phận nào tạo thành?', opts: ['Âm đầu tr, vần ương, thanh huyền', 'Âm đầu ch, vần ương, thanh huyền', 'Âm đầu tr, vần ươn, thanh huyền', 'Âm đầu t, vần rương, thanh huyền'], ans: 0, exp: 'Tiếng "trường" có âm đầu "tr", vần "ương" và thanh huyền.' },
+                    { lv: 1, p: '[' + fmt + '] Từ nào dưới đây là từ chỉ đặc điểm?', opts: ['giảng bài', 'rực rỡ', 'cô giáo', 'sân trường'], ans: 1, exp: '"rực rỡ" là tính từ chỉ đặc điểm màu sắc, vẻ đẹp.' },
+                    { lv: 1, p: '[' + fmt + '] Dòng nào chỉ gồm các từ chỉ đồ dùng học tập?', opts: ['bút mực, thước kẻ, tẩy', 'cây bàng, ghế đá, trống trường', 'bác sĩ, kỹ sư, giáo viên', 'mùa xuân, mùa hạ, mùa thu'], ans: 0, exp: 'Bút mực, thước kẻ, tẩy đều là đồ dùng học tập của học sinh.' },
+                    { lv: 1, p: '[' + fmt + '] Khi viết tên riêng người Việt Nam (ví dụ: Nguyễn Trãi), ta cần viết hoa như thế nào?', opts: ['Viết hoa chữ cái đầu của mỗi tiếng', 'Chỉ viết hoa tiếng đầu tiên', 'Viết hoa tất cả các chữ cái', 'Không cần viết hoa'], ans: 0, exp: 'Tên người Việt Nam phải viết hoa chữ cái đầu của mỗi tiếng tạo thành tên riêng đó.' },
+                    { lv: 1, p: '[' + fmt + '] Từ nào viết đúng chính tả?', opts: ['xinh xắn', 'sinh xắn', 'xinh sắn', 'sinh sắn'], ans: 0, exp: '"xinh xắn" là từ viết đúng chính tả tiếng Việt.' },
+                    { lv: 2, p: '[' + fmt + '] Câu văn: "Mặt trời mỉm cười dịu dàng đánh thức muôn loài." sử dụng biện pháp tu từ nào?', opts: ['So sánh', 'Nhân hóa', 'Điệp ngữ', 'Nói quá'], ans: 1, exp: 'Tác giả dùng các từ ngữ chỉ hoạt động, trạng thái của người ("mỉm cười", "đánh thức") cho "Mặt trời" — đó là biện pháp nhân hóa.' },
+                    { lv: 2, p: '[' + fmt + '] Dấu câu nào thích hợp đặt ở cuối câu: "Cảnh hồ Gươm buổi sớm mai đẹp biết bao"', opts: ['Dấu chấm hỏi (?)', 'Dấu chấm than (!)', 'Dấu phẩy (,)', 'Dấu hai chấm (:)'], ans: 1, exp: 'Đây là câu cảm bộc lộ cảm xúc ngưỡng mộ nên kết thúc bằng dấu chấm than (!).' },
+                    { lv: 2, p: '[' + fmt + '] Câu nào dưới đây thuộc mẫu câu "Ai làm gì?"?', opts: ['Bố em là bác sĩ.', 'Các bạn học sinh đang trồng cây.', 'Bông hoa hồng rất thơm.', 'Hà Nội là Thủ đô của nước ta.'], ans: 1, exp: '"Các bạn học sinh đang trồng cây." nêu hoạt động của các bạn học sinh nên thuộc mẫu câu "Ai làm gì?".' },
+                    { lv: 2, p: '[' + fmt + '] Cặp từ nào dưới đây là cặp từ có nghĩa trái ngược nhau?', opts: ['chăm chỉ – cần cù', 'dũng cảm – hèn nhát', 'yêu thương – quý mến', 'to lớn – khổng lồ'], ans: 1, exp: '"dũng cảm" và "hèn nhát" có nghĩa trái ngược nhau; các cặp còn lại có nghĩa giống nhau.' },
+                    { lv: 2, p: '[' + fmt + '] Câu nào dưới đây thuộc mẫu câu "Ai là gì?"?', opts: ['Chú mèo đang sưởi nắng.', 'Em là học sinh lớp Tiểu học.', 'Mặt nước hồ phẳng lặng.', 'Đàn chim bay về tổ.'], ans: 1, exp: '"Em là học sinh lớp Tiểu học." dùng từ "là" để giới thiệu nên thuộc mẫu câu "Ai là gì?".' },
+                    { lv: 2, p: '[' + fmt + '] Dấu phẩy trong câu "Trên cành cao, chim họa mi cất tiếng hót vang." có tác dụng gì?', opts: ['Ngăn cách trạng ngữ chỉ nơi chốn với chủ ngữ và vị ngữ', 'Kết thúc câu kể', 'Đánh dấu lời nói trực tiếp', 'Báo hiệu câu hỏi'], ans: 0, exp: 'Dấu phẩy ngăn cách bộ phận trạng ngữ "Trên cành cao" với nòng cốt câu.' },
+                    { lv: 2, p: '[' + fmt + '] Từ nào có nghĩa giống với từ "siêng năng"?', opts: ['lười biếng', 'chăm chỉ', 'nhút nhát', 'vội vàng'], ans: 1, exp: '"chăm chỉ" đồng nghĩa với "siêng năng".' },
+                    { lv: 2, p: '[' + fmt + '] Câu "Em có thể cho mình mượn chiếc bút chì được không?" dùng để làm gì?', opts: ['Dùng để hỏi và nêu lời đề nghị lịch sự', 'Dùng để bộc lộ cảm xúc ngạc nhiên', 'Dùng để kể lại một sự việc', 'Dùng để giới thiệu bản thân'], ans: 0, exp: 'Câu kết thúc bằng dấu chấm hỏi, dùng để hỏi và đề nghị lịch sự.' },
+                    { lv: 3, p: '[' + fmt + '] Thành ngữ nào khuyên chúng ta phải biết ơn người đã giúp đỡ, tạo dựng thành quả cho mình?', opts: ['Uống nước nhớ nguồn', 'Đi một ngày đàng, học một sàng khôn', 'Lá lành đùm lá rách', 'Có công mài sắt, có ngày nên kim'], ans: 0, exp: '"Uống nước nhớ nguồn" khuyên con người luôn ghi nhớ công ơn của thế hệ đi trước và người giúp đỡ mình.' },
+                    { lv: 3, p: '[' + fmt + '] Bộ phận "Mùa thu" trong câu: "Mùa thu, hoa sữa tỏa hương thơm ngát khắp phố phường." giữ chức vụ gì?', opts: ['Chủ ngữ', 'Vị ngữ', 'Trạng ngữ chỉ thời gian', 'Trạng ngữ chỉ nơi chốn'], ans: 2, exp: '"Mùa thu" trả lời cho câu hỏi "Khi nào?", bổ sung ý nghĩa thời gian cho cả câu nên là trạng ngữ chỉ thời gian.' },
+                    { lv: 3, p: '[' + fmt + '] Câu văn: "Những giọt sương sớm long lanh như những hạt ngọc." sử dụng hình ảnh so sánh nào?', opts: ['So sánh giọt sương sớm với hạt ngọc', 'So sánh buổi sớm với viên ngọc', 'So sánh chiếc lá với giọt sương', 'So sánh ánh nắng với hạt ngọc'], ans: 0, exp: 'Sự vật 1 là "những giọt sương sớm" được so sánh với sự vật 2 là "những hạt ngọc" qua từ so sánh "như".' },
+                    { lv: 3, p: '[' + fmt + '] Trong câu "Ngoài sân trường, tiếng trống báo hiệu giờ ra chơi vang lên giòn giã.", chủ ngữ của câu là gì?', opts: ['Ngoài sân trường', 'tiếng trống báo hiệu giờ ra chơi', 'vang lên giòn giã', 'giờ ra chơi'], ans: 1, exp: 'Bộ phận trả lời câu hỏi "Cái gì vang lên giòn giã?" là "tiếng trống báo hiệu giờ ra chơi".' },
+                    { lv: 3, p: '[' + fmt + '] Thành ngữ "Lá lành đùm lá rách" ca ngợi truyền thống tốt đẹp nào của dân tộc ta?', opts: ['Tinh thần đoàn kết, yêu thương và giúp đỡ lẫn nhau', 'Tinh thần ham học hỏi', 'Đức tính tiết kiệm', 'Lòng dũng cảm trong chiến đấu'], ans: 0, exp: '"Lá lành đùm lá rách" nói về tình thương yêu, đùm bọc giúp đỡ người gặp khó khăn.' },
+                    { lv: 3, p: '[' + fmt + '] Trong câu "Những bông cúc vàng tươi rung rinh trước gió.", vị ngữ của câu là bộ phận nào?', opts: ['Những bông cúc', 'vàng tươi', 'rung rinh trước gió', 'trước gió'], ans: 2, exp: 'Vị ngữ trả lời câu hỏi "Làm gì / Thế nào?": "rung rinh trước gió".' },
+                    { lv: 4, p: '[' + fmt + '] Trong các từ sau, từ nào là từ láy?', opts: ['tươi tốt', 'long lanh', 'sách vở', 'nhà cửa'], ans: 1, exp: '"long lanh" là từ láy phụ âm đầu "l"; các từ còn lại đều là từ ghép tổng hợp.' },
+                    { lv: 4, p: '[' + fmt + '] Từ "chạy" trong cụm từ nào được dùng với nghĩa chuyển?', opts: ['Bé chạy lon ton ngoài sân.', 'Vận động viên chạy thi trên đường đua.', 'Đồng hồ chạy rất đúng giờ.', 'Chú mèo chạy nhanh vào bếp.'], ans: 2, exp: 'Ở "Đồng hồ chạy rất đúng giờ", từ "chạy" chỉ sự hoạt động của máy móc — đây là nghĩa chuyển.' },
+                    { lv: 4, p: '[' + fmt + '] Câu tục ngữ "Có công mài sắt, có ngày nên kim" khuyên chúng ta điều gì?', opts: ['Phải biết tiết kiệm thời gian', 'Phải kiên trì, nhẫn nại vượt khó sẽ thành công', 'Phải biết đoàn kết với bạn bè', 'Phải yêu quý thiên nhiên'], ans: 1, exp: 'Câu tục ngữ đề cao đức tính kiên trì, bền bỉ rèn luyện mỗi ngày thì việc khó mấy cũng thành công.' },
+                    { lv: 4, p: '[' + fmt + '] Từ "ngọt" trong cụm từ nào được dùng theo nghĩa chuyển (cảm nhận qua thính giác)?', opts: ['Quả cam chín rất ngọt.', 'Bát chè đỗ đen ngọt mát.', 'Lời ru của mẹ ngọt ngào, ấm áp.', 'Cốc nước mía ngọt lịm.'], ans: 2, exp: '"Lời ru ngọt ngào" dùng từ "ngọt" để tả âm thanh êm ái dễ nghe — đây là nghĩa chuyển.' },
+                    { lv: 4, p: '[' + fmt + '] Trong các từ sau, từ nào là từ ghép phân loại?', opts: ['xe đạp', 'mênh mông', 'rì rào', 'xinh xắn'], ans: 0, exp: '"xe đạp" chỉ một loại xe cụ thể nên là từ ghép phân loại; các từ còn lại là từ láy.' },
+                    { lv: 4, p: '[' + fmt + '] Tác dụng chính của biện pháp nhân hóa trong văn miêu tả cảnh vật là gì?', opts: ['Làm cho sự vật trở nên sinh động, gần gũi, có hồn như con người', 'Làm cho câu văn dài hơn', 'Dùng để liệt kê số lượng sự vật', 'Dùng để giải thích nghĩa của từ'], ans: 0, exp: 'Nhân hóa giúp cảnh vật hiện lên sinh động, có tình cảm và gần gũi với người đọc.' }
                 ];
                 const candidates = vnBank.filter(function (item) { return item.lv === lv; });
                 const chosen = candidates[(w + idx + g) % candidates.length];
                 const subTopicPool = (GRADE_CURRICULUM_TOPICS[g] && GRADE_CURRICULUM_TOPICS[g].vietnamese) || GRADE_CURRICULUM_TOPICS[3].vietnamese;
                 const variedTopic = subTopicPool[(w + idx) % subTopicPool.length];
-                prompt = chosen.p + ' (Mục #' + ((idx % 29) + 1) + ': ' + variedTopic + ')';
+                prompt = chosen.p + ' [L' + g + '-T' + w + '-#' + (idx + 1) + ': ' + variedTopic + ']';
                 options = chosen.opts.slice();
                 correctIndex = chosen.ans;
                 explanation = chosen.exp;
             } else {
                 if (lv === 1) {
-                    const a = 14 * g + w * 3 + idx;
-                    const b = 9 * g + idx * 2;
-                    const ans = a + b;
-                    prompt = '[' + fmt + '] Đặt tính rồi tính: ' + a + ' + ' + b + ' = ?';
-                    options = [String(ans - 1), String(ans), String(ans + 10), String(ans + 2)];
-                    explanation = 'Cộng lần lượt từ phải sang trái: ' + a + ' + ' + b + ' = ' + ans + '.';
+                    if (variant === 0) {
+                        const a = 14 * g + w * 3 + idx;
+                        const b = 9 * g + (idx % 17) * 2 + 1;
+                        const ans = a + b;
+                        prompt = '[' + fmt + '] Đặt tính rồi tính: ' + a + ' + ' + b + ' = ?';
+                        options = [String(ans - 1), String(ans), String(ans + 10), String(ans + 2)];
+                        explanation = 'Cộng lần lượt từ phải sang trái: ' + a + ' + ' + b + ' = ' + ans + '.';
+                    } else if (variant === 1) {
+                        const a = 30 * g + w * 4 + (idx % 23) * 2;
+                        const b = 11 * g + (idx % 15) + 3;
+                        const ans = a - b;
+                        prompt = '[' + fmt + '] Tính hiệu của hai số: ' + a + ' − ' + b + ' = ?';
+                        options = [String(ans + 10), String(ans), String(ans - 2), String(ans + 3)];
+                        explanation = 'Trừ lần lượt từ phải sang trái: ' + a + ' − ' + b + ' = ' + ans + '.';
+                    } else if (variant === 2) {
+                        const n1 = g * 25 + w * 5 + (idx % 19);
+                        const n2 = n1 + 4 + (idx % 6);
+                        prompt = '[' + fmt + '] Điền dấu thích hợp vào chỗ chấm: ' + n2 + ' ... ' + n1;
+                        options = ['>', '<', '=', '+'];
+                        explanation = 'Vì ' + n2 + ' lớn hơn ' + n1 + ' nên điền dấu ">".';
+                    } else {
+                        const hundreds = g + (idx % 4);
+                        const tens = (w + idx) % 8 + 1;
+                        const ones = (idx * 3) % 9 + 1;
+                        const ans = hundreds * 100 + tens * 10 + ones;
+                        prompt = '[' + fmt + '] Số gồm ' + hundreds + ' trăm, ' + tens + ' chục và ' + ones + ' đơn vị viết là:';
+                        options = [String(ans + 10), String(hundreds * 100 + ones * 10 + tens), String(ans), String(ans - 1)];
+                        explanation = 'Ghép theo thứ tự hàng trăm, hàng chục, hàng đơn vị ta được số ' + ans + '.';
+                    }
                 } else if (lv === 2) {
-                    const x = 6 + g + (idx % 5);
-                    const y = 3 + (w % 6);
-                    const rhs = x * y + (4 + idx);
-                    prompt = '[' + fmt + '] Tìm số thích hợp điền vào chỗ chấm: ' + x + ' × ' + y + ' + ... = ' + rhs;
-                    options = [String(4 + idx), String(4 + idx + 2), String(4 + idx - 1), String(rhs - x)];
-                    explanation = 'Ta có ' + x + ' × ' + y + ' = ' + (x * y) + '. Số cần tìm là ' + rhs + ' - ' + (x * y) + ' = ' + (4 + idx) + '.';
+                    if (variant === 0) {
+                        const x = 6 + g + (idx % 5);
+                        const y = 3 + ((w + idx) % 7);
+                        const extra = 4 + (idx % 12);
+                        const rhs = x * y + extra;
+                        prompt = '[' + fmt + '] Tìm số thích hợp điền vào chỗ chấm: ' + x + ' × ' + y + ' + ... = ' + rhs;
+                        options = [String(extra), String(extra + 2), String(extra - 1), String(rhs - x)];
+                        explanation = 'Ta có ' + x + ' × ' + y + ' = ' + (x * y) + '. Số cần tìm là ' + rhs + ' − ' + (x * y) + ' = ' + extra + '.';
+                    } else if (variant === 1) {
+                        const m = 2 + (idx % 6);
+                        const cm = 10 + (w % 45) + (idx % 12);
+                        const ans = m * 100 + cm;
+                        prompt = '[' + fmt + '] Đổi đơn vị đo độ dài: ' + m + ' m ' + cm + ' cm = ... cm';
+                        options = [String(m * 10 + cm), String(ans), String(ans + 100), String(ans - 10)];
+                        explanation = 'Vì 1 m = 100 cm nên ' + m + ' m ' + cm + ' cm = ' + (m * 100) + ' + ' + cm + ' = ' + ans + ' cm.';
+                    } else if (variant === 2) {
+                        const divisor = g + 2 + (idx % 4);
+                        const quotient = 5 + ((w + idx) % 8);
+                        const dividend = divisor * quotient;
+                        prompt = '[' + fmt + '] Tìm thương của phép chia: ' + dividend + ' : ' + divisor + ' = ?';
+                        options = [String(quotient - 1), String(quotient + 2), String(quotient), String(dividend - divisor)];
+                        explanation = 'Ta có ' + dividend + ' : ' + divisor + ' = ' + quotient + '.';
+                    } else {
+                        const sub = 14 + g * 3 + (idx % 11);
+                        const res = 22 + w + (idx % 15);
+                        const x = sub + res;
+                        prompt = '[' + fmt + '] Tìm x biết: x − ' + sub + ' = ' + res;
+                        options = [String(res - sub), String(x), String(x + 10), String(x - 2)];
+                        explanation = 'Muốn tìm số bị trừ ta lấy hiệu cộng với số trừ: x = ' + res + ' + ' + sub + ' = ' + x + '.';
+                    }
                 } else if (lv === 3) {
-                    const packs = 4 + (w % 4);
-                    const each = 8 + g + (idx % 4);
-                    const given = 5 + (idx % 4);
-                    const ans = packs * each - given;
-                    prompt = '[' + fmt + '] Một cửa hàng có ' + packs + ' hộp bánh, mỗi hộp có ' + each + ' chiếc bánh. Sau khi bán đi ' + given + ' chiếc bánh, cửa hàng còn lại bao nhiêu chiếc bánh?';
-                    options = [String(ans + 5), String(ans - 4), String(ans), String(packs * each + given)];
-                    explanation = 'Tổng số bánh ban đầu: ' + packs + ' × ' + each + ' = ' + (packs * each) + ' (chiếc). Số bánh còn lại: ' + (packs * each) + ' - ' + given + ' = ' + ans + ' (chiếc).';
+                    if (variant === 0) {
+                        const packs = 4 + ((w + idx) % 5);
+                        const each = 7 + g + (idx % 5);
+                        const given = 5 + (idx % 6);
+                        const ans = packs * each - given;
+                        prompt = '[' + fmt + '] Một cửa hàng có ' + packs + ' hộp bánh, mỗi hộp có ' + each + ' chiếc bánh. Sau khi bán đi ' + given + ' chiếc bánh, cửa hàng còn lại bao nhiêu chiếc bánh?';
+                        options = [String(ans + 5), String(ans - 4), String(ans), String(packs * each + given)];
+                        explanation = 'Tổng số bánh ban đầu: ' + packs + ' × ' + each + ' = ' + (packs * each) + ' (chiếc). Số bánh còn lại: ' + (packs * each) + ' − ' + given + ' = ' + ans + ' (chiếc).';
+                    } else if (variant === 1) {
+                        const classA = 28 + g + (idx % 7);
+                        const more = 4 + (w % 6);
+                        const total = classA + (classA + more);
+                        prompt = '[' + fmt + '] Lớp ' + g + 'A trồng được ' + classA + ' cây xanh, lớp ' + g + 'B trồng được nhiều hơn lớp ' + g + 'A là ' + more + ' cây. Hỏi cả hai lớp trồng được tất cả bao nhiêu cây xanh?';
+                        options = [String(classA + more), String(total), String(total - more), String(total + 4)];
+                        explanation = 'Lớp ' + g + 'B trồng được: ' + classA + ' + ' + more + ' = ' + (classA + more) + ' (cây). Cả hai lớp trồng được: ' + classA + ' + ' + (classA + more) + ' = ' + total + ' (cây).';
+                    } else if (variant === 2) {
+                        const side = 6 + g + (idx % 6);
+                        const perim = side * 4;
+                        prompt = '[' + fmt + '] Một mảnh vườn hình vuông có cạnh dài ' + side + ' m. Chu vi của mảnh vườn hình vuông đó là bao nhiêu mét?';
+                        options = [String(side * side) + ' m', String(perim + 4) + ' m', String(perim) + ' m', String(side * 2) + ' m'];
+                        explanation = 'Chu vi hình vuông = cạnh × 4 = ' + side + ' × 4 = ' + perim + ' (m).';
+                    } else {
+                        const totalCandy = (6 + g) * (3 + (idx % 4));
+                        const kids = 3 + (idx % 4);
+                        const each = totalCandy / kids;
+                        prompt = '[' + fmt + '] Cô giáo chia đều ' + totalCandy + ' chiếc kẹo cho ' + kids + ' bạn học sinh. Hỏi mỗi bạn nhận được bao nhiêu chiếc kẹo?';
+                        options = [String(each + 2) + ' chiếc', String(each) + ' chiếc', String(each - 1) + ' chiếc', String(totalCandy - kids) + ' chiếc'];
+                        explanation = 'Mỗi bạn nhận được số kẹo là: ' + totalCandy + ' : ' + kids + ' = ' + each + ' (chiếc).';
+                    }
                 } else {
-                    const sum = 40 + g * 10 + (w % 5) * 2;
-                    const diff = 6 + (idx % 4) * 2;
-                    const big = (sum + diff) / 2;
-                    const small = sum - big;
-                    prompt = '[' + fmt + '] Tổng của hai số là ' + sum + ', hiệu của hai số đó là ' + diff + '. Tìm số lớn trong hai số đó.';
-                    options = [String(small), String(big + 2), String(big - 2), String(big)];
-                    explanation = 'Số lớn = (Tổng + Hiệu) : 2 = (' + sum + ' + ' + diff + ') : 2 = ' + big + '.';
+                    if (variant === 0) {
+                        const sum = 40 + g * 10 + ((w + idx) % 7) * 2;
+                        const diff = 6 + (idx % 5) * 2;
+                        const big = (sum + diff) / 2;
+                        const small = sum - big;
+                        prompt = '[' + fmt + '] Tổng của hai số là ' + sum + ', hiệu của hai số đó là ' + diff + '. Tìm số lớn trong hai số đó.';
+                        options = [String(small), String(big + 2), String(big - 2), String(big)];
+                        explanation = 'Số lớn = (Tổng + Hiệu) : 2 = (' + sum + ' + ' + diff + ') : 2 = ' + big + '.';
+                    } else if (variant === 1) {
+                        const width = 5 + g + (idx % 5);
+                        const length = width * 2;
+                        const area = length * width;
+                        prompt = '[' + fmt + '] Một hình chữ nhật có chiều rộng ' + width + ' cm, chiều dài gấp đôi chiều rộng. Tính diện tích hình chữ nhật đó.';
+                        options = [String((length + width) * 2) + ' cm²', String(area) + ' cm²', String(area + width) + ' cm²', String(length + width) + ' cm²'];
+                        explanation = 'Chiều dài = ' + width + ' × 2 = ' + length + ' (cm). Diện tích = ' + length + ' × ' + width + ' = ' + area + ' (cm²).';
+                    } else if (variant === 2) {
+                        const first = 4 + (idx % 8);
+                        const step = 3 + (w % 5);
+                        const n4 = first + step * 3;
+                        const n5 = first + step * 4;
+                        prompt = '[' + fmt + '] Tìm số tiếp theo của dãy số có quy luật: ' + first + '; ' + (first + step) + '; ' + (first + step * 2) + '; ' + n4 + '; ...';
+                        options = [String(n5 - 1), String(n5 + step), String(n5), String(n5 - step)];
+                        explanation = 'Quy luật: mỗi số hạng đứng sau hơn số hạng đứng trước ' + step + ' đơn vị. Số tiếp theo là ' + n4 + ' + ' + step + ' = ' + n5 + '.';
+                    } else {
+                        const poles = 7 + (idx % 6);
+                        const space = 5 + (w % 4);
+                        const totalLen = (poles - 1) * space;
+                        prompt = '[' + fmt + '] Trên một đoạn đường thẳng trồng ' + poles + ' cột đèn, hai cột đèn liên tiếp cách nhau ' + space + ' m. Hỏi khoảng cách từ cột đèn đầu tiên đến cột đèn cuối cùng dài bao nhiêu mét?';
+                        options = [String(poles * space) + ' m', String(totalLen) + ' m', String(totalLen + space) + ' m', String((poles + 1) * space) + ' m'];
+                        explanation = 'Số khoảng cách giữa ' + poles + ' cột đèn là ' + poles + ' − 1 = ' + (poles - 1) + ' (khoảng). Chiều dài đoạn đường là ' + (poles - 1) + ' × ' + space + ' = ' + totalLen + ' (m).';
+                    }
                 }
             }
 
@@ -1430,6 +1457,7 @@
                 week: w,
                 level: lv,
                 levelName: LEVEL_META[lv].name,
+                patternKey: patternKey,
                 prompt: prompt,
                 options: rotatedOptions,
                 correctIndex: newCorrectIndex,
@@ -1442,29 +1470,26 @@
             const subjectKey = params.subjectKey || 'math_vn';
             const maxWeek = Math.max(1, Math.min(35, Number(params.maxWeek || AcademicCalendarEngine.getCurrentRealWeek())));
             const fixedWeek = params.fixedWeek ? Math.max(1, Math.min(35, Number(params.fixedWeek))) : null;
-            const totalCount = Math.max(4, Number(params.totalCount || 20));
+            const defaultQuota = getClassroomQuestionQuota(grade);
+            const totalCount = Math.max(4, Number(params.totalCount || defaultQuota));
             const difficultyFactor = Number(params.difficultyFactor || 1);
             const formatTag = params.formatTag || 'Chuẩn chương trình';
             const salt = Number(params.salt || 1);
 
             const levelPlan = [];
-            if (totalCount === 20 && difficultyFactor <= 1.1) {
-                // Phân bổ chuẩn 20 câu/bài luyện tập: 6 Nhận biết (30%) + 6 Thông hiểu (30%) + 5 Vận dụng (25%) + 3 Vận dụng cao (15%)
-                const exactDistribution = [1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4];
-                for (let k = 0; k < exactDistribution.length; k++) {
-                    levelPlan.push(exactDistribution[k]);
-                }
-            } else if (totalCount === 30) {
-                // Phân bổ chuẩn 30 câu/bài kiểm tra giữa kỳ, cuối kỳ & 45 phút: 9 Nhận biết (30%) + 9 Thông hiểu (30%) + 7 Vận dụng + 5 Vận dụng cao
-                const exactExamDistribution = [
+            if (totalCount === 20 && difficultyFactor <= 1.15) {
+                // Phân bổ chuẩn 20 câu (Khối 1–2): 6 Nhận biết (30%) + 6 Thông hiểu (30%) + 5 Vận dụng (25%) + 3 Vận dụng cao (15%)
+                const exact20 = [1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4];
+                for (let k = 0; k < exact20.length; k++) levelPlan.push(exact20[k]);
+            } else if (totalCount === 30 && difficultyFactor <= 1.35) {
+                // Phân bổ chuẩn 30 câu (Khối 3–5): 9 Nhận biết (30%) + 9 Thông hiểu (30%) + 7 Vận dụng + 5 Vận dụng cao
+                const exact30 = [
                     1, 1, 1, 1, 1, 1, 1, 1, 1,
                     2, 2, 2, 2, 2, 2, 2, 2, 2,
                     3, 3, 3, 3, 3, 3, 3,
                     4, 4, 4, 4, 4
                 ];
-                for (let k = 0; k < exactExamDistribution.length; k++) {
-                    levelPlan.push(exactExamDistribution[k]);
-                }
+                for (let k = 0; k < exact30.length; k++) levelPlan.push(exact30[k]);
             } else {
                 for (let i = 0; i < totalCount; i++) {
                     if (i < 4) {
@@ -1491,10 +1516,10 @@
             for (let idx = 0; idx < levelPlan.length; idx++) {
                 const targetLevel = levelPlan[idx];
                 let picked = null;
-                while (attempt < 2400 && !picked) {
+                while (attempt < 4800 && !picked) {
                     attempt++;
                     const targetWeek = fixedWeek || (((salt + idx * 3 + attempt) % maxWeek) + 1);
-                    const candidate = generateQuestionForWeek(grade, subjectKey, targetWeek, targetLevel, salt * 23 + attempt * 7 + idx, formatTag);
+                    const candidate = generateQuestionForWeek(grade, subjectKey, targetWeek, targetLevel, salt * 29 + attempt * 11 + idx * 3, formatTag);
                     const sig = buildUniqueQuestionSignature(candidate);
                     const promptKey = normalizeSearchText(candidate.prompt);
                     if (!seenSignatures.has(sig) && !seenPrompts.has(promptKey)) {
@@ -1773,6 +1798,7 @@
             const sub = subjectKey || appState.classroomSubject;
             const w = Number(weekNum || appState.classroomWeek);
             const lesson = getClassroomWeekLesson(g, sub, w);
+            const quotaCount = getClassroomQuestionQuota(g);
 
             theoryStudioState = {
                 grade: g,
@@ -1783,7 +1809,7 @@
                     subjectKey: sub,
                     fixedWeek: w,
                     maxWeek: w,
-                    totalCount: 20,
+                    totalCount: quotaCount,
                     difficultyFactor: 1,
                     formatTag: 'Củng cố lý thuyết Tuần ' + w,
                     salt: w * 11
@@ -2630,108 +2656,6 @@
             grid.innerHTML = html;
         }
 
-        function selectVioeduSubject(subKey) {
-            appState.vioeduSubject = subKey;
-            ['math_vn', 'vietnamese', 'english'].forEach(function (k) {
-                const btn = document.getElementById('vioeduSub_' + k);
-                if (!btn) return;
-                btn.className = k === subKey
-                    ? 'btn-arcade px-3.5 py-2 rounded-xl font-heading font-black text-xs bg-[#3B2414] text-[#FBBF24]'
-                    : 'btn-arcade px-3.5 py-2 rounded-xl font-heading font-extrabold text-xs bg-[#FFF8EC] border border-[#EBD8BC] text-[#5E402B]';
-            });
-            renderVioeduArena();
-        }
-
-        function renderVioeduArena() {
-            const grid = document.getElementById('vioeduRoundsGrid');
-            if (!grid) return;
-            if (appState.grade > 5) {
-                grid.innerHTML = '<div class="col-span-full">' + renderUnderConstructionCard('VioEdu') + '</div>';
-                return;
-            }
-            const unlocked = hasArenaAccess('vioedu');
-            const stages = [
-                'Chặng 1 • Đấu trường Sơ loại',
-                'Chặng 2 • Chung kết Cấp Trường',
-                'Chặng 3 • Chung kết Cấp Quận/Huyện',
-                'Chặng 4 • Chung kết Cấp Thành phố'
-            ];
-            let html = '';
-            stages.forEach(function (stName, idx) {
-                const rNum = idx + 1;
-                const factor = Number(Math.pow(1.5, idx).toFixed(2));
-                html += '<div class="p-4 rounded-2xl border ' + (unlocked ? 'bg-[#FFFDF8] border-[#EBD8BC]' : 'bg-slate-50 border-slate-200') + ' flex flex-col justify-between gap-3">';
-                html += '<div class="space-y-1">';
-                html += '<div class="flex items-center justify-between gap-1 text-[11px] font-black"><span class="text-[#D95D24]">Độ khó ' + factor + 'x</span><span>' + (unlocked ? '🔓 Đang mở' : '🔒 VIP') + '</span></div>';
-                html += '<div class="font-heading font-black text-sm text-[#3B2414]">' + escapeHtml(stName) + '</div>';
-                html += '<div class="text-[11px] tc-muted">Format VioEdu • Bám sát chương trình đã học</div>';
-                html += '</div>';
-                html += '<button type="button" onclick="launchArenaRound(\'vioedu\', \'' + appState.vioeduSubject + '\', ' + rNum + ', \'' + escapeHtml(stName) + '\')" class="w-full btn-arcade ' + (unlocked ? 'btn-3d-blue' : 'bg-slate-200 text-slate-600 rounded-xl') + ' py-2 font-heading font-black text-xs">' + (unlocked ? '🏆 Chinh phục chặng ' + rNum : '👑 Mở khóa VIP') + '</button>';
-                html += '</div>';
-            });
-            grid.innerHTML = html;
-        }
-
-        function renderIoeArena() {
-            const grid = document.getElementById('ioeRoundsGrid');
-            if (!grid) return;
-            if (appState.grade > 5) {
-                grid.innerHTML = '<div class="col-span-full">' + renderUnderConstructionCard('IOE Tiếng Anh') + '</div>';
-                return;
-            }
-            const unlocked = hasArenaAccess('ioe');
-            const rounds = [
-                'Chặng 1 • Tự luyện IOE Cơ bản',
-                'Chặng 2 • Thi chính thức Cấp Trường',
-                'Chặng 3 • Thi chính thức Cấp Quận/Huyện',
-                'Chặng 4 • Thi chính thức Cấp Thành phố & Quốc gia'
-            ];
-            let html = '';
-            rounds.forEach(function (rName, idx) {
-                const rNum = idx + 1;
-                const factor = Number(Math.pow(1.5, idx).toFixed(2));
-                html += '<div class="p-4 rounded-2xl border ' + (unlocked ? 'bg-[#FFFDF8] border-[#EBD8BC]' : 'bg-slate-50 border-slate-200') + ' flex flex-col justify-between gap-3">';
-                html += '<div class="space-y-1">';
-                html += '<div class="flex items-center justify-between gap-1 text-[11px] font-black"><span class="text-[#1D4ED8]">Độ khó ' + factor + 'x</span><span>' + (unlocked ? '🔓 Đang mở' : '🔒 VIP') + '</span></div>';
-                html += '<div class="font-heading font-black text-sm text-[#3B2414]">' + escapeHtml(rName) + '</div>';
-                html += '<div class="text-[11px] tc-muted">Format IOE • Từ vựng, Ngữ âm, Đọc hiểu</div>';
-                html += '</div>';
-                html += '<button type="button" onclick="launchArenaRound(\'ioe\', \'english\', ' + rNum + ', \'' + escapeHtml(rName) + '\')" class="w-full btn-arcade ' + (unlocked ? 'btn-3d-green' : 'bg-slate-200 text-slate-600 rounded-xl') + ' py-2 font-heading font-black text-xs">' + (unlocked ? '🌐 Bắt đầu chặng ' + rNum : '👑 Mở khóa VIP') + '</button>';
-                html += '</div>';
-            });
-            grid.innerHTML = html;
-        }
-
-        function renderTrangNguyenArena() {
-            const grid = document.getElementById('trangNguyenRoundsGrid');
-            if (!grid) return;
-            if (appState.grade > 5) {
-                grid.innerHTML = '<div class="col-span-full">' + renderUnderConstructionCard('Trạng Nguyên Tiếng Việt') + '</div>';
-                return;
-            }
-            const unlocked = hasArenaAccess('trangnguyen');
-            const stages = [
-                'Vòng 1 • Sơ khảo Tự luyện',
-                'Vòng 2 • Thi Hương (Cấp Trường)',
-                'Vòng 3 • Thi Hội (Cấp Tỉnh/Thành phố)',
-                'Vòng 4 • Thi Đình (Cấp Quốc gia)'
-            ];
-            let html = '';
-            stages.forEach(function (stName, idx) {
-                const rNum = idx + 1;
-                const factor = Number(Math.pow(1.5, idx).toFixed(2));
-                html += '<div class="p-4 rounded-2xl border ' + (unlocked ? 'bg-[#FFFDF8] border-[#EBD8BC]' : 'bg-slate-50 border-slate-200') + ' flex flex-col justify-between gap-3">';
-                html += '<div class="space-y-1">';
-                html += '<div class="flex items-center justify-between gap-1 text-[11px] font-black"><span class="text-[#D95D24]">Độ khó ' + factor + 'x</span><span>' + (unlocked ? '🔓 Đang mở' : '🔒 VIP') + '</span></div>';
-                html += '<div class="font-heading font-black text-sm text-[#3B2414]">' + escapeHtml(stName) + '</div>';
-                html += '<div class="text-[11px] tc-muted">Format Trạng Nguyên • Từ ngữ, Thành ngữ, Đọc hiểu</div>';
-                html += '</div>';
-                html += '<button type="button" onclick="launchArenaRound(\'trangnguyen\', \'vietnamese\', ' + rNum + ', \'' + escapeHtml(stName) + '\')" class="w-full btn-arcade ' + (unlocked ? 'btn-3d-orange' : 'bg-slate-200 text-slate-600 rounded-xl') + ' py-2 font-heading font-black text-xs">' + (unlocked ? '📖 Dự thi vòng ' + rNum : '👑 Mở khóa VIP') + '</button>';
-                html += '</div>';
-            });
-            grid.innerHTML = html;
-        }
-
         // =====================================================================
         // CỔNG BẮT BUỘC ĐĂNG NHẬP HỌC SINH & PHÒNG THI TỪNG CÂU
         // =====================================================================
@@ -2749,6 +2673,7 @@
                 const g = Number(grade || appState.grade);
                 const w = Number(weekNum || appState.classroomWeek);
                 const sub = subjectKey || appState.classroomSubject;
+                const quotaCount = getClassroomQuestionQuota(g);
                 appState.grade = g;
                 appState.classroomSubject = sub;
                 appState.classroomWeek = w;
@@ -2757,7 +2682,7 @@
                     subjectKey: sub,
                     fixedWeek: w,
                     maxWeek: w,
-                    totalCount: 20,
+                    totalCount: quotaCount,
                     difficultyFactor: 1,
                     formatTag: 'Luyện tập Tuần ' + w,
                     salt: w * 19
@@ -2766,7 +2691,7 @@
                     modeTag: 'LUYỆN TẬP TUẦN ' + w,
                     title: 'Lớp ' + g + ' • ' + (SUBJECT_META[sub] ? SUBJECT_META[sub].label : '') + ' • Tuần ' + w,
                     coveredLabel: '📚 Bám sát kiến thức Tuần ' + w,
-                    durationSeconds: 30 * 60,
+                    durationSeconds: (g <= 2 ? 25 : 35) * 60,
                     questions: questions,
                     navMeta: {
                         type: 'weekly',
@@ -2794,11 +2719,12 @@
 
             requireAuthBeforeAction(function () {
                 const coveredEnd = Math.max(1, Math.min(term.baseUnlockWeek, realWeek));
+                const quotaCount = getClassroomQuestionQuota(appState.grade);
                 const questions = buildBalancedUniqueQuestionSet({
                     grade: appState.grade,
                     subjectKey: appState.classroomSubject,
                     maxWeek: coveredEnd,
-                    totalCount: 30,
+                    totalCount: quotaCount,
                     difficultyFactor: 1.25,
                     formatTag: term.title + ' • Đề ' + examIndex,
                     salt: examIndex * 31 + term.baseUnlockWeek
@@ -2807,7 +2733,7 @@
                     modeTag: term.tag.toUpperCase(),
                     title: 'Lớp ' + appState.grade + ' • ' + term.title + ' • Đề số ' + examIndex,
                     coveredLabel: '📚 Bám sát chương trình đã học: Tuần 1–' + coveredEnd,
-                    durationSeconds: 45 * 60,
+                    durationSeconds: (appState.grade <= 2 ? 35 : 45) * 60,
                     questions: questions,
                     navMeta: {
                         type: 'periodic',
@@ -2831,7 +2757,13 @@
                 const resolvedTitle = roundTitle || stageInfo.title;
                 const factor = Number(Math.pow(1.5, Math.max(0, roundNum - 1)).toFixed(2));
                 const maxRounds = (ARENA_STAGE_CATALOG[arenaKey] || []).length || 4;
-                const examQuestionCount = arenaKey === 'violympic' ? 24 : 20;
+                const arenaQuotaByOrg = {
+                    violympic: appState.grade <= 2 ? 20 : 30,
+                    vioedu: appState.grade <= 2 ? 20 : 25,
+                    ioe: appState.grade <= 2 ? 20 : 30,
+                    trangnguyen: appState.grade <= 2 ? 20 : 25
+                };
+                const examQuestionCount = arenaQuotaByOrg[arenaKey] || 20;
                 const questions = buildBalancedUniqueQuestionSet({
                     grade: appState.grade,
                     subjectKey: subjectKey,
@@ -3323,12 +3255,13 @@
                 '<div class="font-heading font-black text-sm text-[#3B2414]">📚 Thống Kê Quy Mô Ngân Hàng Câu Hỏi &amp; Cấu Trúc Đề (Khối Lớp 1 – Lớp 5)</div>' +
                 '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">' +
                 '<div class="p-3 rounded-xl bg-white border border-[#EBD8BC]"><div class="tc-muted font-bold">Tổng quy mô Tiểu học (L1–L5)</div><div class="font-heading font-black text-lg text-[#D95D24]">20.300 câu chuẩn hóa</div></div>' +
-                '<div class="p-3 rounded-xl bg-white border border-[#EBD8BC]"><div class="tc-muted font-bold">Bài luyện tập Học trên lớp (L1–L5)</div><div class="font-heading font-black text-lg text-[#065F46]">20 câu / bài (4 mức độ)</div></div>' +
-                '<div class="p-3 rounded-xl bg-white border border-[#EBD8BC]"><div class="tc-muted font-bold">Kiểm tra Giữa kỳ, Cuối kỳ &amp; 45 phút</div><div class="font-heading font-black text-lg text-[#1D4ED8]">30 câu / đề (4 mức độ)</div></div>' +
+                '<div class="p-3 rounded-xl bg-white border border-[#EBD8BC]"><div class="tc-muted font-bold">Học trên lớp • Khối 1 – Khối 2</div><div class="font-heading font-black text-lg text-[#065F46]">Chốt 20 câu / bài &amp; đề</div></div>' +
+                '<div class="p-3 rounded-xl bg-white border border-[#EBD8BC]"><div class="tc-muted font-bold">Học trên lớp • Khối 3 – Khối 5</div><div class="font-heading font-black text-lg text-[#1D4ED8]">Chốt 30 câu / bài &amp; đề</div></div>' +
                 '</div>' +
                 '<div class="p-3 rounded-xl bg-white border border-[#EBD8BC] space-y-1">' +
-                '<div>• <strong>Bài luyện tập Học trên lớp (L1–L5):</strong> Cố định <strong>20 câu không trùng lặp 100%</strong> (6 Nhận biết • 6 Thông hiểu • 5 Vận dụng • 3 Vận dụng cao).</div>' +
-                '<div>• <strong>Bài kiểm tra Giữa kỳ, Cuối kỳ &amp; Kiểm tra 45 phút (L1–L5):</strong> Cố định <strong>30 câu không trùng lặp 100%</strong> (9 Nhận biết • 9 Thông hiểu • 7 Vận dụng • 5 Vận dụng cao), thời gian 45 phút, mở sớm trước 2 tuần.</div>' +
+                '<div>• <strong>Khối Lớp 1 – Lớp 2 (Học trên lớp):</strong> Mọi bài tập, luyện tập tuần, củng cố lý thuyết và bài kiểm tra định kỳ đều chốt cố định <strong>20 câu không trùng lặp 100%</strong> (6 Nhận biết • 6 Thông hiểu • 5 Vận dụng • 3 Vận dụng cao).</div>' +
+                '<div>• <strong>Khối Lớp 3 – Lớp 5 (Học trên lớp):</strong> Mọi bài tập, luyện tập tuần, củng cố lý thuyết và bài kiểm tra định kỳ đều chốt cố định <strong>30 câu không trùng lặp 100%</strong> (9 Nhận biết • 9 Thông hiểu • 7 Vận dụng • 5 Vận dụng cao), mở sớm trước 2 tuần.</div>' +
+                '<div>• <strong>Các đấu trường (Violympic, VioEdu, IOE, Trạng Nguyên TV):</strong> Độ khó vòng sau = 1,5x vòng trước, đủ 4 mức độ tiêu chí và bám sát chương trình đã học qua.</div>' +
                 '<div>• <strong>Khối 6 – Khối 12:</strong> Hiển thị trạng thái "Đang cập nhật nội dung".</div>' +
                 '</div>';
         }
