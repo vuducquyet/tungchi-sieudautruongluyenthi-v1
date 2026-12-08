@@ -467,7 +467,7 @@
                     </div>
                     <label class="inline-flex items-center gap-1.5 text-xs font-bold text-[#5E402B] cursor-pointer">
                         <input type="checkbox" id="searchAllGradesChk" checked onchange="searchClassroomLessons(document.getElementById('classroomLessonSearchInput').value)" class="rounded">
-                        <span>Tìm trên cả 11 khối (L1–L11)</span>
+                        <span>Tìm trên cả 3 khối (L1–L3)</span>
                     </label>
                 </div>
                 <div id="classroomLessonSearchResults" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-1"></div>
@@ -1157,7 +1157,7 @@
 
         function isSupportedGradeLevel(g) {
             const n = Number(g);
-            return n >= 1 && n <= 11;
+            return n >= 1 && n <= 3;
         }
 
         function getClassroomQuestionQuota(grade) {
@@ -1784,26 +1784,36 @@
             });
             const merged = Object.keys(map).map(function (k) { return map[k]; });
             safeStorage.setItem(STORAGE_KEYS.STUDENTS_DB, JSON.stringify(merged));
-            if (appState.currentUser && map[appState.currentUser.username]) {
-                appState.currentUser = map[appState.currentUser.username];
-                safeStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(appState.currentUser));
-            }
             return merged;
         }
 
         function loadExamHistoryDB() {
-            const primary = safeParseJSON(safeStorage.getItem(STORAGE_KEYS.EXAM_HISTORY), []);
+            const primary = safeParseJSON(safeStorage.getItem(STORAGE_KEYS.EXAM_HISTORY), null);
+            if (Array.isArray(primary)) return primary;
             const backup = safeParseJSON(safeStorage.getItem(STORAGE_KEYS.EXAM_HISTORY_BACKUP), []);
+            return Array.isArray(backup) ? backup : [];
+        }
+
+        function appendProtectedCrmLogs(logsOrItem) {
+            const existing = safeParseJSON(safeStorage.getItem(STORAGE_KEYS.CRM_LOGS), []);
             const map = {};
-            (Array.isArray(backup) ? backup : []).forEach(function (r) {
-                if (r && r.recordId) map[r.recordId] = r;
+            (Array.isArray(existing) ? existing : []).forEach(function (item, idx) {
+                if (!item || typeof item !== 'object') return;
+                const cid = item.crmId || ((item.username || 'guest') + '_' + (item.createdAt || idx));
+                map[cid] = Object.assign({}, item, { crmId: cid });
             });
-            (Array.isArray(primary) ? primary : []).forEach(function (r) {
-                if (r && r.recordId) map[r.recordId] = r;
+            const incoming = Array.isArray(logsOrItem) ? logsOrItem : [logsOrItem];
+            incoming.forEach(function (item, idx) {
+                if (!item || typeof item !== 'object') return;
+                const cid = item.crmId || ((item.username || 'guest') + '_' + (item.createdAt || (Date.now() + idx)));
+                map[cid] = Object.assign({}, item, { crmId: cid });
             });
-            return Object.keys(map)
+            const merged = Object.keys(map)
                 .map(function (k) { return map[k]; })
-                .sort(function (a, b) { return Number(b.createdAt || 0) - Number(a.createdAt || 0); });
+                .sort(function (a, b) { return Number(b.createdAt || 0) - Number(a.createdAt || 0); })
+                .slice(0, 300);
+            safeStorage.setItem(STORAGE_KEYS.CRM_LOGS, JSON.stringify(merged));
+            return merged;
         }
 
         function appendProtectedExamHistory(recordsOrItem) {
@@ -3591,7 +3601,12 @@
             }
             const matches = [];
             const startG = allGrades ? 1 : Number(appState.grade || 3);
-            const endG = allGrades ? 11 : Number(appState.grade || 3);
+            const endG = allGrades ? 3 : Number(appState.grade || 3);
+            if (!isSupportedGradeLevel(startG) && !allGrades) {
+                resBox.innerHTML = '<div class="col-span-full text-xs tc-muted p-2">Khối Lớp ' + startG + ' đang cập nhật nội dung.</div>';
+                showEl(resBox);
+                return;
+            }
             for (let g = startG; g <= endG; g++) {
                 ['english', 'math_en', 'math_vn', 'vietnamese'].forEach(function (sub) {
                     const topics = (GRADE_CURRICULUM_TOPICS[g] && GRADE_CURRICULUM_TOPICS[g][sub]) || [];
@@ -3968,9 +3983,21 @@
             const box = document.getElementById('adminCrmListContainer');
             if (!box) return;
             const db = loadStudentsDB();
-            box.innerHTML = db.length
-                ? db.map(function (u) { return '<div class="p-3 rounded-xl bg-white border border-[#EBD8BC] text-xs"><strong>' + escapeHtml(getStudentDisplayName(u)) + '</strong> • Lớp ' + getStudentGradeNumber(u) + ' • SĐT: ' + escapeHtml(u.phone || 'Chưa có') + '</div>'; }).join('')
-                : '<div class="p-3 rounded-xl bg-[#FFF8EC] border border-[#EBD8BC] text-xs tc-muted">Chưa có dữ liệu học viên trong CRM.</div>';
+            const logs = safeParseJSON(safeStorage.getItem(STORAGE_KEYS.CRM_LOGS), []);
+            let html = '';
+            if (db.length) {
+                html += db.map(function (u) {
+                    const isVip = Number(u.vipUntil || 0) > Date.now() || u.accountTier === 'vip';
+                    return '<div class="p-3 rounded-xl bg-white border border-[#EBD8BC] flex flex-wrap items-center justify-between gap-2 text-xs"><div><strong>' + escapeHtml(getStudentDisplayName(u)) + '</strong> (@' + escapeHtml(u.username) + ') • Lớp ' + getStudentGradeNumber(u) + ' • SĐT: ' + escapeHtml(u.phone || 'Chưa có') + '</div><span class="px-2 py-0.5 rounded-full ' + (isVip ? 'bg-amber-100 text-amber-900 font-black' : 'bg-slate-100 text-slate-700 font-bold') + '">' + (isVip ? '👑 VIP' : 'Cơ bản') + '</span></div>';
+                }).join('');
+            }
+            if (Array.isArray(logs) && logs.length) {
+                html += '<div class="pt-2 font-heading font-black text-xs text-[#3B2414]">📌 Sự kiện chăm sóc &amp; hoạt động gần đây (' + logs.length + '):</div>';
+                html += logs.slice(0, 25).map(function (lg) {
+                    return '<div class="p-2.5 rounded-xl bg-[#FFF8EC] border border-[#EBD8BC] text-xs flex items-center justify-between gap-2"><span><strong>' + escapeHtml(lg.fullName || lg.username || 'Học sinh') + '</strong>: ' + escapeHtml(lg.note || lg.action || 'Tương tác hệ thống') + '</span><span class="tc-muted shrink-0">' + new Date(lg.createdAt || Date.now()).toLocaleString('vi-VN') + '</span></div>';
+                }).join('');
+            }
+            box.innerHTML = html || '<div class="p-3 rounded-xl bg-[#FFF8EC] border border-[#EBD8BC] text-xs tc-muted">Chưa có dữ liệu học viên trong CRM.</div>';
         }
 
         function copyDefaultPasswordText() {
@@ -4027,6 +4054,8 @@
 
         const SyncService = {
             isSyncing: false,
+            lastSyncedStudentsCount: 0,
+            lastSyncError: '',
             buildStudentPayload: function (u) {
                 const clean = sanitizeStudentRecord(u) || {};
                 const vipUntilNum = Number(clean.vipUntil || 0);
@@ -4079,14 +4108,51 @@
             },
             enqueueEvent: function (eventType, payload, immediateFlag) {
                 const queue = safeParseJSON(safeStorage.getItem(STORAGE_KEYS.SYNC_QUEUE), []);
+                const itemPayload = payload || {};
                 queue.push({
                     eventType: eventType,
-                    payload: payload || {},
+                    payload: itemPayload,
                     immediate: Boolean(immediateFlag),
                     timestamp: Date.now()
                 });
                 safeStorage.setItem(STORAGE_KEYS.SYNC_QUEUE, JSON.stringify(queue.slice(-200)));
+                if (itemPayload.username || itemPayload.fullName) {
+                    appendProtectedCrmLogs({
+                        crmId: (itemPayload.username || 'guest') + '_' + eventType + '_' + Date.now(),
+                        username: itemPayload.username || 'guest',
+                        fullName: itemPayload.fullName || itemPayload.username || 'Học sinh',
+                        action: eventType,
+                        note: eventType + (itemPayload.title ? (' • ' + itemPayload.title) : ''),
+                        createdAt: Date.now()
+                    });
+                }
                 this.flushQueueSilent();
+            },
+            applyRemoteReconciliationPayload: function (data) {
+                if (!data || typeof data !== 'object') return 0;
+                const remoteStudents = Array.isArray(data.students) ? data.students : (Array.isArray(data.accounts) ? data.accounts : []);
+                if (remoteStudents.length > 0) {
+                    saveStudentsDB(remoteStudents);
+                }
+                const remoteHistory = Array.isArray(data.activities) ? data.activities : (Array.isArray(data.examHistory) ? data.examHistory : []);
+                if (remoteHistory.length > 0) {
+                    appendProtectedExamHistory(remoteHistory);
+                }
+                const remoteCrm = Array.isArray(data.crm) ? data.crm : (Array.isArray(data.crmLogs) ? data.crmLogs : []);
+                if (remoteCrm.length > 0) {
+                    appendProtectedCrmLogs(remoteCrm);
+                }
+                const remoteOrders = Array.isArray(data.courseOrders) ? data.courseOrders : [];
+                if (remoteOrders.length > 0) {
+                    const localOrders = loadCourseOrdersDB();
+                    const orderMap = {};
+                    localOrders.forEach(function (o, i) { orderMap[o.orderId || ((o.username || 'g') + '_' + i)] = o; });
+                    remoteOrders.forEach(function (o, i) { orderMap[o.orderId || ((o.username || 'g') + '_r_' + i)] = o; });
+                    safeStorage.setItem(STORAGE_KEYS.COURSE_ORDERS, JSON.stringify(Object.keys(orderMap).map(function (k) { return orderMap[k]; }).slice(0, 200)));
+                }
+                const totalStudents = loadStudentsDB().length;
+                this.lastSyncedStudentsCount = totalStudents;
+                return totalStudents;
             },
             pullRemoteReconciliation: async function (apiUrl) {
                 const cleanUrl = String(apiUrl || '').trim();
@@ -4095,7 +4161,7 @@
                 try {
                     const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
                     if (controller) {
-                        timeoutId = setTimeout(function () { controller.abort(); }, 9000);
+                        timeoutId = setTimeout(function () { controller.abort(); }, 10000);
                     }
                     const sep = cleanUrl.indexOf('?') === -1 ? '?' : '&';
                     const getUrl = cleanUrl + sep + 'action=pull&source=TUNGCHI_ENGLISH_V1&_ts=' + Date.now();
@@ -4104,30 +4170,13 @@
                         signal: controller ? controller.signal : undefined
                     });
                     if (timeoutId) clearTimeout(timeoutId);
-                    if (!resp || !resp.ok) return { ok: false, reason: 'GET_HTTP_ERROR' };
+                    if (!resp || !resp.ok) return { ok: false, reason: 'GET_HTTP_' + (resp ? resp.status : 'ERR') };
                     const data = await resp.json();
-                    if (data && typeof data === 'object') {
-                        const remoteStudents = Array.isArray(data.students) ? data.students : (Array.isArray(data.accounts) ? data.accounts : []);
-                        if (remoteStudents.length > 0) {
-                            saveStudentsDB(remoteStudents);
-                        }
-                        const remoteHistory = Array.isArray(data.examHistory) ? data.examHistory : (Array.isArray(data.activities) ? data.activities : []);
-                        if (remoteHistory.length > 0) {
-                            appendProtectedExamHistory(remoteHistory);
-                        }
-                        const remoteOrders = Array.isArray(data.courseOrders) ? data.courseOrders : [];
-                        if (remoteOrders.length > 0) {
-                            const localOrders = loadCourseOrdersDB();
-                            const orderMap = {};
-                            localOrders.forEach(function (o, i) { orderMap[o.orderId || ((o.username || 'g') + '_' + i)] = o; });
-                            remoteOrders.forEach(function (o, i) { orderMap[o.orderId || ((o.username || 'g') + '_r_' + i)] = o; });
-                            safeStorage.setItem(STORAGE_KEYS.COURSE_ORDERS, JSON.stringify(Object.keys(orderMap).map(function (k) { return orderMap[k]; }).slice(0, 200)));
-                        }
-                    }
-                    return { ok: true };
+                    const count = this.applyRemoteReconciliationPayload(data);
+                    return { ok: true, studentsCount: count };
                 } catch (err) {
                     if (timeoutId) clearTimeout(timeoutId);
-                    return { ok: false, reason: 'GET_OFFLINE' };
+                    return { ok: false, reason: 'GET_NETWORK_ERROR' };
                 }
             },
             flushQueueSilent: async function () {
@@ -4136,12 +4185,14 @@
                 if (!cfg.apiUrl) return { ok: false, reason: 'NO_URL' };
                 if (this.isSyncing) return { ok: false, reason: 'BUSY' };
                 this.isSyncing = true;
+                this.lastSyncError = '';
                 const queue = safeParseJSON(safeStorage.getItem(STORAGE_KEYS.SYNC_QUEUE), []);
                 let timeoutId = null;
+                let postSucceeded = false;
                 try {
                     const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
                     if (controller) {
-                        timeoutId = setTimeout(function () { controller.abort(); }, 9000);
+                        timeoutId = setTimeout(function () { controller.abort(); }, 10000);
                     }
                     const resp = await fetch(cfg.apiUrl, {
                         method: 'POST',
@@ -4156,37 +4207,39 @@
                             }),
                             courseOrdersSnapshot: loadCourseOrdersDB().slice(0, 200),
                             examHistorySnapshot: loadExamHistoryDB().slice(0, 300),
+                            crmSnapshot: safeParseJSON(safeStorage.getItem(STORAGE_KEYS.CRM_LOGS), []).slice(0, 200),
                             passwordResetsSnapshot: safeParseJSON(safeStorage.getItem(STORAGE_KEYS.PASSWORD_RESETS), []).slice(0, 50)
                         }),
                         signal: controller ? controller.signal : undefined
                     });
                     if (timeoutId) clearTimeout(timeoutId);
                     if (resp && resp.ok) {
+                        postSucceeded = true;
                         try {
                             const data = await resp.json();
-                            const remoteStudents = data && (Array.isArray(data.students) ? data.students : (Array.isArray(data.accounts) ? data.accounts : []));
-                            if (remoteStudents && remoteStudents.length > 0) {
-                                saveStudentsDB(remoteStudents);
-                            }
-                            const remoteHistory = data && (Array.isArray(data.examHistory) ? data.examHistory : (Array.isArray(data.activities) ? data.activities : []));
-                            if (remoteHistory && remoteHistory.length > 0) {
-                                appendProtectedExamHistory(remoteHistory);
-                            }
+                            this.applyRemoteReconciliationPayload(data);
                         } catch (parseErr) {}
-                        await this.pullRemoteReconciliation(cfg.apiUrl);
                         safeStorage.setItem(STORAGE_KEYS.SYNC_QUEUE, JSON.stringify([]));
+                    }
+                } catch (err) {
+                    if (timeoutId) clearTimeout(timeoutId);
+                    this.lastSyncError = 'Không gửi được POST tới /exec';
+                }
+
+                try {
+                    const getRes = await this.pullRemoteReconciliation(cfg.apiUrl);
+                    if (postSucceeded || getRes.ok) {
                         const updatedCfg = this.getConfig();
                         updatedCfg.lastSyncAt = Date.now();
                         safeStorage.setItem(STORAGE_KEYS.SHEETS_CFG, JSON.stringify(updatedCfg));
+                        this.lastSyncedStudentsCount = loadStudentsDB().length;
+                        this.lastSyncError = '';
                         updateStudentHeaderUI();
                         updateDictionaryLockState();
-                        return { ok: true };
+                        return { ok: true, studentsCount: this.lastSyncedStudentsCount };
                     }
-                    const getFallback = await this.pullRemoteReconciliation(cfg.apiUrl);
-                    return getFallback.ok ? { ok: true } : { ok: false, reason: 'HTTP_ERROR' };
-                } catch (err) {
-                    if (timeoutId) clearTimeout(timeoutId);
-                    return { ok: false, reason: 'NETWORK_OFFLINE' };
+                    this.lastSyncError = getRes.reason || 'NETWORK_OFFLINE';
+                    return { ok: false, reason: this.lastSyncError };
                 } finally {
                     this.isSyncing = false;
                 }
@@ -4197,39 +4250,53 @@
             const cfg = SyncService.getConfig();
             const inp = document.getElementById('googleSheetsApiUrlInput');
             const statusEl = document.getElementById('googleSheetsSavedStatus');
-            if (inp && cfg.apiUrl) {
+            if (inp && cfg.apiUrl && !inp.value.trim()) {
                 inp.value = cfg.apiUrl;
             }
             if (statusEl) {
                 const queueLen = safeParseJSON(safeStorage.getItem(STORAGE_KEYS.SYNC_QUEUE), []).length;
-                statusEl.textContent = cfg.apiUrl
-                    ? '✅ Đã lưu cố định URL kết nối: ' + cfg.apiUrl + ' • Hàng đợi chờ đồng bộ: ' + queueLen + ' bản ghi' + (cfg.lastSyncAt ? ' • Đồng bộ gần nhất: ' + new Date(cfg.lastSyncAt).toLocaleString('vi-VN') : '')
-                    : 'ℹ️ Chưa cấu hình URL Google Apps Script. Dữ liệu vẫn được bảo vệ an toàn đa tầng trên thiết bị.';
+                const totalAccounts = loadStudentsDB().length;
+                if (!cfg.apiUrl) {
+                    statusEl.className = 'font-bold text-amber-800';
+                    statusEl.textContent = 'ℹ️ Chưa cấu hình URL Google Apps Script (/exec). Dữ liệu vẫn được bảo vệ an toàn đa tầng trên thiết bị.';
+                } else if (SyncService.lastSyncError) {
+                    statusEl.className = 'font-bold text-red-700';
+                    statusEl.textContent = '⚠️ Lỗi đồng bộ (' + SyncService.lastSyncError + ') • URL: ' + cfg.apiUrl + ' • Hàng đợi chờ gửi: ' + queueLen + ' bản ghi.';
+                } else {
+                    statusEl.className = 'font-bold text-[#065F46]';
+                    statusEl.textContent = '✅ Đồng bộ 2 chiều sẵn sàng • URL: ' + cfg.apiUrl + ' • Tài khoản đã đối soát: ' + totalAccounts + ' • Hàng đợi: ' + queueLen + (cfg.lastSyncAt ? ' • Đồng bộ gần nhất: ' + new Date(cfg.lastSyncAt).toLocaleString('vi-VN') : '');
+                }
             }
         }
 
         function saveGoogleSheetsConfig() {
             const inp = document.getElementById('googleSheetsApiUrlInput');
-            const url = inp ? inp.value.trim() : '';
-            if (!url) {
+            const typedUrl = inp ? inp.value.trim() : '';
+            const existingCfg = SyncService.getConfig();
+            const effectiveUrl = typedUrl || existingCfg.apiUrl || '';
+            if (!effectiveUrl) {
                 showAlert('Thiếu đường dẫn URL', 'Vui lòng dán đường dẫn Web App Google Apps Script (/exec) trước khi lưu.', 'fas fa-exclamation-triangle');
                 return;
             }
-            SyncService.saveConfig(url);
+            SyncService.saveConfig(effectiveUrl);
+            if (inp && !inp.value.trim()) inp.value = effectiveUrl;
             renderAdminSheetsSection();
-            showAlert('Đã lưu cấu hình Google Sheets', 'Đường dẫn đồng bộ 2 chiều đã được lưu cố định đa tầng và bảo toàn qua các lần tải lại hoặc cập nhật.', 'fas fa-check-circle');
+            showAlert('Đã lưu cố định URL Google Sheets', 'Đường dẫn đồng bộ 2 chiều (/exec) đã được lưu cố định đa tầng và không bao giờ bị ghi đè rỗng.', 'fas fa-check-circle');
         }
 
         async function testGoogleSheetsConnection() {
             const btn = document.getElementById('syncNowTriggerBtn');
             const inp = document.getElementById('googleSheetsApiUrlInput');
             const typedUrl = inp ? inp.value.trim() : '';
-            if (typedUrl) {
-                SyncService.saveConfig(typedUrl);
+            const existingCfg = SyncService.getConfig();
+            const effectiveUrl = typedUrl || existingCfg.apiUrl || '';
+            if (effectiveUrl) {
+                SyncService.saveConfig(effectiveUrl);
+                if (inp && !inp.value.trim()) inp.value = effectiveUrl;
             }
             if (btn) {
                 btn.disabled = true;
-                btn.textContent = '⏳ Đang đồng bộ...';
+                btn.textContent = '⏳ Đang đồng bộ 2 chiều...';
             }
             try {
                 const res = await SyncService.flushQueueSilent();
@@ -4238,12 +4305,18 @@
                 } else {
                     renderAdminSheetsSection();
                 }
+                if (appState.activeTab === 'history') {
+                    renderHistoryAndLeaderboard();
+                }
                 if (res.ok) {
-                    showAlert('Đồng bộ thành công!', 'Dữ liệu tài khoản, mật khẩu mã hóa, hoạt động & CRM đã được đối soát 2 chiều an toàn với Google Sheets (/exec).', 'fas fa-sync-alt');
+                    const count = Number(res.studentsCount || loadStudentsDB().length);
+                    showAlert('Đồng bộ 2 chiều thành công!', 'Đã đẩy dữ liệu lên /exec và kéo đối soát thành công ' + count + ' tài khoản học sinh (giữ nguyên mật khẩu & phân quyền VIP/Từ điển), hoạt động và CRM.', 'fas fa-sync-alt');
                 } else if (res.reason === 'SYNC_LOCKED') {
                     showAlert('Đồng bộ đang tạm khóa', 'Vui lòng bấm mở khóa đồng bộ trước khi thực hiện đồng bộ với Google Sheets.', 'fas fa-lock');
+                } else if (res.reason === 'NO_URL') {
+                    showAlert('Chưa nhập URL /exec', 'Vui lòng nhập đường dẫn Web App Google Apps Script (/exec) rồi bấm Lưu cố định URL.', 'fas fa-exclamation-triangle');
                 } else {
-                    showAlert('Đã lưu vào hàng đợi an toàn', 'Chưa kết nối được máy chủ Google Sheets (hoặc chưa nhập URL /exec). Toàn bộ dữ liệu đã được giữ nguyên vẹn và sẽ tự động gửi bù khi có mạng.', 'fas fa-shield-alt');
+                    showAlert('Chưa kết nối được máy chủ /exec', 'Hệ thống đã giữ nguyên toàn bộ dữ liệu trong hàng đợi an toàn (' + res.reason + ') và sẽ tự động đồng bộ lại khi kết nối ổn định.', 'fas fa-shield-alt');
                 }
             } finally {
                 if (btn) {
@@ -4285,20 +4358,18 @@
             const hsg1000Stats = getAdvancedHsg1000BankStats();
             const totalHardAll = hardStats.math_vn.total + hardStats.math_en.total + hardStats.vietnamese.total + hardStats.english.total;
             box.innerHTML =
-                '<div class="font-heading font-black text-sm text-[#3B2414]">📚 Thống Kê Quy Mô Ngân Hàng Câu Hỏi &amp; Cấu Trúc Đề (Khối Lớp 1 – Lớp 11)</div>' +
+                '<div class="font-heading font-black text-sm text-[#3B2414]">📚 Thống Kê Quy Mô Ngân Hàng Câu Hỏi &amp; Cấu Trúc Đề (Khối Lớp 1 – Lớp 3)</div>' +
                 '<div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">' +
-                '<div class="p-3 rounded-xl bg-white border border-[#EBD8BC]"><div class="tc-muted font-bold">Các khối đã mở hoàn chỉnh</div><div class="font-heading font-black text-base text-[#D95D24]">Lớp 1 – Lớp 11 (35 tuần)</div></div>' +
+                '<div class="p-3 rounded-xl bg-white border border-[#EBD8BC]"><div class="tc-muted font-bold">Các khối đã mở hoàn chỉnh</div><div class="font-heading font-black text-base text-[#D95D24]">Lớp 1 – Lớp 3 (35 tuần)</div></div>' +
                 '<div class="p-3 rounded-xl bg-white border border-[#EBD8BC]"><div class="tc-muted font-bold">Kho Nâng cao HSG &amp; Thi</div><div class="font-heading font-black text-base text-[#059669]">' + hsg1000Stats.totalAll + ' câu (500 cũ + 500 mới)</div></div>' +
                 '<div class="p-3 rounded-xl bg-white border border-[#EBD8BC]"><div class="tc-muted font-bold">Kho câu hỏi khó Mức 4 &amp; Mức 5</div><div class="font-heading font-black text-base text-[#7E22CE]">+' + totalHardAll + ' câu (500 câu/môn)</div></div>' +
-                '<div class="p-3 rounded-xl bg-white border border-[#EBD8BC]"><div class="tc-muted font-bold">Học trên lớp • Khối 1 – Khối 11</div><div class="font-heading font-black text-base text-[#1D4ED8]">20 – 40 câu / bài &amp; đề</div></div>' +
+                '<div class="p-3 rounded-xl bg-white border border-[#EBD8BC]"><div class="tc-muted font-bold">Học trên lớp • Khối 1 – Khối 3</div><div class="font-heading font-black text-base text-[#1D4ED8]">20 câu / bài &amp; đề</div></div>' +
                 '</div>' +
                 '<div class="p-3 rounded-xl bg-white border border-[#EBD8BC] space-y-1">' +
-                '<div>• <strong>Kho 1.000 câu hỏi Nâng cao HSG &amp; Thi đấu (500 câu phục hồi + 500 câu bổ sung):</strong> Tổng <strong>' + hsg1000Stats.totalAll + ' câu</strong> (' + hsg1000Stats.totalLv4 + ' câu Mức 4 + ' + hsg1000Stats.totalLv5 + ' câu Mức 5), phân đều <strong>' + hsg1000Stats.bySubject.math_vn.total + ' câu/môn</strong> cho Toán Việt, Toán Tiếng Anh, Tiếng Việt và Tiếng Anh, kết nối trực tiếp vào module <em>Nâng cao • Học sinh giỏi</em> và <em>các bài thi / vòng thi</em>.</div>' +
-                '<div>• <strong>Kho câu hỏi khó nâng cấp (Mức 4 &amp; Mức 5):</strong> Toán Việt: <strong>' + hardStats.math_vn.total + ' câu</strong> (' + hardStats.math_vn.level4 + ' Mức 4 + ' + hardStats.math_vn.level5 + ' Mức 5) • Toán Tiếng Anh: <strong>' + hardStats.math_en.total + ' câu</strong> (' + hardStats.math_en.level4 + ' Mức 4 + ' + hardStats.math_en.level5 + ' Mức 5) • Tiếng Việt: <strong>' + hardStats.vietnamese.total + ' câu</strong> (' + hardStats.vietnamese.level4 + ' Mức 4 + ' + hardStats.vietnamese.level5 + ' Mức 5) • Tiếng Anh: <strong>' + hardStats.english.total + ' câu</strong> (' + hardStats.english.level4 + ' Mức 4 + ' + hardStats.english.level5 + ' Mức 5).</div>' +
-                '<div>• <strong>Quy tắc mặc định cố định cho tất cả các vòng thi (Mọi cuộc thi, mọi cấp &amp; mọi khối lớp):</strong> 100% câu hỏi trong các vòng thi đấu trường chỉ dùng <strong>Mức 4 (Vận dụng cao)</strong> và <strong>Mức 5 (Chuyên sâu / HSG)</strong> (đã lưu cờ chuẩn hóa <code class="px-1 py-0.5 rounded bg-[#FFF8EC] border">ARENA_LEVEL45_ONLY_ALL_GRADES = true</code> để tự động áp dụng cho cả các khối lớp cập nhật bổ sung về sau).</div>' +
-                '<div>• <strong>Module Nâng cao • Học sinh giỏi (HSG):</strong> Tập hợp các dạng bài suy luận hóc búa đặc trưng của các cuộc thi HSG &amp; đấu trường trí tuệ Việt Nam, giới hạn chặt chẽ trong phạm vi chương trình đã học qua.</div>' +
+                '<div>• <strong>Kho 1.000 câu hỏi Nâng cao HSG &amp; Thi đấu:</strong> Tổng <strong>' + hsg1000Stats.totalAll + ' câu</strong> (' + hsg1000Stats.totalLv4 + ' câu Mức 4 + ' + hsg1000Stats.totalLv5 + ' câu Mức 5), phân đều <strong>' + hsg1000Stats.bySubject.math_vn.total + ' câu/môn</strong> cho Toán Việt, Toán Tiếng Anh, Tiếng Việt và Tiếng Anh.</div>' +
+                '<div>• <strong>Kho câu hỏi khó nâng cấp (Mức 4 &amp; Mức 5):</strong> Toán Việt: <strong>' + hardStats.math_vn.total + ' câu</strong> • Toán Tiếng Anh: <strong>' + hardStats.math_en.total + ' câu</strong> • Tiếng Việt: <strong>' + hardStats.vietnamese.total + ' câu</strong> • Tiếng Anh: <strong>' + hardStats.english.total + ' câu</strong>.</div>' +
                 '<div>• <strong>Chống trùng lặp liên bài (tc_used_questions_v1):</strong> Hệ thống tự động loại trừ câu đã giao ở các bài luyện tập và bài thi trước đó. <button type="button" onclick="resetUsedQuestionHistory()" class="btn-arcade ml-2 px-2.5 py-1 rounded-lg bg-[#FEF3C7] border border-[#F59E0B] text-[#92400E] font-heading font-black text-[11px]">🔄 Làm mới lịch sử câu hỏi đã dùng</button></div>' +
-                '<div>• <strong>Khối 12:</strong> Hiển thị trạng thái "Đang cập nhật nội dung".</div>' +
+                '<div>• <strong>Khối 4 – Khối 12:</strong> Hiển thị trạng thái "Đang cập nhật nội dung".</div>' +
                 '</div>';
         }
 
@@ -5021,19 +5092,32 @@
                         if (!document.hidden) {
                             try {
                                 SyncService.flushQueueSilent().then(function (r) {
-                                    if (r && r.ok && appState.adminAuthenticated) renderAdminAllSections();
+                                    if (r && r.ok) {
+                                        if (appState.adminAuthenticated) renderAdminAllSections();
+                                        if (appState.activeTab === 'history') renderHistoryAndLeaderboard();
+                                    }
                                 });
                             } catch (err) {}
                         }
                     });
                     window.addEventListener('focus', function () {
-                        try { SyncService.flushQueueSilent(); } catch (err) {}
+                        try {
+                            SyncService.flushQueueSilent().then(function (r) {
+                                if (r && r.ok) {
+                                    if (appState.adminAuthenticated) renderAdminAllSections();
+                                    if (appState.activeTab === 'history') renderHistoryAndLeaderboard();
+                                }
+                            });
+                        } catch (err) {}
                     });
                     setInterval(function () {
                         if (!document.hidden && navigator.onLine !== false) {
                             try {
                                 SyncService.flushQueueSilent().then(function (r) {
-                                    if (r && r.ok && appState.adminAuthenticated) renderAdminAllSections();
+                                    if (r && r.ok) {
+                                        if (appState.adminAuthenticated) renderAdminAllSections();
+                                        if (appState.activeTab === 'history') renderHistoryAndLeaderboard();
+                                    }
                                 });
                             } catch (err) {}
                         }
