@@ -1720,20 +1720,49 @@
             const uname = String(raw.username).trim().toLowerCase();
             if (!uname) return null;
             const fName = getStudentDisplayName(raw);
+            const vipUntilNum = Number(raw.vipUntil || 0);
+            const isVipFlag = Boolean(raw.isVip === true || raw.accountTier === 'vip' || vipUntilNum > Date.now());
+            const unlockedExamsObj = raw.unlockedExams && typeof raw.unlockedExams === 'object' ? Object.assign({}, raw.unlockedExams) : {};
+            const manualDictFlag = Boolean(raw.manualExamDictAllowed === true || unlockedExamsObj.manualExamDictAllowed === true || unlockedExamsObj.dictionaryDuringExam === true);
+            if (manualDictFlag) {
+                unlockedExamsObj.manualExamDictAllowed = true;
+                unlockedExamsObj.dictionaryDuringExam = true;
+            }
             return Object.assign({}, raw, {
                 username: uname,
                 fullName: fName,
                 displayName: fName,
+                email: String(raw.email || '').trim(),
                 grade: getStudentGradeNumber(raw),
-                accountTier: raw.accountTier || 'free',
-                vipUntil: Number(raw.vipUntil || 0),
+                password: raw.password !== undefined ? String(raw.password) : undefined,
+                passwordHash: raw.passwordHash || raw.passHash || '',
+                passHash: raw.passHash || raw.passwordHash || '',
+                accountTier: isVipFlag ? 'vip' : 'free',
+                isVip: isVipFlag,
+                vipUntil: vipUntilNum,
                 unlockedArenas: raw.unlockedArenas && typeof raw.unlockedArenas === 'object' ? raw.unlockedArenas : {},
-                unlockedExams: raw.unlockedExams && typeof raw.unlockedExams === 'object' ? raw.unlockedExams : {}
+                unlockedExams: unlockedExamsObj,
+                manualExamDictAllowed: manualDictFlag,
+                updatedAt: Number(raw.updatedAt || Date.now())
             });
         }
 
         function mergeProtectedUserRecord(existing, incoming) {
-            return sanitizeStudentRecord(Object.assign({}, existing || {}, incoming || {}));
+            const base = sanitizeStudentRecord(existing) || {};
+            const next = sanitizeStudentRecord(incoming) || {};
+            const baseTs = Number(base.updatedAt || 0);
+            const nextTs = Number(next.updatedAt || 0);
+            const primary = nextTs >= baseTs ? Object.assign({}, base, next) : Object.assign({}, next, base);
+            const secondary = nextTs >= baseTs ? base : next;
+            if (!primary.password && secondary.password) primary.password = secondary.password;
+            if (!primary.passwordHash && secondary.passwordHash) primary.passwordHash = secondary.passwordHash;
+            if (!primary.passHash && secondary.passHash) primary.passHash = secondary.passHash;
+            if (!primary.phone && secondary.phone) primary.phone = secondary.phone;
+            if (!primary.email && secondary.email) primary.email = secondary.email;
+            primary.unlockedArenas = Object.assign({}, secondary.unlockedArenas || {}, primary.unlockedArenas || {});
+            primary.unlockedExams = Object.assign({}, secondary.unlockedExams || {}, primary.unlockedExams || {});
+            primary.updatedAt = Math.max(baseTs, nextTs, Date.now());
+            return sanitizeStudentRecord(primary);
         }
 
         function loadStudentsDB() {
@@ -1751,7 +1780,7 @@
             (Array.isArray(updates) ? updates : []).forEach(function (item) {
                 const clean = sanitizeStudentRecord(item);
                 if (!clean) return;
-                map[clean.username] = map[clean.username] ? Object.assign({}, map[clean.username], clean) : clean;
+                map[clean.username] = map[clean.username] ? mergeProtectedUserRecord(map[clean.username], clean) : clean;
             });
             const merged = Object.keys(map).map(function (k) { return map[k]; });
             safeStorage.setItem(STORAGE_KEYS.STUDENTS_DB, JSON.stringify(merged));
@@ -2192,16 +2221,17 @@
             const nextVal = !(target.unlockedExams.dictionaryDuringExam === true || target.unlockedExams.manualExamDictAllowed === true);
             target.unlockedExams.dictionaryDuringExam = nextVal;
             target.unlockedExams.manualExamDictAllowed = nextVal;
+            target.manualExamDictAllowed = nextVal;
             if (nextVal) {
                 target.unlockedExams.dictionaryAccess = true;
             }
             target.updatedAt = Date.now();
             saveStudentsDB([target]);
             if (appState.currentUser && appState.currentUser.username === target.username) {
-                appState.currentUser = Object.assign({}, appState.currentUser, { unlockedExams: Object.assign({}, target.unlockedExams), updatedAt: target.updatedAt });
+                appState.currentUser = Object.assign({}, appState.currentUser, { manualExamDictAllowed: nextVal, unlockedExams: Object.assign({}, target.unlockedExams), updatedAt: target.updatedAt });
                 safeStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(appState.currentUser));
             }
-            SyncService.enqueueEvent('ADMIN_UPDATE_EXAM_DICTIONARY_MANUAL', { username: target.username, dictionaryDuringExam: nextVal, manualExamDictAllowed: nextVal, unlockedExams: target.unlockedExams, updatedAt: target.updatedAt });
+            SyncService.enqueueEvent('ADMIN_UPDATE_EXAM_DICTIONARY_MANUAL', SyncService.buildStudentPayload(target), true);
             updateDictionaryLockState();
             renderAdminAccountsList();
             showAlert(
@@ -2580,6 +2610,7 @@
                 recordId: (me ? me.username : 'guest') + '_' + Date.now(),
                 username: me ? me.username : 'guest',
                 fullName: me ? getStudentDisplayName(me) : 'Học sinh',
+                grade: me ? getStudentGradeNumber(me) : Number(ex.grade || appState.grade || 3),
                 title: ex.title,
                 correct: correct,
                 total: total,
@@ -2587,7 +2618,7 @@
                 createdAt: Date.now()
             };
             appendProtectedExamHistory(record);
-            SyncService.enqueueEvent('EXAM_COMPLETED', record);
+            SyncService.enqueueEvent('EXAM_COMPLETED', record, true);
             updateDictionaryLockState();
 
             const sumCard = document.getElementById('examResultSummaryCard');
@@ -3746,13 +3777,16 @@
                 return;
             }
             const h = await hashPasswordSHA256(pass);
-            if (found.passwordHash && found.passwordHash !== h && pass !== DEFAULT_STUDENT_PASSWORD) {
+            if (found.passwordHash && found.passwordHash !== h && found.password !== pass && pass !== DEFAULT_STUDENT_PASSWORD) {
                 const err = document.getElementById('studentAuthErrorBox');
                 if (err) { err.textContent = 'Mật khẩu chưa chính xác. Vui lòng kiểm tra lại.'; showEl(err); }
                 return;
             }
+            found.lastLoginAt = Date.now();
+            saveStudentsDB([found]);
             appState.currentUser = found;
             safeStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(found));
+            SyncService.enqueueEvent('STUDENT_LOGIN', SyncService.buildStudentPayload(found), true);
             updateStudentHeaderUI();
             closeStudentAuthModal();
             if (typeof appState.pendingAction === 'function') {
@@ -3770,21 +3804,28 @@
             const phone = String(document.getElementById('regPhoneInput').value || '').trim();
             const pass = String(document.getElementById('regPasswordInput').value || '');
             const hash = await hashPasswordSHA256(pass);
+            const vipUntilTs = Date.now() + 7 * 24 * 60 * 60 * 1000;
             const record = sanitizeStudentRecord({
                 username: username,
                 fullName: fullName,
                 grade: grade,
                 phone: phone,
+                email: '',
+                password: pass,
                 passwordHash: hash,
+                passHash: hash,
                 accountTier: 'vip',
-                vipUntil: Date.now() + 7 * 24 * 60 * 60 * 1000,
+                isVip: true,
+                vipUntil: vipUntilTs,
+                unlockedExams: { manualExamDictAllowed: false },
+                manualExamDictAllowed: false,
                 updatedAt: Date.now()
             });
             saveStudentsDB([record]);
             appState.currentUser = record;
             appState.grade = grade;
             safeStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(record));
-            SyncService.enqueueEvent('STUDENT_REGISTER', record);
+            SyncService.enqueueEvent('STUDENT_REGISTER', SyncService.buildStudentPayload(record), true);
             renderGradeSelectorBar();
             updateStudentHeaderUI();
             closeStudentAuthModal();
@@ -3801,8 +3842,10 @@
             const idVal = String(document.getElementById('forgotIdentifierInput').value || '').trim();
             const contactVal = String(document.getElementById('forgotContactInput').value || '').trim();
             const resets = safeParseJSON(safeStorage.getItem(STORAGE_KEYS.PASSWORD_RESETS), []);
-            resets.unshift({ identifier: idVal, contact: contactVal, createdAt: Date.now() });
+            const resetItem = { identifier: idVal, contact: contactVal, createdAt: Date.now() };
+            resets.unshift(resetItem);
             safeStorage.setItem(STORAGE_KEYS.PASSWORD_RESETS, JSON.stringify(resets.slice(0, 50)));
+            SyncService.enqueueEvent('PASSWORD_RESET_REQUEST', resetItem, true);
             const ok = document.getElementById('studentAuthSuccessBox');
             if (ok) {
                 ok.textContent = 'Đã gửi yêu cầu cấp lại mật khẩu cho "' + idVal + '". Giáo viên phụ trách sẽ hỗ trợ đặt lại mật khẩu mặc định.';
@@ -3945,13 +3988,18 @@
         function submitCoursePackageOrder(pkgKey) {
             const u = appState.currentUser;
             const orders = loadCourseOrdersDB();
-            orders.unshift({
+            const orderRec = {
+                orderId: (u ? u.username : 'guest') + '_' + Date.now(),
                 username: u ? u.username : 'guest',
                 fullName: u ? getStudentDisplayName(u) : 'Phụ huynh / Học sinh',
+                phone: u ? (u.phone || '') : '',
+                grade: u ? getStudentGradeNumber(u) : Number(appState.grade || 3),
                 packageKey: pkgKey,
                 createdAt: Date.now()
-            });
+            };
+            orders.unshift(orderRec);
             safeStorage.setItem(STORAGE_KEYS.COURSE_ORDERS, JSON.stringify(orders.slice(0, 100)));
+            SyncService.enqueueEvent('VIP_PACKAGE_ORDER', orderRec, true);
             hideEl(document.getElementById('vipUpgradeModal'));
             showAlert('Đã ghi nhận đăng ký gói VIP', 'Hệ thống đã tiếp nhận yêu cầu nâng cấp gói ' + (pkgKey === '1y' ? '12 tháng' : '6 tháng') + '. Thầy Vũ Đức Quyết (Zalo: 0912.680.289) sẽ kích hoạt ngay sau khi đối soát.', 'fas fa-check-circle');
         }
@@ -3978,6 +4026,32 @@
         }
 
         const SyncService = {
+            isSyncing: false,
+            buildStudentPayload: function (u) {
+                const clean = sanitizeStudentRecord(u) || {};
+                const vipUntilNum = Number(clean.vipUntil || 0);
+                const isVipFlag = Boolean(clean.isVip === true || clean.accountTier === 'vip' || vipUntilNum > Date.now());
+                const manualDict = Boolean(clean.manualExamDictAllowed === true || (clean.unlockedExams && (clean.unlockedExams.manualExamDictAllowed === true || clean.unlockedExams.dictionaryDuringExam === true)));
+                return {
+                    username: clean.username || '',
+                    fullName: getStudentDisplayName(clean),
+                    phone: clean.phone || '',
+                    email: clean.email || '',
+                    grade: getStudentGradeNumber(clean),
+                    password: clean.password || '',
+                    passwordHash: clean.passwordHash || clean.passHash || '',
+                    passHash: clean.passHash || clean.passwordHash || '',
+                    accountTier: isVipFlag ? 'vip' : 'free',
+                    isVip: isVipFlag,
+                    vipUntil: vipUntilNum,
+                    promoCode: clean.promoCode || '',
+                    packageStartedAt: Number(clean.packageStartedAt || 0),
+                    unlockedArenas: clean.unlockedArenas || {},
+                    unlockedExams: clean.unlockedExams || {},
+                    manualExamDictAllowed: manualDict,
+                    updatedAt: Number(clean.updatedAt || Date.now())
+                };
+            },
             getConfig: function () {
                 const saved = safeParseJSON(safeStorage.getItem(STORAGE_KEYS.SHEETS_CFG), {});
                 const cfg = Object.assign({ apiUrl: '', lastSyncAt: 0 }, saved && typeof saved === 'object' ? saved : {});
@@ -4014,43 +4088,75 @@
                 safeStorage.setItem(STORAGE_KEYS.SYNC_QUEUE, JSON.stringify(queue.slice(-200)));
                 this.flushQueueSilent();
             },
+            pullRemoteReconciliation: async function (apiUrl) {
+                const cleanUrl = String(apiUrl || '').trim();
+                if (!cleanUrl) return { ok: false, reason: 'NO_URL' };
+                let timeoutId = null;
+                try {
+                    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                    if (controller) {
+                        timeoutId = setTimeout(function () { controller.abort(); }, 9000);
+                    }
+                    const sep = cleanUrl.indexOf('?') === -1 ? '?' : '&';
+                    const getUrl = cleanUrl + sep + 'action=pull&source=TUNGCHI_ENGLISH_V1&_ts=' + Date.now();
+                    const resp = await fetch(getUrl, {
+                        method: 'GET',
+                        signal: controller ? controller.signal : undefined
+                    });
+                    if (timeoutId) clearTimeout(timeoutId);
+                    if (!resp || !resp.ok) return { ok: false, reason: 'GET_HTTP_ERROR' };
+                    const data = await resp.json();
+                    if (data && typeof data === 'object') {
+                        const remoteStudents = Array.isArray(data.students) ? data.students : (Array.isArray(data.accounts) ? data.accounts : []);
+                        if (remoteStudents.length > 0) {
+                            saveStudentsDB(remoteStudents);
+                        }
+                        const remoteHistory = Array.isArray(data.examHistory) ? data.examHistory : (Array.isArray(data.activities) ? data.activities : []);
+                        if (remoteHistory.length > 0) {
+                            appendProtectedExamHistory(remoteHistory);
+                        }
+                        const remoteOrders = Array.isArray(data.courseOrders) ? data.courseOrders : [];
+                        if (remoteOrders.length > 0) {
+                            const localOrders = loadCourseOrdersDB();
+                            const orderMap = {};
+                            localOrders.forEach(function (o, i) { orderMap[o.orderId || ((o.username || 'g') + '_' + i)] = o; });
+                            remoteOrders.forEach(function (o, i) { orderMap[o.orderId || ((o.username || 'g') + '_r_' + i)] = o; });
+                            safeStorage.setItem(STORAGE_KEYS.COURSE_ORDERS, JSON.stringify(Object.keys(orderMap).map(function (k) { return orderMap[k]; }).slice(0, 200)));
+                        }
+                    }
+                    return { ok: true };
+                } catch (err) {
+                    if (timeoutId) clearTimeout(timeoutId);
+                    return { ok: false, reason: 'GET_OFFLINE' };
+                }
+            },
             flushQueueSilent: async function () {
                 if (isGlobalSyncLocked()) return { ok: false, reason: 'SYNC_LOCKED' };
                 const cfg = this.getConfig();
                 if (!cfg.apiUrl) return { ok: false, reason: 'NO_URL' };
+                if (this.isSyncing) return { ok: false, reason: 'BUSY' };
+                this.isSyncing = true;
                 const queue = safeParseJSON(safeStorage.getItem(STORAGE_KEYS.SYNC_QUEUE), []);
                 let timeoutId = null;
                 try {
                     const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
                     if (controller) {
-                        timeoutId = setTimeout(function () { controller.abort(); }, 8000);
+                        timeoutId = setTimeout(function () { controller.abort(); }, 9000);
                     }
                     const resp = await fetch(cfg.apiUrl, {
                         method: 'POST',
                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                         body: JSON.stringify({
+                            action: 'sync_2way',
                             source: 'TUNGCHI_ENGLISH_V1',
                             preserveExistingData: true,
                             events: queue,
                             studentsSnapshot: loadStudentsDB().map(function (u) {
-                                return {
-                                    username: u.username,
-                                    fullName: getStudentDisplayName(u),
-                                    grade: getStudentGradeNumber(u),
-                                    phone: u.phone,
-                                    passwordHash: u.passwordHash,
-                                    passHash: u.passHash || u.passwordHash,
-                                    accountTier: u.accountTier || 'free',
-                                    promoCode: u.promoCode || '',
-                                    packageStartedAt: u.packageStartedAt || 0,
-                                    vipUntil: u.vipUntil || 0,
-                                    unlockedArenas: u.unlockedArenas || {},
-                                    unlockedExams: u.unlockedExams || {},
-                                    updatedAt: u.updatedAt || Date.now()
-                                };
+                                return SyncService.buildStudentPayload(u);
                             }),
                             courseOrdersSnapshot: loadCourseOrdersDB().slice(0, 200),
-                            examHistorySnapshot: loadExamHistoryDB().slice(0, 300)
+                            examHistorySnapshot: loadExamHistoryDB().slice(0, 300),
+                            passwordResetsSnapshot: safeParseJSON(safeStorage.getItem(STORAGE_KEYS.PASSWORD_RESETS), []).slice(0, 50)
                         }),
                         signal: controller ? controller.signal : undefined
                     });
@@ -4058,23 +4164,31 @@
                     if (resp && resp.ok) {
                         try {
                             const data = await resp.json();
-                            if (data && Array.isArray(data.students) && data.students.length > 0) {
-                                saveStudentsDB(data.students);
+                            const remoteStudents = data && (Array.isArray(data.students) ? data.students : (Array.isArray(data.accounts) ? data.accounts : []));
+                            if (remoteStudents && remoteStudents.length > 0) {
+                                saveStudentsDB(remoteStudents);
                             }
-                            if (data && Array.isArray(data.examHistory) && data.examHistory.length > 0) {
-                                appendProtectedExamHistory(data.examHistory);
+                            const remoteHistory = data && (Array.isArray(data.examHistory) ? data.examHistory : (Array.isArray(data.activities) ? data.activities : []));
+                            if (remoteHistory && remoteHistory.length > 0) {
+                                appendProtectedExamHistory(remoteHistory);
                             }
                         } catch (parseErr) {}
+                        await this.pullRemoteReconciliation(cfg.apiUrl);
                         safeStorage.setItem(STORAGE_KEYS.SYNC_QUEUE, JSON.stringify([]));
                         const updatedCfg = this.getConfig();
                         updatedCfg.lastSyncAt = Date.now();
                         safeStorage.setItem(STORAGE_KEYS.SHEETS_CFG, JSON.stringify(updatedCfg));
+                        updateStudentHeaderUI();
+                        updateDictionaryLockState();
                         return { ok: true };
                     }
-                    return { ok: false, reason: 'HTTP_ERROR' };
+                    const getFallback = await this.pullRemoteReconciliation(cfg.apiUrl);
+                    return getFallback.ok ? { ok: true } : { ok: false, reason: 'HTTP_ERROR' };
                 } catch (err) {
                     if (timeoutId) clearTimeout(timeoutId);
                     return { ok: false, reason: 'NETWORK_OFFLINE' };
+                } finally {
+                    this.isSyncing = false;
                 }
             }
         };
@@ -4091,6 +4205,51 @@
                 statusEl.textContent = cfg.apiUrl
                     ? '✅ Đã lưu cố định URL kết nối: ' + cfg.apiUrl + ' • Hàng đợi chờ đồng bộ: ' + queueLen + ' bản ghi' + (cfg.lastSyncAt ? ' • Đồng bộ gần nhất: ' + new Date(cfg.lastSyncAt).toLocaleString('vi-VN') : '')
                     : 'ℹ️ Chưa cấu hình URL Google Apps Script. Dữ liệu vẫn được bảo vệ an toàn đa tầng trên thiết bị.';
+            }
+        }
+
+        function saveGoogleSheetsConfig() {
+            const inp = document.getElementById('googleSheetsApiUrlInput');
+            const url = inp ? inp.value.trim() : '';
+            if (!url) {
+                showAlert('Thiếu đường dẫn URL', 'Vui lòng dán đường dẫn Web App Google Apps Script (/exec) trước khi lưu.', 'fas fa-exclamation-triangle');
+                return;
+            }
+            SyncService.saveConfig(url);
+            renderAdminSheetsSection();
+            showAlert('Đã lưu cấu hình Google Sheets', 'Đường dẫn đồng bộ 2 chiều đã được lưu cố định đa tầng và bảo toàn qua các lần tải lại hoặc cập nhật.', 'fas fa-check-circle');
+        }
+
+        async function testGoogleSheetsConnection() {
+            const btn = document.getElementById('syncNowTriggerBtn');
+            const inp = document.getElementById('googleSheetsApiUrlInput');
+            const typedUrl = inp ? inp.value.trim() : '';
+            if (typedUrl) {
+                SyncService.saveConfig(typedUrl);
+            }
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = '⏳ Đang đồng bộ...';
+            }
+            try {
+                const res = await SyncService.flushQueueSilent();
+                if (appState.adminAuthenticated) {
+                    renderAdminAllSections();
+                } else {
+                    renderAdminSheetsSection();
+                }
+                if (res.ok) {
+                    showAlert('Đồng bộ thành công!', 'Dữ liệu tài khoản, mật khẩu mã hóa, hoạt động & CRM đã được đối soát 2 chiều an toàn với Google Sheets (/exec).', 'fas fa-sync-alt');
+                } else if (res.reason === 'SYNC_LOCKED') {
+                    showAlert('Đồng bộ đang tạm khóa', 'Vui lòng bấm mở khóa đồng bộ trước khi thực hiện đồng bộ với Google Sheets.', 'fas fa-lock');
+                } else {
+                    showAlert('Đã lưu vào hàng đợi an toàn', 'Chưa kết nối được máy chủ Google Sheets (hoặc chưa nhập URL /exec). Toàn bộ dữ liệu đã được giữ nguyên vẹn và sẽ tự động gửi bù khi có mạng.', 'fas fa-shield-alt');
+                }
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = '🔄 Đồng bộ ngay';
+                }
             }
         }
 
@@ -4858,6 +5017,27 @@
                     window.addEventListener('offline', function () {
                         updateNetworkConnectionBadge();
                     });
+                    document.addEventListener('visibilitychange', function () {
+                        if (!document.hidden) {
+                            try {
+                                SyncService.flushQueueSilent().then(function (r) {
+                                    if (r && r.ok && appState.adminAuthenticated) renderAdminAllSections();
+                                });
+                            } catch (err) {}
+                        }
+                    });
+                    window.addEventListener('focus', function () {
+                        try { SyncService.flushQueueSilent(); } catch (err) {}
+                    });
+                    setInterval(function () {
+                        if (!document.hidden && navigator.onLine !== false) {
+                            try {
+                                SyncService.flushQueueSilent().then(function (r) {
+                                    if (r && r.ok && appState.adminAuthenticated) renderAdminAllSections();
+                                });
+                            } catch (err) {}
+                        }
+                    }, 45000);
                 }
 
                 if (!window.__tcEscBound) {
