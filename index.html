@@ -4894,7 +4894,503 @@
             });
         } catch (bootErr) {
             console.error('Boot error:', bootErr);
+        }(function(global) {
+  'use strict';
+
+  var STORAGE_KEYS = {
+    URL: [
+      'tungchi_gas_exec_url',
+      'tc_sheets_webhook_url',
+      'tc_google_sheets_url',
+      'gas_exec_url'
+    ],
+    STUDENTS: [
+      'tc_students_db_v1',
+      'tungchi_students_db',
+      'tc_accounts_v1'
+    ],
+    CURRENT_USER: [
+      'tc_current_student_v1',
+      'tungchi_current_user',
+      'tc_session_user'
+    ],
+    QUEUE: 'tc_sync_queue_v1',
+    ACTIVITIES: 'tc_activity_logs_v1',
+    CRM: 'tc_crm_care_v1',
+    LAST_SYNC: 'tc_last_sync_at_v1'
+  };
+
+  function safeJsonParse(raw, fallback) {
+    if (typeof raw !== 'string' || !raw.trim()) return fallback;
+    try {
+      return JSON.parse(raw);
+    } catch (err) {
+      return fallback;
+    }
+  }
+
+  function normUsername(val) {
+    return String(val || '').trim().toLowerCase();
+  }
+
+  function toMs(val) {
+    if (!val) return 0;
+    if (typeof val === 'number') return isFinite(val) ? val : 0;
+    var parsed = Date.parse(String(val));
+    return isNaN(parsed) ? 0 : parsed;
+  }
+
+  function nowIso() {
+    return new Date().toISOString();
+  }
+
+  function toBool(val) {
+    if (typeof val === 'boolean') return val;
+    var s = String(val || '').trim().toLowerCase();
+    return s === 'true' || s === '1' || s === 'yes' || s === 'có';
+  }
+
+  function normalizeExamList(input) {
+    var map = {};
+    function collect(item) {
+      if (!item) return;
+      if (Array.isArray(item)) {
+        for (var i = 0; i < item.length; i++) collect(item[i]);
+        return;
+      }
+      if (typeof item === 'string') {
+        var trimmed = item.trim();
+        if (!trimmed) return;
+        if (trimmed.charAt(0) === '[') {
+          var arr = safeJsonParse(trimmed, []);
+          if (Array.isArray(arr)) {
+            collect(arr);
+            return;
+          }
         }
+        trimmed.split(',').forEach(function(part) {
+          var k = String(part || '').trim();
+          if (k) map[k] = true;
+        });
+      }
+    }
+    collect(input);
+    return Object.keys(map);
+  }
+
+  function getExecUrl() {
+    for (var i = 0; i < STORAGE_KEYS.URL.length; i++) {
+      var val = global.localStorage.getItem(STORAGE_KEYS.URL[i]);
+      if (val && String(val).trim().indexOf('http') === 0) {
+        return String(val).trim();
+      }
+    }
+    var inputEl = document.querySelector('input[id*="sheets" i][id*="url" i], input[id*="exec" i], input[data-sync-url]');
+    if (inputEl && inputEl.value && String(inputEl.value).trim().indexOf('http') === 0) {
+      return String(inputEl.value).trim();
+    }
+    return '';
+  }
+
+  function setExecUrl(url) {
+    var clean = String(url || '').trim();
+    if (!clean) return;
+    for (var i = 0; i < STORAGE_KEYS.URL.length; i++) {
+      try {
+        global.localStorage.setItem(STORAGE_KEYS.URL[i], clean);
+      } catch (err) {}
+    }
+  }
+
+  function readStudentsArray() {
+    for (var i = 0; i < STORAGE_KEYS.STUDENTS.length; i++) {
+      var raw = global.localStorage.getItem(STORAGE_KEYS.STUDENTS[i]);
+      var data = safeJsonParse(raw, null);
+      if (Array.isArray(data)) return data;
+      if (data && Array.isArray(data.students)) return data.students;
+    }
+    return [];
+  }
+
+  function writeStudentsArray(list) {
+    var safeList = Array.isArray(list) ? list : [];
+    for (var i = 0; i < STORAGE_KEYS.STUDENTS.length; i++) {
+      try {
+        global.localStorage.setItem(STORAGE_KEYS.STUDENTS[i], JSON.stringify(safeList));
+      } catch (err) {}
+    }
+  }
+
+  function readCurrentUser() {
+    for (var i = 0; i < STORAGE_KEYS.CURRENT_USER.length; i++) {
+      var raw = global.localStorage.getItem(STORAGE_KEYS.CURRENT_USER[i]);
+      var obj = safeJsonParse(raw, null);
+      if (obj && typeof obj === 'object' && normUsername(obj.username)) {
+        return obj;
+      }
+    }
+    return null;
+  }
+
+  function writeCurrentUser(userObj) {
+    if (!userObj || !normUsername(userObj.username)) return;
+    for (var i = 0; i < STORAGE_KEYS.CURRENT_USER.length; i++) {
+      try {
+        global.localStorage.setItem(STORAGE_KEYS.CURRENT_USER[i], JSON.stringify(userObj));
+      } catch (err) {}
+    }
+  }
+
+  function mergeStudentRecord(localRec, remoteRec) {
+    var a = localRec || {};
+    var b = remoteRec || {};
+    var uA = normUsername(a.username);
+    var uB = normUsername(b.username);
+    var username = uA || uB;
+    if (!username) return null;
+
+    var msA = toMs(a.updatedAt || a.lastLoginAt || a.createdAt);
+    var msB = toMs(b.updatedAt || b.lastLoginAt || b.createdAt);
+    var newer = msB > msA ? b : a;
+    var older = msB > msA ? a : b;
+
+    // Giu mat khau: neu ban ghi moi khong co mat khau thi lay mat khau hien co
+    var pwNewer = newer.password !== undefined ? String(newer.password) : '';
+    var pwOlder = older.password !== undefined ? String(older.password) : '';
+    var finalPassword = pwNewer !== '' ? pwNewer : pwOlder;
+
+    var hashNewer = newer.passwordHash !== undefined ? String(newer.passwordHash) : '';
+    var hashOlder = older.passwordHash !== undefined ? String(older.passwordHash) : '';
+    var finalPasswordHash = hashNewer !== '' ? hashNewer : hashOlder;
+
+    var mergedExams = normalizeExamList([a.unlockedExams, b.unlockedExams]);
+    var vipUntil = String(newer.vipUntil || older.vipUntil || '').trim();
+    var isVip = Boolean(newer.isVip) || Boolean(older.isVip) || (toMs(vipUntil) > Date.now());
+    var dictAllowed = (newer.manualExamDictAllowed !== undefined)
+      ? toBool(newer.manualExamDictAllowed)
+      : toBool(older.manualExamDictAllowed);
+
+    return Object.assign({}, older, newer, {
+      username: username,
+      fullName: String(newer.fullName || older.fullName || '').trim(),
+      phone: String(newer.phone || older.phone || '').trim(),
+      email: String(newer.email || older.email || '').trim(),
+      grade: String(newer.grade || older.grade || '').trim(),
+      password: finalPassword,
+      passwordHash: finalPasswordHash,
+      isVip: isVip,
+      vipUntil: vipUntil,
+      unlockedExams: mergedExams,
+      manualExamDictAllowed: dictAllowed,
+      status: String(newer.status || older.status || 'Hoạt động'),
+      createdAt: String(older.createdAt || newer.createdAt || nowIso()),
+      updatedAt: msB > msA ? (b.updatedAt || nowIso()) : (a.updatedAt || b.updatedAt || nowIso()),
+      lastLoginAt: toMs(b.lastLoginAt) > toMs(a.lastLoginAt)
+        ? String(b.lastLoginAt || '')
+        : String(a.lastLoginAt || b.lastLoginAt || '')
+    });
+  }
+
+  function reconcileStudents(remoteStudents) {
+    var localList = readStudentsArray();
+    var remoteList = Array.isArray(remoteStudents) ? remoteStudents : [];
+    var byUser = {};
+
+    for (var i = 0; i < localList.length; i++) {
+      var u1 = normUsername(localList[i] && localList[i].username);
+      if (u1) {
+        byUser[u1] = mergeStudentRecord(byUser[u1], localList[i]);
+      }
+    }
+
+    for (var j = 0; j < remoteList.length; j++) {
+      var u2 = normUsername(remoteList[j] && remoteList[j].username);
+      if (u2) {
+        byUser[u2] = mergeStudentRecord(byUser[u2], remoteList[j]);
+      }
+    }
+
+    var mergedArray = Object.keys(byUser).map(function(k) {
+      return byUser[k];
+    });
+    writeStudentsArray(mergedArray);
+
+    var cur = readCurrentUser();
+    if (cur && byUser[normUsername(cur.username)]) {
+      writeCurrentUser(mergeStudentRecord(cur, byUser[normUsername(cur.username)]));
+    }
+
+    return mergedArray;
+  }
+
+  function readQueue() {
+    return safeJsonParse(global.localStorage.getItem(STORAGE_KEYS.QUEUE), []);
+  }
+
+  function writeQueue(q) {
+    try {
+      global.localStorage.setItem(STORAGE_KEYS.QUEUE, JSON.stringify(Array.isArray(q) ? q : []));
+    } catch (err) {}
+  }
+
+  function appendLocalList(storageKey, item, maxItems) {
+    var list = safeJsonParse(global.localStorage.getItem(storageKey), []);
+    if (!Array.isArray(list)) list = [];
+    list.unshift(item);
+    if (list.length > (maxItems || 300)) list.length = maxItems || 300;
+    try {
+      global.localStorage.setItem(storageKey, JSON.stringify(list));
+    } catch (err) {}
+    return list;
+  }
+
+  function enqueue(action, data) {
+    var ts = nowIso();
+    var payload = Object.assign({}, data || {}, {
+      action: action,
+      updatedAt: (data && data.updatedAt) ? data.updatedAt : ts
+    });
+
+    if (
+      action.indexOf('STUDENT') !== -1 ||
+      action.indexOf('REGISTER') !== -1 ||
+      action.indexOf('LOGIN') !== -1 ||
+      action.indexOf('VIP') !== -1 ||
+      action.indexOf('DICTIONARY') !== -1 ||
+      action.indexOf('PASSWORD') !== -1
+    ) {
+      if (normUsername(payload.username)) {
+        reconcileStudents([payload]);
+      }
+    }
+
+    if (
+      action.indexOf('ACTIVITY') !== -1 ||
+      action.indexOf('EXAM') !== -1 ||
+      action.indexOf('PRACTICE') !== -1 ||
+      action.indexOf('LOGIN') !== -1
+    ) {
+      appendLocalList(STORAGE_KEYS.ACTIVITIES, Object.assign({
+        logId: payload.logId || ('ACT_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+        timestamp: payload.timestamp || ts,
+        eventType: action
+      }, payload), 300);
+    }
+
+    if (action.indexOf('REGISTER') !== -1 || action.indexOf('CRM') !== -1 || action.indexOf('CARE') !== -1) {
+      appendLocalList(STORAGE_KEYS.CRM, Object.assign({
+        crmId: payload.crmId || ('CRM_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+        timestamp: payload.timestamp || ts,
+        careStatus: payload.careStatus || (action.indexOf('REGISTER') !== -1 ? 'Học viên mới' : 'Cần chăm sóc'),
+        priority: payload.priority || (action.indexOf('REGISTER') !== -1 ? 'Cao' : 'Trung bình')
+      }, payload), 300);
+    }
+
+    var q = readQueue();
+    q.push({
+      action: action,
+      data: payload,
+      queuedAt: ts
+    });
+    writeQueue(q);
+    scheduleFlushSoon();
+  }
+
+  var isFlushing = false;
+  var flushTimer = null;
+
+  function scheduleFlushSoon() {
+    if (flushTimer) global.clearTimeout(flushTimer);
+    flushTimer = global.setTimeout(function() {
+      syncNow({ pullOnly: false });
+    }, 800);
+  }
+
+  function postBatchToExec(url, items) {
+    return global.fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: 'SYNC_BATCH',
+        sentAt: nowIso(),
+        items: items
+      })
+    }).then(function(res) {
+      return res.text();
+    }).then(function(txt) {
+      var parsed = safeJsonParse(txt, null);
+      if (!parsed || parsed.ok === false) {
+        throw new Error((parsed && parsed.error) || 'POST phản hồi không hợp lệ');
+      }
+      return parsed;
+    });
+  }
+
+  function pullFromExec(url) {
+    var sep = url.indexOf('?') === -1 ? '?' : '&';
+    var targetUrl = url + sep + '_t=' + Date.now();
+    return global.fetch(targetUrl, {
+      method: 'GET',
+      cache: 'no-store'
+    }).then(function(res) {
+      return res.text();
+    }).then(function(txt) {
+      var parsed = safeJsonParse(txt, null);
+      if (!parsed || parsed.ok === false) {
+        throw new Error((parsed && parsed.error) || 'GET phản hồi không hợp lệ');
+      }
+      return parsed;
+    });
+  }
+
+  function notifyUiRefresh() {
+    var hookNames = [
+      'renderAdminStudentsTable',
+      'renderStudentAccounts',
+      'renderCrmLogs',
+      'renderActivityLogs',
+      'refreshAdminOnlyUI',
+      'updateSyncStatusBadge'
+    ];
+    for (var i = 0; i < hookNames.length; i++) {
+      if (typeof global[hookNames[i]] === 'function') {
+        try {
+          global[hookNames[i]]();
+        } catch (err) {}
+      }
+    }
+    try {
+      global.dispatchEvent(new CustomEvent('tungchi:synced', {
+        detail: {
+          syncedAt: global.localStorage.getItem(STORAGE_KEYS.LAST_SYNC) || nowIso(),
+          studentsCount: readStudentsArray().length
+        }
+      }));
+    } catch (err) {}
+  }
+
+  function syncNow(opts) {
+    var options = opts || {};
+    var url = getExecUrl();
+    if (!url) {
+      return Promise.resolve({ ok: false, reason: 'NO_URL' });
+    }
+    if (isFlushing) {
+      return Promise.resolve({ ok: true, reason: 'BUSY' });
+    }
+    isFlushing = true;
+
+    var pending = options.pullOnly ? [] : readQueue();
+    var pushPromise = pending.length > 0 ? postBatchToExec(url, pending) : Promise.resolve(null);
+
+    return pushPromise
+      .then(function() {
+        if (!options.pullOnly && pending.length > 0) {
+          var currentQ = readQueue();
+          var remaining = currentQ.slice(pending.length);
+          writeQueue(remaining);
+        }
+        return pullFromExec(url);
+      })
+      .then(function(remoteData) {
+        if (remoteData && Array.isArray(remoteData.students)) {
+          reconcileStudents(remoteData.students);
+        }
+        if (remoteData && Array.isArray(remoteData.activities) && remoteData.activities.length > 0) {
+          try {
+            global.localStorage.setItem(STORAGE_KEYS.ACTIVITIES, JSON.stringify(remoteData.activities.slice(0, 300)));
+          } catch (err) {}
+        }
+        if (remoteData && Array.isArray(remoteData.crm) && remoteData.crm.length > 0) {
+          try {
+            global.localStorage.setItem(STORAGE_KEYS.CRM, JSON.stringify(remoteData.crm.slice(0, 300)));
+          } catch (err) {}
+        }
+        var syncedTime = (remoteData && remoteData.syncedAt) ? remoteData.syncedAt : nowIso();
+        try {
+          global.localStorage.setItem(STORAGE_KEYS.LAST_SYNC, syncedTime);
+        } catch (err) {}
+        notifyUiRefresh();
+        return {
+          ok: true,
+          syncedAt: syncedTime,
+          studentsCount: readStudentsArray().length
+        };
+      })
+      .catch(function(err) {
+        return {
+          ok: false,
+          error: String(err && err.message ? err.message : err)
+        };
+      })
+      .finally(function() {
+        isFlushing = false;
+      });
+  }
+
+  function startRealtimeLoop(intervalMs) {
+    var ms = intervalMs || 45000;
+    if (global.__tungchiSyncTimer) {
+      global.clearInterval(global.__tungchiSyncTimer);
+    }
+    global.__tungchiSyncTimer = global.setInterval(function() {
+      if (document.visibilityState === 'hidden') return;
+      if (getExecUrl()) {
+        syncNow({ pullOnly: false });
+      }
+    }, ms);
+
+    document.addEventListener('visibilitychange', function() {
+      if (document.visibilityState === 'visible' && getExecUrl()) {
+        syncNow({ pullOnly: false });
+      }
+    });
+
+    global.addEventListener('online', function() {
+      if (getExecUrl()) {
+        syncNow({ pullOnly: false });
+      }
+    });
+  }
+
+  var api = {
+    setUrl: setExecUrl,
+    getUrl: getExecUrl,
+    enqueue: enqueue,
+    syncNow: syncNow,
+    reconcileStudents: reconcileStudents,
+    getStudents: readStudentsArray,
+    getCurrentUser: readCurrentUser,
+    getActivities: function() {
+      return safeJsonParse(global.localStorage.getItem(STORAGE_KEYS.ACTIVITIES), []);
+    },
+    getCrm: function() {
+      return safeJsonParse(global.localStorage.getItem(STORAGE_KEYS.CRM), []);
+    },
+    getPendingCount: function() {
+      return readQueue().length;
+    }
+  };
+
+  global.TungChiRealtimeSync = api;
+  if (!global.SyncService) {
+    global.SyncService = {
+      enqueueEvent: function(evtName, evtData) {
+        enqueue(evtName, evtData);
+      },
+      flush: function() {
+        return syncNow({ pullOnly: false });
+      }
+    };
+  }
+
+  startRealtimeLoop(45000);
+  if (getExecUrl()) {
+    global.setTimeout(function() {
+      syncNow({ pullOnly: false });
+    }, 600);
+  }
+})(window);
     </script>
 </body>
 </html>
